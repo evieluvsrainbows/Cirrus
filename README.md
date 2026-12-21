@@ -9,7 +9,7 @@ This repository hosts **downloads** and the **issue tracker** for Cirrus. The ap
 Get the latest build from [Releases](../../releases):
 
 - **Stable releases** are tagged `vX.Y`.
-- **Nightly** is a rolling prerelease rebuilt from the latest development changes. It may be unstable.
+- **Nightly builds** are prereleases tagged `nightly-<build>`, built from the latest development changes. They may be unstable. Only the 20 most recent are kept.
 
 Requires macOS 14 (Sonoma) or later.
 
