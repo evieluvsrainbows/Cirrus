@@ -11,7 +11,7 @@ Get the latest build from [Releases](../../releases):
 - **Stable releases** are tagged `vX.Y`.
 - **Nightly builds** are prereleases tagged `nightly-<build>`, built from the latest development changes. They may be unstable. They also go out often, sometimes several times a day, so a newer one will usually replace yours before long. Only the 20 most recent are kept.
 
-Requires macOS 14 (Sonoma) or later.
+Requires macOS 15 (Sequoia) or later.
 
 ### Installing
 
