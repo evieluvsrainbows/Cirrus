@@ -62,22 +62,84 @@ Your sign-in is stored in your Mac's Keychain, and signing out removes it.
 
 ## What's missing
 
-Planned:
+Bluesky's own app does a lot that Cirrus doesn't yet. Open a topic to see what you'd notice.
 
-- Notifications (there's only a placeholder for now)
-- Search (same)
-- A nicer way to sign in, without App Passwords (OAuth)
+<details>
+<summary><strong>Planned</strong></summary>
 
-Also not there yet:
+- Notifications, including per-account post alerts (there's only a placeholder for now)
+- Search, including its filters (same)
+- Signing in without an App Password (OAuth)
 
-- Attaching photos, videos, or GIFs to posts
+</details>
+
+<details>
+<summary><strong>Messages</strong></summary>
+
+- Direct messages and group chats
+- Sending a post to a chat
+
+</details>
+
+<details>
+<summary><strong>Finding people and posts</strong></summary>
+
+- Discover, trending topics, custom feeds, and lists. Home is your Following feed only.
+- Starter packs
+- Suggestions for who to follow
+- Seeing who's in someone's followers or following
+- Seeing who liked, reposted, or quoted a post
+- Hashtags, cashtags, and links to other posts open on Bluesky, not in Cirrus
+
+</details>
+
+<details>
+<summary><strong>Posting</strong></summary>
+
+- Attaching photos, videos, or GIFs
+- Link preview cards
+- Writing a whole thread in one go
+- Editing a post
+- Saving several drafts (Cirrus only keeps the one you were interrupted on)
+- Suggestions while you type an `@mention`
+- Choosing who can reply to or quote your post
+- Adding content warnings
+- Pinning a post
+
+</details>
+
+<details>
+<summary><strong>Reading and sharing</strong></summary>
+
+- Looking back through your saved posts. You can save them, but not browse them here yet.
 - Playing videos (clicking a photo or video opens the post on Bluesky)
-- Custom feeds and lists
-- Muted words
-- Some kinds of attachments, such as starter packs
-- Hashtags and links to other posts open on Bluesky, not in Cirrus
-- More than one account at a time
-- Reporting posts, accounts, or anything else to Bluesky or a labeler (for now, use another Bluesky app for that)
+- Translating posts
+- Saving a post as an image
+- Verification checkmarks, live badges, and pinned posts on profiles
+- QR codes for sharing a profile
+
+</details>
+
+<details>
+<summary><strong>Safety and privacy</strong></summary>
+
+- Reporting posts, accounts, or anything else (use another Bluesky app for that)
+- The moderation inbox, for following your reports and appeals
+- Muted words, muting just someone's reposts, and hiding individual posts or replies
+- Changing your content filters or subscribing to labelers. Cirrus follows the choices you've made elsewhere.
+- Privacy settings, such as keeping your posts out of Discover or away from signed-out visitors
+
+</details>
+
+<details>
+<summary><strong>Your account</strong></summary>
+
+- Creating an account
+- Changing your handle, email, password, or two-factor settings
+- Managing App Passwords
+- Using more than one account at a time
+
+</details>
 
 ## Keyboard shortcuts
 
