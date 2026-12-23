@@ -6,11 +6,11 @@ This repository hosts **downloads** and the **issue tracker** for Cirrus. The ap
 
 ## Download
 
-**[Cirrus 2027.1 Alpha 1](../../releases/tag/v2027.1-alpha.1)** is the first alpha, and the best build to start with. It covers everyday reading and posting, but it isn't finished: notifications, search and attaching media are still missing, for example. The release notes list what to try and what doesn't work yet.
+**[Download the latest alpha](../../releases/latest)**, the best build to start with. It covers everyday reading and posting, but it isn't finished: notifications, search and attaching media are still missing, for example. The release notes list what to try and what doesn't work yet.
 
 All builds are on the [releases page](../../releases):
 
-- **Alphas** are prereleases tagged `vX.Y-alpha.N`, made when there is something new to try on the way to a stable release.
+- **Alphas** are tagged `vX.Y-alpha.N`, made when there is something new to try on the way to a stable release.
 - **Stable releases** will be tagged `vX.Y`. There are none yet.
 - **Nightly builds** are prereleases tagged `nightly-<build>`, built from the latest development changes. They come out overnight when the app has changed, and may be unstable. Only the 20 most recent are kept.
 
