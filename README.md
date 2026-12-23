@@ -77,6 +77,7 @@ Also not there yet:
 - Some kinds of attachments, such as starter packs
 - Hashtags and links to other posts open on Bluesky, not in Cirrus
 - More than one account at a time
+- Reporting posts, accounts, or anything else to Bluesky or a labeler (for now, use another Bluesky app for that)
 
 ## Keyboard shortcuts
 
