@@ -1,12 +1,28 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/icon-dark.png">
+  <img src="assets/icon-light.png" width="128" height="128" alt="Cirrus app icon">
+</picture>
+
 # Cirrus
 
-Cirrus is a Bluesky app made for the Mac. It isn't a website in a window: it has real menus, proper keyboard shortcuts, a sidebar and toolbar, and it behaves the way you'd expect a Mac app to.
+**A Bluesky app made for the Mac.**
 
-It's still early. You can read, post, reply, and look after your profile, but some big things are [still missing](#whats-missing), so you'll want to keep another Bluesky app around for now.
+[**Download the latest alpha**](../../releases/latest)
+
+Apple silicon · macOS 15 Sequoia or later
+
+[Install](#installing-it) · [Features](#what-you-can-do) · [What's missing](#whats-missing) · [Shortcuts](#keyboard-shortcuts) · [Feedback](#found-a-bug-have-an-idea)
+
+</div>
+
+Cirrus isn't a website in a window: it has real menus, proper keyboard shortcuts, a sidebar and toolbar, and it behaves the way you'd expect a Mac app to.
+
+> [!NOTE]
+> Cirrus is still early. You can read, post, reply, and look after your profile, but some big things are [still missing](#whats-missing), so you'll want to keep another Bluesky app around for now.
 
 This is the place to download Cirrus and to tell me when something's wrong with it. The source code isn't published here.
-
-**[Download the latest alpha](../../releases/latest)** (you'll need a Mac with Apple silicon, running macOS 15 Sequoia or later)
 
 ## Installing it
 
@@ -48,17 +64,29 @@ Your sign-in is stored in your Mac's Keychain, and signing out removes it.
 
 ## What you can do
 
-**Read.** Your Following feed, with replies threaded under the posts they answer. New posts wait behind a button, so the feed never jumps while you're reading. Open any post to follow the conversation, even a busy one, one branch at a time. If you'd rather not see replies, reposts, or quotes in your feed, you can turn each of them off.
+### Read
 
-**Write.** Post, reply, and quote. Cirrus tries hard not to lose your words: if you quit, it crashes, or you're signed out halfway through, your draft is still there when you come back.
+Your Following feed, with replies threaded under the posts they answer. New posts wait behind a button, so the feed never jumps while you're reading. Open any post to follow the conversation, even a busy one, one branch at a time. If you'd rather not see replies, reposts, or quotes in your feed, you can turn each of them off.
 
-**Join in.** Like, repost, save, and share. Follow people, and mute a thread when it gets to be too much.
+### Write
 
-**Look around.** Open profiles and go back and forward between them like in a browser. Edit your own, including your links, picture, and banner.
+Post, reply, and quote. Cirrus tries hard not to lose your words: if you quit, it crashes, or you're signed out halfway through, your draft is still there when you come back.
 
-**Stay comfortable.** Cirrus follows your Bluesky moderation settings and labelers, and you can mute or block people. (Muting is private. Blocks are public on Bluesky, so Cirrus checks with you first.)
+### Join in
 
-**Make it yours.** Pick light or dark, hide like, repost, and reply counts, shorten `@name.bsky.social` to `@name`, or show exact dates. GIFs can autoplay or stay still.
+Like, repost, save, and share. Follow people, and mute a thread when it gets to be too much.
+
+### Look around
+
+Open profiles and go back and forward between them like in a browser. Edit your own, including your links, picture, and banner.
+
+### Stay comfortable
+
+Cirrus follows your Bluesky moderation settings and labelers, and you can mute or block people. (Muting is private. Blocks are public on Bluesky, so Cirrus checks with you first.)
+
+### Make it yours
+
+Pick light or dark, hide like, repost, and reply counts, shorten `@name.bsky.social` to `@name`, or show exact dates. GIFs can autoplay or stay still.
 
 ## What's missing
 
@@ -146,6 +174,8 @@ Bluesky's own app does a lot that Cirrus doesn't yet. Open a topic to see what y
 <details>
 <summary>Show all shortcuts</summary>
 
+### Getting around
+
 | Shortcut | What it does |
 | --- | --- |
 | `⌘1`–`⌘4` | Home, Notifications, Search, Profile |
@@ -153,6 +183,11 @@ Bluesky's own app does a lot that Cirrus doesn't yet. Open a topic to see what y
 | `⌥⌘1`–`⌥⌘5` | Profile tabs |
 | `⇧⌘[` / `⇧⌘]` | Previous and next profile tab |
 | `⌘R` | Refresh |
+
+### Posts
+
+| Shortcut | What it does |
+| --- | --- |
 | `⌘N` | New post |
 | `⌘↩` | Send your post |
 | `↑` / `↓` | Select a post |
@@ -162,6 +197,11 @@ Bluesky's own app does a lot that Cirrus doesn't yet. Open a topic to see what y
 | `⌥⌘R` | Repost |
 | `⌘L` | Like |
 | `⌘D` | Save |
+
+### Window
+
+| Shortcut | What it does |
+| --- | --- |
 | `⌘0` | Show the main window |
 | `⌘,` | Settings |
 | `⌃⌘S` | Show or hide the sidebar |
