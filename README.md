@@ -2,10 +2,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/icon-dark.png">
-  <img src="assets/icon-light.png" width="128" height="128" alt="Cirrus app icon">
+  <img src="assets/icon-light.png" width="96" height="96" alt="Cirrus app icon">
 </picture>
 
-# Cirrus: a Bluesky client for Mac
+# Cirrus
 
 **A Bluesky app made for the Mac.**
 
@@ -13,14 +13,28 @@
 
 Apple silicon · macOS 15 Sequoia or later
 
-[Install](#installing-it) · [Features](#what-you-can-do) · [What's missing](#whats-missing) · [Shortcuts](#keyboard-shortcuts) · [Feedback](#found-a-bug-have-an-idea)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/cirrus-home-dark.png">
+  <img src="assets/cirrus-home-light.png" width="100%" alt="The Cirrus window: a sidebar beside the Home feed, showing a photo post with a reply threaded under it, and a link card">
+</picture>
+
+[Features](#what-you-can-do) · [Install](#installing-it) · [What's missing](#whats-missing) · [Shortcuts](#keyboard-shortcuts) · [Feedback](#found-a-bug-have-an-idea)
 
 </div>
 
-Cirrus isn't a website in a window: it has real menus, proper keyboard shortcuts, a sidebar and toolbar, and it behaves the way you'd expect a Mac app to.
+Real menus, proper keyboard shortcuts, a sidebar and toolbar: Cirrus behaves the way you'd expect a Mac app to.
 
 > [!NOTE]
 > Cirrus is still early. You can read, post, reply, and look after your profile, but some big things are [still missing](#whats-missing), so you'll want to keep another Bluesky app around for now.
+
+## What you can do
+
+- **Read.** Your Following feed, with replies threaded under the posts they answer. New posts wait behind a button, so the feed never jumps while you're reading. Open any post to follow the conversation one branch at a time. You can leave replies, reposts, or quotes out of your feed.
+- **Write.** Post, reply, and quote. If you quit, Cirrus crashes, or you're signed out halfway through, your draft is still there when you come back.
+- **Join in.** Like, repost, save, and share. Follow people, and mute a thread when it gets to be too much.
+- **Look around.** Open profiles and go back and forward between them like in a browser. Edit your own, including your links, picture, and banner.
+- **Stay comfortable.** Cirrus follows your Bluesky moderation settings and labelers, and you can mute or block people. (Muting is private. Blocks are public on Bluesky, so Cirrus checks with you first.)
+- **Make it yours.** Pick light or dark, hide like, repost, and reply counts, shorten `@name.bsky.social` to `@name`, or show exact dates. GIFs can autoplay or stay still.
 
 This is the place to download Cirrus and to tell me when something's wrong with it. The source code isn't published here.
 
@@ -61,32 +75,6 @@ Use your handle or email address and an **App Password**. It's a separate passwo
 Your main password works too, including the emailed code if you use two-factor authentication. If your account lives somewhere other than Bluesky, open **Custom Hosting Provider** and enter your server's address.
 
 Your sign-in is stored in your Mac's Keychain, and signing out removes it.
-
-## What you can do
-
-### Read
-
-Your Following feed, with replies threaded under the posts they answer. New posts wait behind a button, so the feed never jumps while you're reading. Open any post to follow the conversation, even a busy one, one branch at a time. If you'd rather not see replies, reposts, or quotes in your feed, you can turn each of them off.
-
-### Write
-
-Post, reply, and quote. Cirrus tries hard not to lose your words: if you quit, it crashes, or you're signed out halfway through, your draft is still there when you come back.
-
-### Join in
-
-Like, repost, save, and share. Follow people, and mute a thread when it gets to be too much.
-
-### Look around
-
-Open profiles and go back and forward between them like in a browser. Edit your own, including your links, picture, and banner.
-
-### Stay comfortable
-
-Cirrus follows your Bluesky moderation settings and labelers, and you can mute or block people. (Muting is private. Blocks are public on Bluesky, so Cirrus checks with you first.)
-
-### Make it yours
-
-Pick light or dark, hide like, repost, and reply counts, shorten `@name.bsky.social` to `@name`, or show exact dates. GIFs can autoplay or stay still.
 
 ## What's missing
 
