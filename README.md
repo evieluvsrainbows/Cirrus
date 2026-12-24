@@ -5,7 +5,7 @@
   <img src="assets/icon-light.png" width="128" height="128" alt="Cirrus app icon">
 </picture>
 
-# Cirrus
+# Cirrus: a Bluesky client for Mac
 
 **A Bluesky app made for the Mac.**
 
