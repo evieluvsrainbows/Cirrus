@@ -29,9 +29,7 @@ from pathlib import Path
 REPO = "evieluvsrainbows/Cirrus"
 API = f"https://api.github.com/repos/{REPO}/releases?per_page=100"
 GITHUB = f"https://github.com/{REPO}"
-SITE = "https://evieluvsrainbows.github.io/Cirrus/"
-# The feed's ids keep the address the site had before it moved here, so that feed readers don't show old releases as new.
-FEED_IDS = "https://evieluvsrainbows.github.io/cirrus/"
+SITE = "https://evieluvsrainbows.github.io/cirrus/"
 ROOT = Path(__file__).resolve().parent.parent
 HOME = ROOT / "index.html"
 OUT = ROOT / "whats-new"
@@ -384,7 +382,7 @@ def feed(releases):
         summary = render(parse(r)["summary"]).replace('href="#', f'href="{SITE}whats-new/#')
         entries.append(f'''  <entry>
     <title>{html.escape(r["name"])}</title>
-    <id>{FEED_IDS}whats-new/#{anchor(r["tag_name"])}</id>
+    <id>{url}</id>
     <link href="{url}"/>
     <updated>{r["published_at"]}</updated>
     <content type="html">{html.escape(summary)}</content>
@@ -393,7 +391,7 @@ def feed(releases):
     return f'''<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Cirrus releases</title>
-  <id>{FEED_IDS}whats-new/</id>
+  <id>{SITE}whats-new/</id>
   <link href="{SITE}whats-new/"/>
   <link rel="self" href="{SITE}whats-new/feed.xml"/>
   <updated>{updated}</updated>
