@@ -37,7 +37,12 @@ if (menu) {
   document.addEventListener("click", (event) => {
     if (!menu.open) return;
     if (event.target.closest(".menu summary")) return;
-    if (event.target.closest(".menu a") || !event.target.closest(".menu")) menu.open = false;
+    if (event.target.closest(".menu a")) {
+      menu.open = false;
+    } else if (!event.target.closest(".menu")) {
+      event.preventDefault();
+      menu.open = false;
+    }
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !menu.open) return;
@@ -60,8 +65,18 @@ if (menu) {
     const inList = list.contains(event.target) && list.scrollHeight > list.clientHeight;
     if (menu.open && getComputedStyle(menu).display !== "none" && !inList) event.preventDefault();
   };
+  const holdKeys = (event) => {
+    if (!menu.open || getComputedStyle(menu).display === "none") return;
+    const scrollKeys = new Set([" ", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]);
+    if (!scrollKeys.has(event.key)) return;
+    if (event.key === " " && event.target.closest("summary, a, button")) return;
+    const list = menu.querySelector("ul");
+    const inList = list.contains(event.target) && list.scrollHeight > list.clientHeight;
+    if (!inList) event.preventDefault();
+  };
   document.addEventListener("touchmove", hold, { passive: false });
   document.addEventListener("wheel", hold, { passive: false });
+  document.addEventListener("keydown", holdKeys);
 }
 
 // Keep hero screenshot alt text accurate for the compact mobile layout (no sidebar) vs desktop layout.
@@ -107,12 +122,24 @@ const sections = [...document.querySelectorAll("main section")];
 if (sections.length) {
   const links = [...document.querySelectorAll('.nav a[href^="#"], .doc-rail a[href^="#"]')];
   let queued = false;
+  const reveal = (link) => {
+    const list = link.closest(".doc-rail");
+    if (!list) return;
+    const box = list.getBoundingClientRect(), item = link.getBoundingClientRect();
+    if (item.left < box.left || item.right > box.right - 40) list.scrollLeft += item.left - box.left - 20;
+    if (item.top < box.top) list.scrollTop += item.top - box.top - 6;
+    else if (item.bottom > box.bottom) list.scrollTop += item.bottom - box.bottom + 6;
+  };
   const mark = () => {
     queued = false;
-    const current = sections.findLast((s) => s.getBoundingClientRect().top < innerHeight / 3);
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const current = atEnd ? sections.at(-1) : sections.findLast((s) => s.getBoundingClientRect().top < innerHeight / 3);
     for (const link of links) {
-      if (current && link.hash === `#${current.id}`) link.setAttribute("aria-current", "true");
-      else link.removeAttribute("aria-current");
+      if (!current || link.hash !== `#${current.id}`) link.removeAttribute("aria-current");
+      else if (!link.hasAttribute("aria-current")) {
+        link.setAttribute("aria-current", "true");
+        reveal(link);
+      }
     }
   };
   const queue = () => {
@@ -120,6 +147,7 @@ if (sections.length) {
     queued = true;
   };
   addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
   // Also when a disclosure opens or closes, or the window is resized.
   new ResizeObserver(queue).observe(document.body);
   mark();

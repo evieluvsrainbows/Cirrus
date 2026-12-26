@@ -41,7 +41,7 @@
 .filter fieldset.slides:has(input:focus-visible)::before { outline: 3px solid var(--accent); outline-offset: 1px; }
 
 .versions { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.versions ul { list-style: none; margin: 0; padding: 3px; font-size: .92rem; }
+.versions ul { list-style: none; margin: 0; padding: 6px; font-size: .92rem; }
 .versions a { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding: .4rem .7rem; border-radius: 10px; color: var(--muted); text-decoration: none; white-space: nowrap; }
 .versions small { font-size: .78rem; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .versions a:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); } }
@@ -129,7 +129,7 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
   .filter fieldset span { min-height: 2.25rem; font-size: .9rem; }
   /* The versions run off the edge of the screen, to show that there are more. */
   .versions { margin: 1rem calc(-1 * var(--gutter)) 0; overflow: auto hidden; scrollbar-width: none; scroll-padding-inline: var(--gutter); }
-  .versions ul { display: flex; gap: .5rem; width: max-content; padding: 3px var(--gutter); }
+  .versions ul { display: flex; gap: .5rem; width: max-content; padding: 6px var(--gutter); }
   .versions small { display: none; }
   .versions a { padding-inline: .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
 }
