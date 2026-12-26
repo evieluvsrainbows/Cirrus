@@ -26,10 +26,11 @@ import sys
 import urllib.request
 from pathlib import Path
 
-REPO = "evieluvsrainbows/Cirrus"
+REPO = "evieluvsrainbows/cirrus"
 API = f"https://api.github.com/repos/{REPO}/releases?per_page=100"
 GITHUB = f"https://github.com/{REPO}"
 SITE = "https://evieluvsrainbows.github.io/cirrus/"
+HIGHLIGHT_SIZES = "(min-width: 56rem) 24rem, (min-width: 38rem) 46vw, calc(100vw - 2.5rem)"
 ROOT = Path(__file__).resolve().parent.parent
 HOME = ROOT / "index.html"
 OUT = ROOT / "whats-new"
@@ -92,7 +93,7 @@ def inline(text):
     def link(m):
         href = m[2]
         # Links to another release's notes stay on this page.
-        other = re.fullmatch(re.escape(GITHUB) + r"/releases/tag/(\S+)", href)
+        other = re.fullmatch(re.escape(GITHUB) + r"/releases/tag/(\S+)", href, re.I)
         if other and TAG.fullmatch(other[1]):
             href = "#" + anchor(other[1])
         return hold(f'<a href="{html.escape(href)}">{inline(m[1])}</a>')
@@ -196,7 +197,9 @@ def screenshot(name):
     found = re.search(rf'<picture>(?:(?!</picture>).)*src="assets/{name}-light\.webp".*?</picture>', HOME.read_text(encoding="utf-8"), re.S)
     if not found:
         sys.exit(f"{HOME.name}: no {name} screenshot to copy")
-    return f'<div class="stage">{found[0].replace("assets/", "../assets/")}</div>'
+    markup = re.sub(r'\b(src|srcset)="([^"]+)"', lambda m: f'{m[1]}="{re.sub(r"(^|,\s*)assets/", r"\1../assets/", m[2])}"', found[0])
+    markup = re.sub(r'\bsizes="[^"]+"', f'sizes="{HIGHLIGHT_SIZES}"', markup)
+    return f'<div class="stage">{markup}</div>'
 
 
 def highlight(item):
@@ -204,7 +207,54 @@ def highlight(item):
     return f'<li>{picture}<p>{inline(text)}</p></li>'
 
 
-def article(release, latest):
+SHA256_LINE = re.compile(r"^([0-9a-fA-F]{64})\s+\*?(.+)$")
+
+
+def fetch_checksum(asset, allow_network):
+    """Return the 64-char SHA-256 hex digest for a .sha256 release asset, or None."""
+    if not allow_network:
+        return None
+    request = urllib.request.Request(asset["browser_download_url"], headers={"User-Agent": "release-notes-builder"})
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            text = response.read().decode("utf-8", "replace").strip()
+    except OSError:
+        return None
+    match = SHA256_LINE.match(text.splitlines()[0]) if text else None
+    return match[1].lower() if match else None
+
+
+def verify_box(ident, zip_name, sha_asset, digest):
+    """Render a compact disclosure for verifying a release download's SHA-256 checksum."""
+    sha_link = f'<a href="{html.escape(sha_asset["browser_download_url"])}">.sha256 file</a>'
+    rows = []
+    if digest:
+        rows.append(
+            f'<div class="code"><code id="sha-{ident}" tabindex="0">{digest}</code>'
+            f'<button class="copy" type="button" data-copy="sha-{ident}" hidden>Copy</button></div>'
+        )
+        cmd = f'echo "{digest}  $HOME/Downloads/{zip_name}" | shasum -a 256 -c'
+        rows.append(
+            f'<div class="code"><code id="verify-{ident}" tabindex="0">{html.escape(cmd)}</code>'
+            f'<button class="copy" type="button" data-copy="verify-{ident}" hidden>Copy</button></div>'
+        )
+        lead = f'Check this build against its SHA-256 checksum, or download the {sha_link}.'
+    else:
+        cmd = f'shasum -a 256 -c {sha_asset["name"]}'
+        rows.append(
+            f'<div class="code"><code id="verify-{ident}" tabindex="0">{html.escape(cmd)}</code>'
+            f'<button class="copy" type="button" data-copy="verify-{ident}" hidden>Copy</button></div>'
+        )
+        lead = f'Put the download and its {sha_link} in the same folder, then run this in Terminal.'
+    return (
+        '<details class="verify">\n'
+        '<summary>Verify this download (SHA-256)</summary>\n'
+        f'<div class="inside"><p>{lead}</p>{"".join(rows)}</div>\n'
+        '</details>'
+    )
+
+
+def article(release, latest, allow_network=True):
     tag, notes = release["tag_name"], parse(release)
     ident = anchor(tag)
     date = datetime.date.fromisoformat(release["published_at"][:10])
@@ -212,11 +262,12 @@ def article(release, latest):
     if notes["build"]:
         meta.append(f'Build {notes["build"]}')
     links = [f'<a class="button quiet small" href="{html.escape(release["html_url"])}" aria-describedby="{ident}-h">View on GitHub</a>']
-    for asset in release["assets"]:
-        if asset["name"].endswith(".zip"):
-            size = asset["size"] / 1_000_000
-            look = "button small download" if latest else "button quiet small download"
-            links.insert(0, f'<a class="{look}" href="{html.escape(asset["browser_download_url"])}" aria-describedby="{ident}-h">Download ({size:.1f} MB)</a>')
+    zip_asset = next((a for a in release["assets"] if a["name"].endswith(".zip")), None)
+    sha_asset = next((a for a in release["assets"] if a["name"].endswith(".zip.sha256")), None)
+    if zip_asset:
+        size = zip_asset["size"] / 1_000_000
+        look = "button small download" if latest else "button quiet small download"
+        links.insert(0, f'<a class="{look}" href="{html.escape(zip_asset["browser_download_url"])}" aria-describedby="{ident}-h">Download ({size:.1f} MB)</a>')
 
     parts = [f'<article class="release{" latest" if latest else ""}" id="{ident}" aria-labelledby="{ident}-h">',
              '<header>',
@@ -226,8 +277,11 @@ def article(release, latest):
              f'<p class="meta">{" · ".join(meta)}</p>',
              '</div>',
              f'<p class="links">{" ".join(links)}</p>',
-             '</header>',
-             f'<div class="summary">\n{render(notes["summary"])}\n</div>']
+             '</header>']
+    if zip_asset and sha_asset:
+        digest = fetch_checksum(sha_asset, allow_network)
+        parts.append(verify_box(ident, zip_asset["name"], sha_asset, digest))
+    parts.append(f'<div class="summary">\n{render(notes["summary"])}\n</div>')
     if tag in HIGHLIGHTS:
         parts.append(f'<ul class="highlights" role="list" aria-label="Highlights">{"".join(map(highlight, HIGHLIGHTS[tag]))}</ul>')
     # Only the newest release starts with its new features showing, so that the older ones are quick to scan.
@@ -268,12 +322,32 @@ def sky():
     return found[0] if found else sys.exit(f"{HOME.name}: no sky to copy")
 
 
-def page(releases):
+def page(releases, allow_network=True):
     toc = "\n".join(toc_item(r) for r in releases)
-    body = "\n".join(article(r, i == 0) for i, r in enumerate(releases))
+    body = "\n".join(article(r, i == 0, allow_network) for i, r in enumerate(releases))
     filters = "\n".join(f'<label><input type="radio" name="kind" value="{k}"{" checked" if k == "all" else ""}><span>{v}</span></label>' for k, v in FILTERS.items())
     title = "What’s New in Cirrus"
     description = "Release notes for Cirrus, the native Bluesky client for Mac: what’s new, improved and fixed in every version."
+    year = datetime.date.today().year
+    ld_json = json.dumps({
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CollectionPage",
+                "name": title,
+                "description": description,
+                "url": f"{SITE}whats-new/",
+                "isPartOf": {"@type": "WebSite", "name": "Cirrus", "url": SITE},
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Cirrus", "item": SITE},
+                    {"@type": "ListItem", "position": 2, "name": "What’s New", "item": f"{SITE}whats-new/"},
+                ],
+            },
+        ],
+    }, ensure_ascii=False)
     return f'''<!DOCTYPE html>
 <!-- Generated by cirrus/_tools/build_whats_new.py. Edit that, not this file. -->
 <html lang="en">
@@ -290,11 +364,18 @@ def page(releases):
   <link rel="icon" href="../assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cirrus">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
   <meta property="og:url" content="{SITE}whats-new/">
   <meta property="og:image" content="{SITE}assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Cirrus app icon beside the words: A Bluesky app made for the Mac.">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {ld_json}
+  </script>
   <link rel="stylesheet" href="../assets/style.css">
   <link rel="stylesheet" href="../assets/whats-new.css">
   <script src="../assets/site.js" defer></script>
@@ -333,7 +414,7 @@ def page(releases):
     <header class="intro">
       <h1>What’s New</h1>
       <p class="lede">Every Cirrus release, newest first.</p>
-      <p class="meta">Cirrus needs a Mac with Apple silicon and macOS 15 or later. Builds aren’t notarized yet, so see <a href="../#install">how to install</a>, and <a href="../#missing">what’s still missing</a>. Follow along with the <a href="feed.xml">Atom feed</a>.</p>
+      <p class="meta">Cirrus needs a Mac with Apple silicon and macOS 15 or later. Builds aren’t notarized yet, so see <a href="../#install">how to install and verify a download</a>, and <a href="../#missing">what’s still missing</a>. Follow along with the <a href="feed.xml">Atom feed</a>.</p>
     </header>
     <div class="rail">
       <search>
@@ -366,8 +447,8 @@ def page(releases):
 
   <footer>
     <div class="wrap">
-      <p>© 2026 Evelyn Rose. Cirrus is an independent project and isn’t affiliated with Bluesky.</p>
-      <p>On iPhone or iPad? <a href="/perch/">Meet Perch</a> · <a href="/">More apps</a> · <a href="{GITHUB}">Cirrus on GitHub</a></p>
+      <p>© {year} Evelyn Rose. Cirrus is an independent project and isn’t affiliated with Bluesky.</p>
+      <p>On iPhone or iPad? <a href="/perch/">Meet Perch</a> · <a href="../help/">Help</a> · <a href="../privacy/">Privacy</a> · <a href="/">More apps</a> · <a href="{GITHUB}">GitHub</a></p>
     </div>
   </footer>
 </body>
@@ -401,19 +482,31 @@ def feed(releases):
 '''
 
 
+def fetch_releases(url=API):
+    """Fetch all pages of GitHub releases via Link: rel="next" headers."""
+    items = []
+    while url:
+        request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "release-notes-builder"})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            items.extend(json.load(response))
+            link_header = response.headers.get("Link", "")
+        next_match = re.search(r'<([^>]+)>;\s*rel="next"', link_header)
+        url = next_match[1] if next_match else None
+    return items
+
+
 def main():
-    if len(sys.argv) > 1:
+    from_file = len(sys.argv) > 1
+    if from_file:
         data = json.loads(Path(sys.argv[1]).read_text())
     else:
-        request = urllib.request.Request(API, headers={"Accept": "application/vnd.github+json", "User-Agent": "release-notes-builder"})
-        with urllib.request.urlopen(request, timeout=30) as response:
-            data = json.load(response)
+        data = fetch_releases()
     releases = sorted((r for r in data if not r["draft"] and TAG.fullmatch(r["tag_name"])),
                       key=lambda r: r["published_at"], reverse=True)
     if not releases:
         sys.exit("No releases found; leaving the page as it is.")
     # Build everything before writing anything, so a failure changes nothing.
-    files = {OUT / "index.html": page(releases), OUT / "feed.xml": feed(releases), HOME: home_page(releases)}
+    files = {OUT / "index.html": page(releases, allow_network=not from_file), OUT / "feed.xml": feed(releases), HOME: home_page(releases)}
     OUT.mkdir(exist_ok=True)
     for path, text in files.items():
         path.write_text(text, encoding="utf-8")

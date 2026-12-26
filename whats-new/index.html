@@ -14,11 +14,18 @@
   <link rel="icon" href="../assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cirrus">
   <meta property="og:title" content="What’s New in Cirrus">
   <meta property="og:description" content="Release notes for Cirrus, the native Bluesky client for Mac: what’s new, improved and fixed in every version.">
   <meta property="og:url" content="https://evieluvsrainbows.github.io/cirrus/whats-new/">
   <meta property="og:image" content="https://evieluvsrainbows.github.io/cirrus/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Cirrus app icon beside the words: A Bluesky app made for the Mac.">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@graph": [{"@type": "CollectionPage", "name": "What’s New in Cirrus", "description": "Release notes for Cirrus, the native Bluesky client for Mac: what’s new, improved and fixed in every version.", "url": "https://evieluvsrainbows.github.io/cirrus/whats-new/", "isPartOf": {"@type": "WebSite", "name": "Cirrus", "url": "https://evieluvsrainbows.github.io/cirrus/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cirrus", "item": "https://evieluvsrainbows.github.io/cirrus/"}, {"@type": "ListItem", "position": 2, "name": "What’s New", "item": "https://evieluvsrainbows.github.io/cirrus/whats-new/"}]}]}
+  </script>
   <link rel="stylesheet" href="../assets/style.css">
   <link rel="stylesheet" href="../assets/whats-new.css">
   <script src="../assets/site.js" defer></script>
@@ -37,7 +44,7 @@
         <li><a href="./" aria-current="page">What’s New</a></li>
       </ul>
       <div class="nav-end">
-        <a class="button small get" href="https://github.com/evieluvsrainbows/Cirrus/releases/latest">Download</a>
+        <a class="button small get" href="https://github.com/evieluvsrainbows/cirrus/releases/latest">Download</a>
         <details class="menu">
           <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16"/><path d="M4 16h16"/></svg></summary>
           <ul>
@@ -57,7 +64,7 @@
     <header class="intro">
       <h1>What’s New</h1>
       <p class="lede">Every Cirrus release, newest first.</p>
-      <p class="meta">Cirrus needs a Mac with Apple silicon and macOS 15 or later. Builds aren’t notarized yet, so see <a href="../#install">how to install</a>, and <a href="../#missing">what’s still missing</a>. Follow along with the <a href="feed.xml">Atom feed</a>.</p>
+      <p class="meta">Cirrus needs a Mac with Apple silicon and macOS 15 or later. Builds aren’t notarized yet, so see <a href="../#install">how to install and verify a download</a>, and <a href="../#missing">what’s still missing</a>. Follow along with the <a href="feed.xml">Atom feed</a>.</p>
     </header>
     <div class="rail">
       <search>
@@ -102,10 +109,14 @@
 </div>
 <p class="links"><a class="button small download" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.4/Cirrus-2027.1-Alpha-4-817.zip" aria-describedby="2027-1-alpha-4-h">Download (3.9 MB)</a> <a class="button quiet small" href="https://github.com/evieluvsrainbows/cirrus/releases/tag/v2027.1-alpha.4" aria-describedby="2027-1-alpha-4-h">View on GitHub</a></p>
 </header>
+<details class="verify">
+<summary>Verify this download (SHA-256)</summary>
+<div class="inside"><p>Check this build against its SHA-256 checksum, or download the <a href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.4/Cirrus-2027.1-Alpha-4-817.zip.sha256">.sha256 file</a>.</p><div class="code"><code id="sha-2027-1-alpha-4" tabindex="0">e31eb9580e1587e8ba0ffcb9abb1160f8e14a7f0e4ed290e51625f0f07d6176c</code><button class="copy" type="button" data-copy="sha-2027-1-alpha-4" hidden>Copy</button></div><div class="code"><code id="verify-2027-1-alpha-4" tabindex="0">echo &quot;e31eb9580e1587e8ba0ffcb9abb1160f8e14a7f0e4ed290e51625f0f07d6176c  $HOME/Downloads/Cirrus-2027.1-Alpha-4-817.zip&quot; | shasum -a 256 -c</code><button class="copy" type="button" data-copy="verify-2027-1-alpha-4" hidden>Copy</button></div></div>
+</details>
 <div class="summary">
 <p>This alpha of Cirrus, a native Bluesky client for the Mac, adds notifications. You can also do far more with posts and profiles from the menu bar and keyboard, and report posts and accounts. It still isn’t finished, so keep another Bluesky app around.</p>
 </div>
-<ul class="highlights" role="list" aria-label="Highlights"><li><div class="stage"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/notifications-dark.webp"><img src="../assets/notifications-light.webp" width="1504" height="1464" loading="lazy" decoding="async" alt="The Notifications page in Cirrus: likes gathered into one row and a reply under New, then a new follower with a Follow button and reposts under Earlier"></picture></div><p>Notifications have their own page, and the sidebar counts what’s new.</p></li><li><div class="stage"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/menu-dark.webp"><img src="../assets/menu-light.webp" width="1504" height="1464" loading="lazy" decoding="async" alt="A post’s menu open in Cirrus, with Open Thread, Reply, Quote Post, Repost, Like, Save, Copy Text, Copy Link to Post, Open on Bluesky, Mute Thread, View Profile, Unfollow, Mute, Block, Report Account and Report Post"></picture></div><p>The menu bar can do far more with posts and profiles.</p></li><li><p>You can report posts and accounts.</p></li><li><p>You can drag photos and GIFs out of Cirrus, or save them.</p></li></ul>
+<ul class="highlights" role="list" aria-label="Highlights"><li><div class="stage"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/notifications-dark-752.webp 752w, ../assets/notifications-dark.webp 1504w" sizes="(min-width: 56rem) 24rem, (min-width: 38rem) 46vw, calc(100vw - 2.5rem)"><img src="../assets/notifications-light.webp" srcset="../assets/notifications-light-752.webp 752w, ../assets/notifications-light.webp 1504w" sizes="(min-width: 56rem) 24rem, (min-width: 38rem) 46vw, calc(100vw - 2.5rem)" width="1504" height="1464" loading="lazy" decoding="async" alt="The Notifications page in Cirrus: likes gathered into one row and a reply under New, then a new follower with a Follow button and reposts under Earlier"></picture></div><p>Notifications have their own page, and the sidebar counts what’s new.</p></li><li><div class="stage"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/menu-dark-752.webp 752w, ../assets/menu-dark.webp 1504w" sizes="(min-width: 56rem) 24rem, (min-width: 38rem) 46vw, calc(100vw - 2.5rem)"><img src="../assets/menu-light.webp" srcset="../assets/menu-light-752.webp 752w, ../assets/menu-light.webp 1504w" sizes="(min-width: 56rem) 24rem, (min-width: 38rem) 46vw, calc(100vw - 2.5rem)" width="1504" height="1464" loading="lazy" decoding="async" alt="A post’s menu open in Cirrus, with Open Thread, Reply, Quote Post, Repost, Like, Save, Copy Text, Copy Link to Post, Open on Bluesky, Mute Thread, View Profile, Unfollow, Mute, Block, Report Account and Report Post"></picture></div><p>The menu bar can do far more with posts and profiles.</p></li><li><p>You can report posts and accounts.</p></li><li><p>You can drag photos and GIFs out of Cirrus, or save them.</p></li></ul>
 <div class="groups">
 <details class="group new" data-kind="new" open>
 <summary><svg class="kind" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><h3>New features</h3> <span class="count">19 items</span></summary>
@@ -269,6 +280,10 @@
 </div>
 <p class="links"><a class="button quiet small download" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.3/Cirrus-2027.1-Alpha-3-638.zip" aria-describedby="2027-1-alpha-3-h">Download (3.5 MB)</a> <a class="button quiet small" href="https://github.com/evieluvsrainbows/cirrus/releases/tag/v2027.1-alpha.3" aria-describedby="2027-1-alpha-3-h">View on GitHub</a></p>
 </header>
+<details class="verify">
+<summary>Verify this download (SHA-256)</summary>
+<div class="inside"><p>Check this build against its SHA-256 checksum, or download the <a href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.3/Cirrus-2027.1-Alpha-3-638.zip.sha256">.sha256 file</a>.</p><div class="code"><code id="sha-2027-1-alpha-3" tabindex="0">6ee8afef44018225ee9a9f318d612694549eea8e230d96803c701206c34942a9</code><button class="copy" type="button" data-copy="sha-2027-1-alpha-3" hidden>Copy</button></div><div class="code"><code id="verify-2027-1-alpha-3" tabindex="0">echo &quot;6ee8afef44018225ee9a9f318d612694549eea8e230d96803c701206c34942a9  $HOME/Downloads/Cirrus-2027.1-Alpha-3-638.zip&quot; | shasum -a 256 -c</code><button class="copy" type="button" data-copy="verify-2027-1-alpha-3" hidden>Copy</button></div></div>
+</details>
 <div class="summary">
 <p>This alpha of Cirrus, a native Bluesky client for the Mac, adds a page for your saved posts, uses much less memory for posts with several pictures, and fixes many problems with posts, settings and profiles. It still isn’t finished, so keep another Bluesky app around.</p>
 </div>
@@ -355,6 +370,10 @@
 </div>
 <p class="links"><a class="button quiet small download" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.2.1/Cirrus-2027.1-Alpha-2.1-522.zip" aria-describedby="2027-1-alpha-2-1-h">Download (3.4 MB)</a> <a class="button quiet small" href="https://github.com/evieluvsrainbows/cirrus/releases/tag/v2027.1-alpha.2.1" aria-describedby="2027-1-alpha-2-1-h">View on GitHub</a></p>
 </header>
+<details class="verify">
+<summary>Verify this download (SHA-256)</summary>
+<div class="inside"><p>Check this build against its SHA-256 checksum, or download the <a href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.2.1/Cirrus-2027.1-Alpha-2.1-522.zip.sha256">.sha256 file</a>.</p><div class="code"><code id="sha-2027-1-alpha-2-1" tabindex="0">070fd428c30f0c88f46f7be477b82a560c28c1043bc58780e584145b208d3c9e</code><button class="copy" type="button" data-copy="sha-2027-1-alpha-2-1" hidden>Copy</button></div><div class="code"><code id="verify-2027-1-alpha-2-1" tabindex="0">echo &quot;070fd428c30f0c88f46f7be477b82a560c28c1043bc58780e584145b208d3c9e  $HOME/Downloads/Cirrus-2027.1-Alpha-2.1-522.zip&quot; | shasum -a 256 -c</code><button class="copy" type="button" data-copy="verify-2027-1-alpha-2-1" hidden>Copy</button></div></div>
+</details>
 <div class="summary">
 <p>A hotfix for Alpha 2 of Cirrus, a native Bluesky client for the Mac. Your windows now come back only if macOS is set to keep them. It still isn’t finished, so keep another Bluesky app around.</p>
 </div>
@@ -389,6 +408,10 @@
 </div>
 <p class="links"><a class="button quiet small download" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.2/Cirrus-2027.1-Alpha-2-520.zip" aria-describedby="2027-1-alpha-2-h">Download (3.4 MB)</a> <a class="button quiet small" href="https://github.com/evieluvsrainbows/cirrus/releases/tag/v2027.1-alpha.2" aria-describedby="2027-1-alpha-2-h">View on GitHub</a></p>
 </header>
+<details class="verify">
+<summary>Verify this download (SHA-256)</summary>
+<div class="inside"><p>Check this build against its SHA-256 checksum, or download the <a href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.2/Cirrus-2027.1-Alpha-2-520.zip.sha256">.sha256 file</a>.</p><div class="code"><code id="sha-2027-1-alpha-2" tabindex="0">19bece71e3401ca9d98843882ae09dc832c51458e78c8e67fd238c1b96bc9db8</code><button class="copy" type="button" data-copy="sha-2027-1-alpha-2" hidden>Copy</button></div><div class="code"><code id="verify-2027-1-alpha-2" tabindex="0">echo &quot;19bece71e3401ca9d98843882ae09dc832c51458e78c8e67fd238c1b96bc9db8  $HOME/Downloads/Cirrus-2027.1-Alpha-2-520.zip&quot; | shasum -a 256 -c</code><button class="copy" type="button" data-copy="verify-2027-1-alpha-2" hidden>Copy</button></div></div>
+</details>
 <div class="summary">
 <p>This alpha of Cirrus, a native Bluesky client for the Mac, brings a simpler window for writing posts, a more helpful character counter, safer links and many fixes. It still isn’t finished, so keep another Bluesky app around.</p>
 </div>
@@ -471,6 +494,10 @@
 </div>
 <p class="links"><a class="button quiet small download" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.1.2.1/Cirrus-2027.1-Alpha-1.2.1-443.zip" aria-describedby="2027-1-alpha-1-2-1-h">Download (3.4 MB)</a> <a class="button quiet small" href="https://github.com/evieluvsrainbows/cirrus/releases/tag/v2027.1-alpha.1.2.1" aria-describedby="2027-1-alpha-1-2-1-h">View on GitHub</a></p>
 </header>
+<details class="verify">
+<summary>Verify this download (SHA-256)</summary>
+<div class="inside"><p>Check this build against its SHA-256 checksum, or download the <a href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.1.2.1/Cirrus-2027.1-Alpha-1.2.1-443.zip.sha256">.sha256 file</a>.</p><div class="code"><code id="sha-2027-1-alpha-1-2-1" tabindex="0">446d067283d608f1d50c4d56d224ae05002255e86a47ac91014a02408c372b09</code><button class="copy" type="button" data-copy="sha-2027-1-alpha-1-2-1" hidden>Copy</button></div><div class="code"><code id="verify-2027-1-alpha-1-2-1" tabindex="0">echo &quot;446d067283d608f1d50c4d56d224ae05002255e86a47ac91014a02408c372b09  $HOME/Downloads/Cirrus-2027.1-Alpha-1.2.1-443.zip&quot; | shasum -a 256 -c</code><button class="copy" type="button" data-copy="verify-2027-1-alpha-1-2-1" hidden>Copy</button></div></div>
+</details>
 <div class="summary">
 <p>A hotfix for Alpha 1.2 of Cirrus, a native Bluesky client for the Mac. The window for writing a post now shrinks again when you delete lines. It still isn’t finished, so keep another Bluesky app around.</p>
 </div>
@@ -502,6 +529,10 @@
 </div>
 <p class="links"><a class="button quiet small download" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.1.2/Cirrus-2027.1-Alpha-1.2-441.zip" aria-describedby="2027-1-alpha-1-2-h">Download (3.4 MB)</a> <a class="button quiet small" href="https://github.com/evieluvsrainbows/cirrus/releases/tag/v2027.1-alpha.1.2" aria-describedby="2027-1-alpha-1-2-h">View on GitHub</a></p>
 </header>
+<details class="verify">
+<summary>Verify this download (SHA-256)</summary>
+<div class="inside"><p>Check this build against its SHA-256 checksum, or download the <a href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.1.2/Cirrus-2027.1-Alpha-1.2-441.zip.sha256">.sha256 file</a>.</p><div class="code"><code id="sha-2027-1-alpha-1-2" tabindex="0">6d793003498c31d26867fd7b3baf60a9bea24ee623c437fd8d03b7dbd07a46cc</code><button class="copy" type="button" data-copy="sha-2027-1-alpha-1-2" hidden>Copy</button></div><div class="code"><code id="verify-2027-1-alpha-1-2" tabindex="0">echo &quot;6d793003498c31d26867fd7b3baf60a9bea24ee623c437fd8d03b7dbd07a46cc  $HOME/Downloads/Cirrus-2027.1-Alpha-1.2-441.zip&quot; | shasum -a 256 -c</code><button class="copy" type="button" data-copy="verify-2027-1-alpha-1-2" hidden>Copy</button></div></div>
+</details>
 <div class="summary">
 <p>Another small update to the first alpha of Cirrus, a native Bluesky client for the Mac. You can now quote a post without adding text, and quoting, feeds, profiles and VoiceOver are improved. It still isn’t finished, so keep another Bluesky app around.</p>
 </div>
@@ -569,6 +600,10 @@
 </div>
 <p class="links"><a class="button quiet small download" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.1.1/Cirrus-2027.1-Alpha-1.1-418.zip" aria-describedby="2027-1-alpha-1-1-h">Download (3.4 MB)</a> <a class="button quiet small" href="https://github.com/evieluvsrainbows/cirrus/releases/tag/v2027.1-alpha.1.1" aria-describedby="2027-1-alpha-1-1-h">View on GitHub</a></p>
 </header>
+<details class="verify">
+<summary>Verify this download (SHA-256)</summary>
+<div class="inside"><p>Check this build against its SHA-256 checksum, or download the <a href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.1.1/Cirrus-2027.1-Alpha-1.1-418.zip.sha256">.sha256 file</a>.</p><div class="code"><code id="sha-2027-1-alpha-1-1" tabindex="0">7fed9dfb50f95fa5458cd4d4aa495c4fd2eab587a73f5bf52e3235f547f12789</code><button class="copy" type="button" data-copy="sha-2027-1-alpha-1-1" hidden>Copy</button></div><div class="code"><code id="verify-2027-1-alpha-1-1" tabindex="0">echo &quot;7fed9dfb50f95fa5458cd4d4aa495c4fd2eab587a73f5bf52e3235f547f12789  $HOME/Downloads/Cirrus-2027.1-Alpha-1.1-418.zip&quot; | shasum -a 256 -c</code><button class="copy" type="button" data-copy="verify-2027-1-alpha-1-1" hidden>Copy</button></div></div>
+</details>
 <div class="summary">
 <p>A small update to the first alpha of Cirrus, a native Bluesky client for the Mac. Reposted posts no longer repeat in your feed, and the sidebar, Notifications and Search look better. It still isn’t finished, so keep another Bluesky app around.</p>
 </div>
@@ -616,6 +651,10 @@
 </div>
 <p class="links"><a class="button quiet small download" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.1/Cirrus-2027.1-Alpha-1-408.zip" aria-describedby="2027-1-alpha-1-h">Download (3.4 MB)</a> <a class="button quiet small" href="https://github.com/evieluvsrainbows/cirrus/releases/tag/v2027.1-alpha.1" aria-describedby="2027-1-alpha-1-h">View on GitHub</a></p>
 </header>
+<details class="verify">
+<summary>Verify this download (SHA-256)</summary>
+<div class="inside"><p>Check this build against its SHA-256 checksum, or download the <a href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.1/Cirrus-2027.1-Alpha-1-408.zip.sha256">.sha256 file</a>.</p><div class="code"><code id="sha-2027-1-alpha-1" tabindex="0">80f6509ddad96d4c8a8a56ea7edbfbfd0e0c368bbaa8e306f4c995a1cdf87ae1</code><button class="copy" type="button" data-copy="sha-2027-1-alpha-1" hidden>Copy</button></div><div class="code"><code id="verify-2027-1-alpha-1" tabindex="0">echo &quot;80f6509ddad96d4c8a8a56ea7edbfbfd0e0c368bbaa8e306f4c995a1cdf87ae1  $HOME/Downloads/Cirrus-2027.1-Alpha-1-408.zip&quot; | shasum -a 256 -c</code><button class="copy" type="button" data-copy="verify-2027-1-alpha-1" hidden>Copy</button></div></div>
+</details>
 <div class="summary">
 <p>Welcome to the first alpha of Cirrus, a native Bluesky client for the Mac. It covers everyday reading and posting, but it isn’t finished, so keep another Bluesky app around.</p>
 </div>
@@ -642,7 +681,7 @@
   <footer>
     <div class="wrap">
       <p>© 2026 Evelyn Rose. Cirrus is an independent project and isn’t affiliated with Bluesky.</p>
-      <p>On iPhone or iPad? <a href="/perch/">Meet Perch</a> · <a href="/">More apps</a> · <a href="https://github.com/evieluvsrainbows/Cirrus">Cirrus on GitHub</a></p>
+      <p>On iPhone or iPad? <a href="/perch/">Meet Perch</a> · <a href="../help/">Help</a> · <a href="../privacy/">Privacy</a> · <a href="/">More apps</a> · <a href="https://github.com/evieluvsrainbows/cirrus">GitHub</a></p>
     </div>
   </footer>
 </body>

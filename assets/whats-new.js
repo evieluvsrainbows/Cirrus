@@ -43,9 +43,35 @@ mark();
 const filter = document.querySelector(".filter");
 const summary = document.querySelector(".results p");
 const everything = document.querySelector(".results button");
-const kindNames = { new: ["new feature", "new features"], better: ["improvement", "improvements"], fixed: ["bug fix", "bug fixes"], all: ["change", "changes"] };
-// Keeps the length, so that positions still fit the text on the page.
+const validKinds = new Set(["all", "new", "better", "fixed"]);
+const kindNames = {
+  new: ["new feature", "new features"],
+  better: ["improvement", "improvements"],
+  fixed: ["bug fix", "bug fixes"],
+  all: ["change", "changes"],
+  try: ["thing to try", "things to try"],
+};
+const plural = (n, [one, many]) => `${n} ${n === 1 ? one : many}`;
+// Normalizes curly quotes and casing for matching.
 const plain = (text) => text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').toLowerCase();
+// Builds a normalized string plus a map back to original UTF-16 indices so characters whose
+// lowercased form changes length (e.g. U+0130) don't skew or break highlight ranges.
+function normalizeWithOffsets(raw) {
+  const quick = plain(raw);
+  if (quick.length === raw.length) return { text: quick, offsets: null };
+  let text = "";
+  const offsets = [];
+  for (let i = 0; i < raw.length; ) {
+    const cp = raw.codePointAt(i);
+    const ch = raw.slice(i, i + (cp > 0xffff ? 2 : 1));
+    const norm = plain(ch);
+    for (let j = 0; j < norm.length; j++) offsets.push(i);
+    text += norm;
+    i += ch.length;
+  }
+  offsets.push(raw.length);
+  return { text, offsets };
+}
 const groups = releases.map((release) => ({
   release,
   groups: [...release.querySelectorAll(".group")].map((group) => ({
@@ -61,23 +87,53 @@ const groups = releases.map((release) => ({
 }));
 // Which groups were open before filtering began.
 let before;
+let activeWords = [];
 
-function apply() {
+function syncUrl(query, kind) {
+  const url = new URL(location.href);
+  if (query) url.searchParams.set("q", query);
+  else url.searchParams.delete("q");
+  if (kind !== "all") url.searchParams.set("kind", kind);
+  else url.searchParams.delete("kind");
+  if (url.href !== location.href) history.replaceState(null, "", url);
+}
+
+function readUrl() {
+  const params = new URLSearchParams(location.search);
+  const q = params.get("q");
+  const k = params.get("kind");
+  if (q !== null) filter.elements.find.value = q;
+  if (k && validKinds.has(k)) filter.elements.kind.value = k;
+}
+
+function statusText(active, query, kind, foundChanges, foundTry) {
+  if (!active) return "";
+  const suffix = query ? ` matching “${query}”` : "";
+  if (kind !== "all") return `${foundChanges ? plural(foundChanges, kindNames[kind]) : `No ${kindNames[kind][1]}`}${suffix}`;
+  if (foundChanges && foundTry) return `${plural(foundChanges, kindNames.all)} and ${plural(foundTry, kindNames.try)}${suffix}`;
+  if (foundTry) return `${plural(foundTry, kindNames.try)}${suffix}`;
+  if (foundChanges) return `${plural(foundChanges, kindNames.all)}${suffix}`;
+  return `No changes${suffix}`;
+}
+
+function apply({ updateUrl = true } = {}) {
   const query = filter.elements.find.value.trim();
   const kind = filter.elements.kind.value;
   const words = plain(query).split(/\s+/).filter(Boolean);
+  activeWords = words;
   const matches = (text) => words.every((word) => text.includes(word));
   const active = words.length > 0 || kind !== "all";
   const starting = active && !before;
   if (active) before ??= new Map(groups.flatMap((r) => r.groups.map(({ group }) => [group, group.open])));
   document.documentElement.classList.toggle("filtering", active);
 
-  let found = 0;
+  let foundChanges = 0, foundTry = 0;
   for (const { release, groups: inRelease } of groups) {
     let any = false;
     for (const { group, count, total, topics } of inRelease) {
       let shown = 0, inGroup = 0;
-      const wanted = kind === "all" || group.dataset.kind === kind;
+      const groupKind = group.dataset.kind;
+      const wanted = kind === "all" || groupKind === kind;
       for (const { topic, about, items } of topics) {
         const whole = matches(about);
         let inTopic = 0;
@@ -94,12 +150,14 @@ function apply() {
       if (count) count.textContent = words.length ? `${inGroup} of ${total}` : total;
       if (group.hidden) continue;
       any = true;
-      found += inGroup;
+      if (groupKind === "try") foundTry += inGroup;
+      else foundChanges += inGroup;
       // Only as it appears, so that a group closed by hand stays closed while the search changes.
       if (starting || (active && wasHidden)) group.open = true;
     }
     release.hidden = active && !any;
-    links.get(release.id).parentElement.hidden = release.hidden;
+    const tocLink = links.get(release.id);
+    if (tocLink) tocLink.parentElement.hidden = release.hidden;
   }
   if (!active && before) {
     for (const [group, open] of before) group.open = open;
@@ -107,29 +165,34 @@ function apply() {
   }
 
   settle();
-  const name = kindNames[kind][found === 1 ? 0 : 1];
-  const amount = found || "No";
-  summary.textContent = !active ? "" : query ? `${amount} ${name} matching “${query}”` : `${amount} ${name}`;
+  summary.textContent = statusText(active, query, kind, foundChanges, foundTry);
   everything.hidden = !active;
+  if (updateUrl) syncUrl(query, kind);
   paint(words);
   queue();
 }
 
 // Marks the words that were searched for, in browsers that can do it without changing the page.
+// Skips single-character terms and closed groups to keep typing responsive as release history grows.
 function paint(words) {
   if (!CSS.highlights) return;
   CSS.highlights.delete("found");
-  if (!words.length) return;
+  const highlightable = words.filter((word) => word.length >= 2);
+  if (!highlightable.length) return;
   const marks = new Highlight();
-  for (const element of document.querySelectorAll(".topic:not([hidden]) :is(h4, p, li:not([hidden]))")) {
+  for (const element of document.querySelectorAll(".release:not([hidden]) .group[open] .topic:not([hidden]) :is(h4, p, li:not([hidden]))")) {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
-      const text = plain(walker.currentNode.data);
-      for (const word of words) {
+      const node = walker.currentNode;
+      const { text, offsets } = normalizeWithOffsets(node.data);
+      for (const word of highlightable) {
         for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + word.length)) {
+          const start = offsets ? offsets[at] : at;
+          const end = offsets ? offsets[Math.min(at + word.length, offsets.length - 1)] : at + word.length;
+          if (end <= start || end > node.data.length) continue;
           const range = new Range();
-          range.setStart(walker.currentNode, at);
-          range.setEnd(walker.currentNode, at + word.length);
+          range.setStart(node, start);
+          range.setEnd(node, end);
           marks.add(range);
         }
       }
@@ -137,6 +200,11 @@ function paint(words) {
   }
   CSS.highlights.set("found", marks);
 }
+
+// Re-apply highlights when a user manually reopens a collapsed group while filtering.
+document.getElementById("main")?.addEventListener("toggle", (event) => {
+  if (activeWords.length && event.target.open && event.target.classList.contains("group")) paint(activeWords);
+}, true);
 
 // The kinds of change are radio buttons, with a thumb that slides to the chosen one.
 const kinds = filter.querySelector("fieldset");
@@ -186,7 +254,7 @@ function drop(choose) {
   if (!choose || over === chosen()) return settle();
   const { control } = options[over];
   control.checked = true;
-  // The arrow keys carry on from here. No focus ring, as with a click.
+  // The arrow keys carry on from here. No focus ring, as with a click (supported in Firefox; ignored elsewhere).
   if (kinds.contains(document.activeElement)) control.focus({ preventScroll: true, focusVisible: false });
   control.dispatchEvent(new Event("input", { bubbles: true }));
 }
@@ -246,7 +314,7 @@ filter.addEventListener("input", () => {
   apply();
   // From far down the page, go back to where the results start.
   const main = document.getElementById("main");
-  if (matchMedia("(min-width: 56.01rem)").matches && main.getBoundingClientRect().top < 0) main.scrollIntoView({ behavior: "instant" });
+  if (matchMedia("(min-width: 56.0625rem)").matches && main.getBoundingClientRect().top < 0) main.scrollIntoView({ behavior: "instant" });
 });
 everything.addEventListener("click", () => {
   clear();
@@ -265,7 +333,10 @@ addEventListener("hashchange", () => {
   clear();
   target.scrollIntoView();
 });
-// Browsers can put a search back when you return to the page.
-addEventListener("pageshow", () => {
-  if (filter.elements.find.value || filter.elements.kind.value !== "all") apply();
+// Restore shareable filter params on initial load or when returning via bfcache.
+readUrl();
+if (filter.elements.find.value || filter.elements.kind.value !== "all") apply({ updateUrl: false });
+addEventListener("pageshow", (event) => {
+  if (event.persisted) readUrl();
+  if (filter.elements.find.value || filter.elements.kind.value !== "all") apply({ updateUrl: false });
 });
