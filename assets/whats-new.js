@@ -268,6 +268,22 @@ for (const button of document.querySelectorAll(".copy-link")) {
   });
 }
 
+// Mobile floating jump-back button to return to search, filters, and version pills.
+const jumpTop = document.querySelector(".jump-top");
+const rail = document.querySelector(".rail");
+if (jumpTop && rail) {
+  const mobileQuery = matchMedia("(max-width: 56rem)");
+  const updateJump = () => {
+    jumpTop.hidden = !(mobileQuery.matches && rail.getBoundingClientRect().bottom < 0);
+  };
+  jumpTop.addEventListener("click", () => {
+    rail.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+  });
+  addEventListener("scroll", updateJump, { passive: true });
+  addEventListener("resize", updateJump);
+  updateJump();
+}
+
 // Keyboard shortcut: press "/" to jump to search, Escape inside search to clear it.
 document.addEventListener("keydown", (event) => {
   if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey) {

@@ -506,6 +506,7 @@ def page(releases, allow_network=True):
       <p>On iPhone or iPad? <a href="/perch/">Meet Perch</a> · <a href="../help/">Help</a> · <a href="../privacy/">Privacy</a> · <a href="/">More apps</a> · <a href="{GITHUB}">GitHub</a></p>
     </div>
   </footer>
+  <button class="button quiet small jump-top" type="button" aria-label="Back to search and versions" hidden>↑ Filter &amp; versions</button>
 </body>
 </html>
 '''

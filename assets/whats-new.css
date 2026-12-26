@@ -14,7 +14,7 @@
 /* Search, kinds of change and versions. They stay beside the notes on wide windows. */
 .rail { position: sticky; top: 5.25rem; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.25rem; max-height: calc(100dvh - 6.5rem); }
 /* Filtering needs whats-new.js. */
-@media (scripting: none) { .rail search, .results, .copy-link { display: none; } }
+@media (scripting: none) { .rail search, .results, .copy-link, .jump-top { display: none; } }
 .filter { display: grid; gap: .6rem; }
 .find { position: relative; display: block; }
 .find svg { position: absolute; top: 50%; left: .75rem; width: 1.15rem; translate: 0 -50%; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
@@ -67,6 +67,7 @@
 .copy-link svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) { .copy-link:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); } }
 .copy-link.copied { color: light-dark(#0a7a45, #5fd99b); background: color-mix(in srgb, light-dark(#0a7a45, #5fd99b) 14%, transparent); }
+.jump-top { display: none; }
 .badge { font-size: .78rem; font-weight: 600; line-height: 1.4; letter-spacing: 0; padding: .15rem .65rem; border-radius: 999px; background: var(--button); color: #fff; }
 .release header .meta { margin-top: .4rem; }
 .links { display: flex; flex-wrap: wrap; gap: .6rem; }
@@ -131,7 +132,7 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
 @media (max-width: 56rem) {
   .sky svg { display: none; }
   .changelog { grid-template-columns: minmax(0, 1fr); }
-  .rail { position: static; display: block; max-height: none; margin-bottom: 2.25rem; }
+  .rail { position: static; display: block; max-height: none; margin-bottom: 2.25rem; scroll-margin-top: calc(var(--nav) + var(--float, 0px) + 1rem); }
   .filter fieldset { grid-auto-columns: 1fr; }
   .find input { min-height: 2.9rem; font-size: 1rem; }
   .filter fieldset span { min-height: 2.25rem; font-size: .88rem; }
@@ -144,6 +145,8 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
   .versions ul { display: flex; gap: .5rem; width: max-content; padding: 6px var(--gutter); }
   .versions small { display: none; }
   .versions a { padding-inline: .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+  .jump-top:not([hidden]) { display: inline-flex; }
+  .jump-top { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 2.75rem); z-index: 8; translate: -50% 0; background: color-mix(in srgb, var(--solid) 86%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 }
 @media (pointer: coarse) {
   .versions a { padding-block: .6rem; }
@@ -154,7 +157,7 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
 }
 @media (prefers-reduced-motion: reduce) { .filter fieldset.slides::before, .filter fieldset span, .group summary::after, .group[open] summary::after { transition: none; } }
 @media print {
-  .nav, .rail, .results, .links, .verify, .copy-link { display: none; }
+  .nav, .rail, .results, .links, .verify, .copy-link, .jump-top { display: none; }
   .changelog { display: block; }
   .group::details-content { content-visibility: visible; block-size: auto; }
   .group summary, .topic h4 { break-after: avoid; }
