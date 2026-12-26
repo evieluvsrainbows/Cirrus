@@ -2,11 +2,11 @@
 """Build Cirrus's What's New page and Atom feed from its GitHub releases.
 
 Usage:
-    python3 cirrus/_tools/build_whats_new.py                 # fetch from GitHub
-    python3 cirrus/_tools/build_whats_new.py releases.json   # use a saved API response
+    python3 _tools/build_whats_new.py                 # fetch from GitHub
+    python3 _tools/build_whats_new.py releases.json   # use a saved API response
 
-Writes cirrus/whats-new/index.html and cirrus/whats-new/feed.xml, and puts the newest
-version number on cirrus/index.html. Release text is kept word for word (straight
+Writes whats-new/index.html and whats-new/feed.xml, and puts the newest version
+number on index.html. Release text is kept word for word (straight
 quotes become typographic ones), except for what every release repeats: the build line (shown
 beside the version), the system requirements, "What's missing", "Updates and
 feedback" and the notarization warning. The page covers those once.
@@ -29,7 +29,9 @@ from pathlib import Path
 REPO = "evieluvsrainbows/Cirrus"
 API = f"https://api.github.com/repos/{REPO}/releases?per_page=100"
 GITHUB = f"https://github.com/{REPO}"
-SITE = "https://evieluvsrainbows.github.io/cirrus/"
+SITE = "https://evieluvsrainbows.github.io/Cirrus/"
+# The feed's ids keep the address the site had before it moved here, so that feed readers don't show old releases as new.
+FEED_IDS = "https://evieluvsrainbows.github.io/cirrus/"
 ROOT = Path(__file__).resolve().parent.parent
 HOME = ROOT / "index.html"
 OUT = ROOT / "whats-new"
@@ -382,7 +384,7 @@ def feed(releases):
         summary = render(parse(r)["summary"]).replace('href="#', f'href="{SITE}whats-new/#')
         entries.append(f'''  <entry>
     <title>{html.escape(r["name"])}</title>
-    <id>{url}</id>
+    <id>{FEED_IDS}whats-new/#{anchor(r["tag_name"])}</id>
     <link href="{url}"/>
     <updated>{r["published_at"]}</updated>
     <content type="html">{html.escape(summary)}</content>
@@ -391,7 +393,7 @@ def feed(releases):
     return f'''<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Cirrus releases</title>
-  <id>{SITE}whats-new/</id>
+  <id>{FEED_IDS}whats-new/</id>
   <link href="{SITE}whats-new/"/>
   <link rel="self" href="{SITE}whats-new/feed.xml"/>
   <updated>{updated}</updated>
