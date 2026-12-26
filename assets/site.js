@@ -20,11 +20,12 @@ for (const button of document.querySelectorAll("[data-copy]")) {
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);
+      const label = button.dataset.copyLabel || "Command";
       button.textContent = "Copied";
-      announce("Command copied to clipboard");
+      announce(`${label} copied to clipboard`);
     } catch {
       button.textContent = "Select and copy";
-      announce("Couldn’t copy automatically. Select the command and copy it.");
+      announce("Couldn’t copy automatically. Select the text and copy it.");
     }
     clearTimeout(reset);
     reset = setTimeout(() => (button.textContent = "Copy"), 2000);

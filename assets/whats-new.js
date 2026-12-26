@@ -43,7 +43,7 @@ mark();
 const filter = document.querySelector(".filter");
 const summary = document.querySelector(".results p");
 const everything = document.querySelector(".results button");
-const validKinds = new Set(["all", "new", "better", "fixed"]);
+const validKinds = new Set(["all", "new", "better", "fixed", "try"]);
 const kindNames = {
   new: ["new feature", "new features"],
   better: ["improvement", "improvements"],
@@ -102,13 +102,14 @@ function readUrl() {
   const params = new URLSearchParams(location.search);
   const q = params.get("q");
   const k = params.get("kind");
-  if (q !== null) filter.elements.find.value = q;
-  if (k && validKinds.has(k)) filter.elements.kind.value = k;
+  filter.elements.find.value = q ?? "";
+  filter.elements.kind.value = k && validKinds.has(k) ? k : "all";
 }
 
 function statusText(active, query, kind, foundChanges, foundTry) {
   if (!active) return "";
   const suffix = query ? ` matching “${query}”` : "";
+  if (kind === "try") return `${foundTry ? plural(foundTry, kindNames.try) : `No ${kindNames.try[1]}`}${suffix}`;
   if (kind !== "all") return `${foundChanges ? plural(foundChanges, kindNames[kind]) : `No ${kindNames[kind][1]}`}${suffix}`;
   if (foundChanges && foundTry) return `${plural(foundChanges, kindNames.all)} and ${plural(foundTry, kindNames.try)}${suffix}`;
   if (foundTry) return `${plural(foundTry, kindNames.try)}${suffix}`;
@@ -116,7 +117,19 @@ function statusText(active, query, kind, foundChanges, foundTry) {
   return `No changes${suffix}`;
 }
 
-function apply({ updateUrl = true } = {}) {
+let statusTimer;
+function setStatus(text, immediate = true) {
+  clearTimeout(statusTimer);
+  if (immediate || !text) {
+    summary.textContent = text;
+    return;
+  }
+  statusTimer = setTimeout(() => {
+    summary.textContent = text;
+  }, 250);
+}
+
+function apply({ updateUrl = true, immediateStatus = true } = {}) {
   const query = filter.elements.find.value.trim();
   const kind = filter.elements.kind.value;
   const words = plain(query).split(/\s+/).filter(Boolean);
@@ -147,7 +160,10 @@ function apply({ updateUrl = true } = {}) {
       }
       const wasHidden = group.hidden;
       group.hidden = !(wanted && shown);
-      if (count) count.textContent = words.length ? `${inGroup} of ${total}` : total;
+      if (count) {
+        if (words.length && inGroup === 0 && shown > 0) count.textContent = plural(shown, ["matching note", "matching notes"]);
+        else count.textContent = words.length ? `${inGroup} of ${total}` : total;
+      }
       if (group.hidden) continue;
       any = true;
       if (groupKind === "try") foundTry += inGroup;
@@ -165,10 +181,11 @@ function apply({ updateUrl = true } = {}) {
   }
 
   settle();
-  summary.textContent = statusText(active, query, kind, foundChanges, foundTry);
+  setStatus(statusText(active, query, kind, foundChanges, foundTry), immediateStatus);
   everything.hidden = !active;
   if (updateUrl) syncUrl(query, kind);
   paint(words);
+  syncToggleAll();
   queue();
 }
 
@@ -201,10 +218,88 @@ function paint(words) {
   CSS.highlights.set("found", marks);
 }
 
-// Re-apply highlights when a user manually reopens a collapsed group while filtering.
+// Re-apply highlights when a user manually reopens a collapsed group while filtering, and keep Expand/Collapse in sync.
 document.getElementById("main")?.addEventListener("toggle", (event) => {
-  if (activeWords.length && event.target.open && event.target.classList.contains("group")) paint(activeWords);
+  if (!event.target.classList.contains("group")) return;
+  if (activeWords.length && event.target.open) paint(activeWords);
+  syncToggleAll();
 }, true);
+
+// Expand all / Collapse all toggle for visible change groups.
+const toggleAll = document.querySelector(".toggle-all");
+function visibleGroups() {
+  return [...document.querySelectorAll(".release:not([hidden]) .group:not([hidden])")];
+}
+function syncToggleAll() {
+  if (!toggleAll) return;
+  const shown = visibleGroups();
+  toggleAll.hidden = shown.length === 0;
+  if (!shown.length) return;
+  const allOpen = shown.every((g) => g.open);
+  toggleAll.textContent = allOpen ? "Collapse all" : "Expand all";
+  toggleAll.setAttribute("aria-pressed", String(allOpen));
+}
+if (toggleAll) {
+  toggleAll.addEventListener("click", () => {
+    const shown = visibleGroups();
+    const shouldOpen = !shown.every((g) => g.open);
+    for (const g of shown) g.open = shouldOpen;
+    if (shouldOpen && activeWords.length) paint(activeWords);
+    syncToggleAll();
+  });
+  syncToggleAll();
+}
+
+// Per-release Copy link buttons.
+for (const button of document.querySelectorAll(".copy-link")) {
+  if (!navigator.clipboard) continue;
+  let reset;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.copyUrl);
+      button.classList.add("copied");
+      if (typeof announce === "function") announce("Release link copied to clipboard");
+    } catch {
+      if (typeof announce === "function") announce("Couldn’t copy the release link automatically.");
+    }
+    clearTimeout(reset);
+    reset = setTimeout(() => button.classList.remove("copied"), 1800);
+  });
+}
+
+// Mobile floating jump-back button to return to search, filters, and version pills.
+const jumpTop = document.querySelector(".jump-top");
+const rail = document.querySelector(".rail");
+if (jumpTop && rail) {
+  const mobileQuery = matchMedia("(max-width: 56rem)");
+  const updateJump = () => {
+    jumpTop.hidden = !(mobileQuery.matches && rail.getBoundingClientRect().bottom < 0);
+  };
+  jumpTop.addEventListener("click", () => {
+    rail.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+  });
+  addEventListener("scroll", updateJump, { passive: true });
+  addEventListener("resize", updateJump);
+  updateJump();
+}
+
+// Keyboard shortcut: press "/" to jump to search, Escape inside search to clear it.
+document.addEventListener("keydown", (event) => {
+  if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey) {
+    const target = event.target;
+    if (target.closest?.("input, textarea, select, [contenteditable]")) return;
+    event.preventDefault();
+    filter.elements.find.focus();
+  }
+});
+filter.elements.find.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && filter.elements.find.value) {
+    event.preventDefault();
+    filter.elements.find.value = "";
+    apply({ immediateStatus: true });
+  }
+});
 
 // The kinds of change are radio buttons, with a thumb that slides to the chosen one.
 const kinds = filter.querySelector("fieldset");
@@ -310,8 +405,9 @@ filter.addEventListener("submit", (event) => {
   event.preventDefault();
   filter.elements.find.blur();
 });
-filter.addEventListener("input", () => {
-  apply();
+filter.addEventListener("input", (event) => {
+  const isTyping = event.target === filter.elements.find;
+  apply({ immediateStatus: !isTyping });
   // From far down the page, go back to where the results start.
   const main = document.getElementById("main");
   if (matchMedia("(min-width: 56.0625rem)").matches && main.getBoundingClientRect().top < 0) main.scrollIntoView({ behavior: "instant" });
@@ -337,6 +433,7 @@ addEventListener("hashchange", () => {
 readUrl();
 if (filter.elements.find.value || filter.elements.kind.value !== "all") apply({ updateUrl: false });
 addEventListener("pageshow", (event) => {
-  if (event.persisted) readUrl();
-  if (filter.elements.find.value || filter.elements.kind.value !== "all") apply({ updateUrl: false });
+  if (!event.persisted) return;
+  readUrl();
+  apply({ updateUrl: false });
 });

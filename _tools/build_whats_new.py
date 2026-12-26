@@ -54,8 +54,22 @@ HIGHLIGHTS = {
         "GIFs can pause while you’re using another app.",
     ],
 }
+# Fallback screenshot metadata in case a highlight screenshot is later removed from index.html.
+SCREENSHOT_FALLBACKS = {
+    "notifications": {
+        "width": "1504",
+        "height": "1464",
+        "alt": "The Notifications page in Cirrus: likes gathered into one row and a reply under New, then a new follower with a Follow button and reposts under Earlier",
+    },
+    "menu": {
+        "width": "1504",
+        "height": "1464",
+        "alt": "A post’s menu open in Cirrus, with Open Thread, Reply, Quote Post, Repost, Like, Save, Copy Text, Copy Link to Post, Open on Bluesky, Mute Thread, View Profile, Unfollow, Mute, Block, Report Account and Report Post",
+    },
+}
 KINDS = {"New features": "new", "Improvements": "better", "Bug fixes": "fixed"}
-FILTERS = {"all": "All", "new": "New", "better": "Improved", "fixed": "Fixed"}
+FILTERS = {"all": "All", "new": "New", "better": "Improved", "fixed": "Fixed", "try": "Try"}
+ALPHA_DISCLAIMER = re.compile(r"\s*It still isn[’']t finished, so keep another Bluesky app around\.?\s*$")
 ICONS = {
     "new": '<path d="M12 5v14M5 12h14"/>',
     "better": '<path d="M12 19V5M6 11l6-6 6 6"/>',
@@ -148,7 +162,9 @@ def parse(release):
             if m := re.fullmatch(r"Cirrus .+ \(build (\d+)\)\.", text):
                 notes["build"] = m[1]
             elif not text.startswith("You need a Mac "):
-                notes["summary"].append(block)
+                cleaned = ALPHA_DISCLAIMER.sub("", text).strip()
+                if cleaned:
+                    notes["summary"].append(("p", cleaned) if block[0] == "p" else block)
         elif section == "What's changed":
             if block[0] == "h" and block[1] == 3:
                 notes["changes"].append((block[2], []))
@@ -193,13 +209,25 @@ def disclosure(title, kind, items, is_open):
 
 
 def screenshot(name):
-    """A screenshot from the main page, so its description is written in one place."""
+    """A screenshot from the main page, so its description is written in one place, with a fallback if removed."""
     found = re.search(rf'<picture>(?:(?!</picture>).)*src="assets/{name}-light\.webp".*?</picture>', HOME.read_text(encoding="utf-8"), re.S)
-    if not found:
-        sys.exit(f"{HOME.name}: no {name} screenshot to copy")
-    markup = re.sub(r'\b(src|srcset)="([^"]+)"', lambda m: f'{m[1]}="{re.sub(r"(^|,\s*)assets/", r"\1../assets/", m[2])}"', found[0])
-    markup = re.sub(r'\bsizes="[^"]+"', f'sizes="{HIGHLIGHT_SIZES}"', markup)
-    return f'<div class="stage">{markup}</div>'
+    if found:
+        markup = re.sub(r'\b(src|srcset)="([^"]+)"', lambda m: f'{m[1]}="{re.sub(r"(^|,\s*)assets/", r"\1../assets/", m[2])}"', found[0])
+        markup = re.sub(r'\bsizes="[^"]+"', f'sizes="{HIGHLIGHT_SIZES}"', markup)
+        return f'<div class="stage">{markup}</div>'
+    meta = SCREENSHOT_FALLBACKS.get(name)
+    if not meta:
+        sys.exit(f"{HOME.name}: no {name} screenshot to copy and no fallback defined")
+    w = meta["width"]
+    h = meta["height"]
+    half = str(int(w) // 2)
+    alt = html.escape(meta["alt"])
+    return (
+        f'<div class="stage"><picture>'
+        f'<source media="(prefers-color-scheme: dark)" srcset="../assets/{name}-dark-{half}.webp {half}w, ../assets/{name}-dark.webp {w}w" sizes="{HIGHLIGHT_SIZES}">'
+        f'<img src="../assets/{name}-light.webp" srcset="../assets/{name}-light-{half}.webp {half}w, ../assets/{name}-light.webp {w}w" sizes="{HIGHLIGHT_SIZES}" width="{w}" height="{h}" loading="lazy" decoding="async" alt="{alt}">'
+        f'</picture></div>'
+    )
 
 
 def highlight(item):
@@ -231,19 +259,19 @@ def verify_box(ident, zip_name, sha_asset, digest):
     if digest:
         rows.append(
             f'<div class="code"><code id="sha-{ident}" tabindex="0">{digest}</code>'
-            f'<button class="copy" type="button" data-copy="sha-{ident}" hidden>Copy</button></div>'
+            f'<button class="copy" type="button" data-copy="sha-{ident}" data-copy-label="SHA-256 checksum" hidden>Copy</button></div>'
         )
         cmd = f'echo "{digest}  $HOME/Downloads/{zip_name}" | shasum -a 256 -c'
         rows.append(
             f'<div class="code"><code id="verify-{ident}" tabindex="0">{html.escape(cmd)}</code>'
-            f'<button class="copy" type="button" data-copy="verify-{ident}" hidden>Copy</button></div>'
+            f'<button class="copy" type="button" data-copy="verify-{ident}" data-copy-label="Verification command" hidden>Copy</button></div>'
         )
         lead = f'Check this build against its SHA-256 checksum, or download the {sha_link}.'
     else:
         cmd = f'shasum -a 256 -c {sha_asset["name"]}'
         rows.append(
             f'<div class="code"><code id="verify-{ident}" tabindex="0">{html.escape(cmd)}</code>'
-            f'<button class="copy" type="button" data-copy="verify-{ident}" hidden>Copy</button></div>'
+            f'<button class="copy" type="button" data-copy="verify-{ident}" data-copy-label="Verification command" hidden>Copy</button></div>'
         )
         lead = f'Put the download and its {sha_link} in the same folder, then run this in Terminal.'
     return (
@@ -269,11 +297,13 @@ def article(release, latest, allow_network=True):
         look = "button small download" if latest else "button quiet small download"
         links.insert(0, f'<a class="{look}" href="{html.escape(zip_asset["browser_download_url"])}" aria-describedby="{ident}-h">Download ({size:.1f} MB)</a>')
 
+    release_url = f'{SITE}whats-new/#{ident}'
     parts = [f'<article class="release{" latest" if latest else ""}" id="{ident}" aria-labelledby="{ident}-h">',
              '<header>',
              '<div>',
              f'<h2><a id="{ident}-h" href="#{ident}">{html.escape(release["name"].removeprefix("Cirrus "))}</a>'
-             + (' <span class="badge">Latest</span>' if latest else "") + '</h2>',
+             + (' <span class="badge">Latest</span>' if latest else "")
+             + f' <button class="copy-link" type="button" data-copy-url="{release_url}" aria-label="Copy link to {html.escape(release["name"])}" title="Copy link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button></h2>',
              f'<p class="meta">{" · ".join(meta)}</p>',
              '</div>',
              f'<p class="links">{" ".join(links)}</p>',
@@ -322,8 +352,24 @@ def sky():
     return found[0] if found else sys.exit(f"{HOME.name}: no sky to copy")
 
 
+def toc_grouped(releases):
+    """Group version navigation links by release series (e.g. 2027.1)."""
+    series = {}
+    for r in releases:
+        m = TAG.fullmatch(r["tag_name"])
+        key = m[1] if m else "Other"
+        series.setdefault(key, []).append(r)
+    if len(series) <= 1:
+        return "<ul>\n" + "\n".join(toc_item(r) for r in releases) + "\n</ul>"
+    blocks = []
+    for key, items in series.items():
+        inner = "\n".join(toc_item(r) for r in items)
+        blocks.append(f'<div class="series"><p class="series-title">{html.escape(key)}</p><ul>\n{inner}\n</ul></div>')
+    return "\n".join(blocks)
+
+
 def page(releases, allow_network=True):
-    toc = "\n".join(toc_item(r) for r in releases)
+    toc = toc_grouped(releases)
     body = "\n".join(article(r, i == 0, allow_network) for i, r in enumerate(releases))
     filters = "\n".join(f'<label><input type="radio" name="kind" value="{k}"{" checked" if k == "all" else ""}><span>{v}</span></label>' for k, v in FILTERS.items())
     title = "What’s New in Cirrus"
@@ -414,7 +460,7 @@ def page(releases, allow_network=True):
     <header class="intro">
       <h1>What’s New</h1>
       <p class="lede">Every Cirrus release, newest first.</p>
-      <p class="meta">Cirrus needs a Mac with Apple silicon and macOS 15 or later. Builds aren’t notarized yet, so see <a href="../#install">how to install and verify a download</a>, and <a href="../#missing">what’s still missing</a>. Follow along with the <a href="feed.xml">Atom feed</a>.</p>
+      <p class="meta">Cirrus needs a Mac with Apple silicon and macOS 15 Sequoia or later. Builds aren’t notarized yet, so see <a href="../#install">how to install and verify a download</a>, and <a href="../#missing">what’s still missing</a>. Follow along with the <a href="feed.xml">Atom feed</a>.</p>
     </header>
     <div class="rail">
       <search>
@@ -422,18 +468,19 @@ def page(releases, allow_network=True):
           <label class="find">
             <span class="unseen">Search the release notes</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
-            <input type="search" name="find" placeholder="Search changes" enterkeyhint="search" spellcheck="false">
+            <input type="search" name="find" placeholder="Search changes" enterkeyhint="search" spellcheck="false" aria-keyshortcuts="/">
           </label>
           <fieldset>
             <legend class="unseen">Kind of change</legend>
 {filters}
           </fieldset>
         </form>
+        <div class="rail-actions">
+          <button class="button quiet small toggle-all" type="button" hidden>Expand all</button>
+        </div>
       </search>
       <nav class="versions" aria-label="Versions">
-        <ul>
 {toc}
-        </ul>
       </nav>
     </div>
     <main id="main">
@@ -451,22 +498,52 @@ def page(releases, allow_network=True):
       <p>On iPhone or iPad? <a href="/perch/">Meet Perch</a> · <a href="../help/">Help</a> · <a href="../privacy/">Privacy</a> · <a href="/">More apps</a> · <a href="{GITHUB}">GitHub</a></p>
     </div>
   </footer>
+  <button class="button quiet small jump-top" type="button" aria-label="Back to search and versions" hidden>↑ Filter &amp; versions</button>
 </body>
 </html>
 '''
 
 
+def feed_entry_html(notes):
+    """Render full release notes HTML for the Atom feed."""
+    parts = []
+    if notes["summary"]:
+        parts.append(render(notes["summary"]))
+    for title, items in notes["changes"]:
+        parts.append(f"<h3>{inline(title)}</h3>")
+        for block in items:
+            if block[0] == "h":
+                parts.append(f"<h4>{inline(block[2])}</h4>")
+            else:
+                parts.append(render([block]))
+    if notes["try"]:
+        parts.append("<h3>What to try</h3>")
+        for block in notes["try"]:
+            if block[0] == "h":
+                parts.append(f"<h4>{inline(block[2])}</h4>")
+            else:
+                parts.append(render([block]))
+    return "\n".join(parts).replace('href="#', f'href="{SITE}whats-new/#')
+
+
 def feed(releases):
     entries = []
     for r in releases:
+        notes = parse(r)
         url = f'{SITE}whats-new/#{anchor(r["tag_name"])}'
-        summary = render(parse(r)["summary"]).replace('href="#', f'href="{SITE}whats-new/#')
+        summary_html = render(notes["summary"]).replace('href="#', f'href="{SITE}whats-new/#')
+        content_html = feed_entry_html(notes)
+        zip_asset = next((a for a in r.get("assets", []) if a["name"].endswith(".zip")), None)
+        enclosure = ""
+        if zip_asset:
+            enclosure = f'\n    <link rel="enclosure" type="application/zip" length="{zip_asset["size"]}" href="{html.escape(zip_asset["browser_download_url"])}"/>'
         entries.append(f'''  <entry>
     <title>{html.escape(r["name"])}</title>
     <id>{url}</id>
-    <link href="{url}"/>
+    <link href="{url}"/>{enclosure}
     <updated>{r["published_at"]}</updated>
-    <content type="html">{html.escape(summary)}</content>
+    <summary type="html">{html.escape(summary_html)}</summary>
+    <content type="html">{html.escape(content_html)}</content>
   </entry>''')
     updated = max(r["published_at"] for r in releases)
     return f'''<?xml version="1.0" encoding="utf-8"?>

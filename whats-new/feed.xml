@@ -10,56 +10,303 @@
     <title>Cirrus 2027.1 Alpha 4</title>
     <id>https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-4</id>
     <link href="https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-4"/>
+    <link rel="enclosure" type="application/zip" length="3914784" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.4/Cirrus-2027.1-Alpha-4-817.zip"/>
     <updated>2026-12-26T21:59:10Z</updated>
-    <content type="html">&lt;p&gt;This alpha of Cirrus, a native Bluesky client for the Mac, adds notifications. You can also do far more with posts and profiles from the menu bar and keyboard, and report posts and accounts. It still isn’t finished, so keep another Bluesky app around.&lt;/p&gt;</content>
+    <summary type="html">&lt;p&gt;This alpha of Cirrus, a native Bluesky client for the Mac, adds notifications. You can also do far more with posts and profiles from the menu bar and keyboard, and report posts and accounts.&lt;/p&gt;</summary>
+    <content type="html">&lt;p&gt;This alpha of Cirrus, a native Bluesky client for the Mac, adds notifications. You can also do far more with posts and profiles from the menu bar and keyboard, and report posts and accounts.&lt;/p&gt;
+&lt;h3&gt;New features&lt;/h3&gt;
+&lt;h4&gt;Notifications&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Notifications now has its own page, with what’s new under “New” and the rest under “Earlier”.&lt;/li&gt;&lt;li&gt;Replies, mentions and quotes show as posts you can answer, like and repost right there. So do new posts from accounts you’ve subscribed to in another Bluesky app.&lt;/li&gt;&lt;li&gt;Likes, reposts and new followers are gathered into one row each, including likes and reposts of your reposts. A like from someone who also replied is noted on their reply.&lt;/li&gt;&lt;li&gt;Click a like or repost to open the post, or a row of several followers to list them and follow them back. A single new follower has a Follow button on the row.&lt;/li&gt;&lt;li&gt;Cirrus also tells you when someone follows you back, joins through one of your starter packs, or verifies you or removes their verification. A follow that came from a starter pack names it.&lt;/li&gt;&lt;li&gt;The sidebar counts what’s new. Opening the page marks it as seen in your other Bluesky apps too.&lt;/li&gt;&lt;li&gt;Cirrus doesn’t send macOS notifications.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Follows&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;On the profile of someone who follows you, “Follows you” can now be clicked. It shows when they followed you and, if you follow each other, when you followed them.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Reporting&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;You can now report a post or an account. Choose “Report Post…” or “Report Account…” from a post’s menus, or “Report Account…” from the Profile menu or a profile’s ••• button.&lt;/li&gt;&lt;li&gt;Reports go to Bluesky’s moderation service, or to a labeler you subscribe to that takes that kind of report. That service can see that the report came from you.&lt;/li&gt;&lt;li&gt;Reporting hides nothing by itself, so after you send one, Cirrus offers to mute or block the account.&lt;/li&gt;&lt;li&gt;For a copyright or other legal request, the report sheet links to Bluesky’s support page.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;The Post menu in the menu bar can now do what the menu you get by right-clicking a post does, including copying its text or link, opening it on Bluesky, following, muting or blocking its author, and deleting a post of yours.&lt;/li&gt;&lt;li&gt;With a post selected, Command-C now copies its text, and Shift-Command-C copies its link.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Menus&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;A new Profile menu has Edit Profile, and can follow, mute or block the account on screen, open it on Bluesky, and copy its handle, display name or link. Its Avatar and Banner submenus copy, save or open those pictures, which before took a right-click.&lt;/li&gt;&lt;li&gt;Share, in the File menu, shares the link to the selected post, or to the profile on screen.&lt;/li&gt;&lt;li&gt;The Edit menu now has Substitutions, Transformations and Speech.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Settings&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Cirrus now asks before you unfollow someone. To stop that, turn off Confirm Before Unfollowing in Settings &amp;gt; General.&lt;/li&gt;&lt;li&gt;It can also ask before you like or repost, with Confirm Before Liking and Confirm Before Reposting. Both are off unless you turn them on. Taking back a like or repost never asks.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;Improvements&lt;/h3&gt;
+&lt;h4&gt;Posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;The menus for a post now leave out what you can’t do with it, instead of dimming it. A post that can’t be quoted, for example, has no Quote Post item.&lt;/li&gt;&lt;li&gt;In the Post menu, what you can do about an author is now listed under their handle. With no post selected, the menu says “No Post Selected”.&lt;/li&gt;&lt;li&gt;Items in the Post menu now say what they’ll do, such as Unlike or Undo Repost, instead of showing a checkmark.&lt;/li&gt;&lt;li&gt;The right-click menu now lists Reply, Repost, Like and Save by name, instead of as a row of icons.&lt;/li&gt;&lt;li&gt;Open Thread now has its own group in a post’s menus, and Open Link is with the items for copying and opening the post.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Photos and videos&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;You can now drag a photo or GIF out of Cirrus, or right-click it and choose Save Image or Save GIF. Photos are saved as JPEGs, at full size.&lt;/li&gt;&lt;li&gt;Copy Description, in the same menu, copies the description its author wrote.&lt;/li&gt;&lt;li&gt;When you open a post with a single photo, a sharper version now loads once the first one is showing.&lt;/li&gt;&lt;li&gt;An image that couldn’t be loaded now says so, with an icon of its own. Cirrus tries again a few times by itself, and whenever you click it.&lt;/li&gt;&lt;li&gt;Avatars and the pictures on link cards that couldn’t be loaded are now tried again by themselves too, instead of staying blank until you scroll away and back.&lt;/li&gt;&lt;li&gt;More of the photos you’ve scrolled past stay ready, so they’re there at once when you scroll back.&lt;/li&gt;&lt;li&gt;With keyboard navigation turned on in System Settings, Tab now reaches photos, videos and GIFs. Press Return or Space to open one, or to play or pause a GIF.&lt;/li&gt;&lt;li&gt;VoiceOver now says what pressing a photo or video does.&lt;/li&gt;&lt;li&gt;Videos that were posted as GIFs are now marked “GIF”. They still open on Bluesky to play.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;GIFs&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;GIFs from Tenor and Klipy now load through Bluesky’s servers, as in Bluesky’s own apps, so those services don’t see your IP address. Some links to them, and GIFs from Giphy, still load directly.&lt;/li&gt;&lt;li&gt;Clicking a GIF while it loads now stops it. The right-click menu has Stop Loading GIF for this too.&lt;/li&gt;&lt;li&gt;VoiceOver now says whether a GIF is playing, paused or loading.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Profiles&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;A profile’s ••• menu now lists Open on Bluesky first, and can also copy the display name.&lt;/li&gt;&lt;li&gt;The menus you get by right-clicking a profile’s name, handle, avatar or banner now use the same order as the menu bar.&lt;/li&gt;&lt;li&gt;Avatars and banners are now saved as JPEGs, as Bluesky has them, instead of as much larger PNGs.&lt;/li&gt;&lt;li&gt;Avatars now have a thin edge, so a white one no longer blends into a light background.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Composer&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Text past the length limit is now highlighted, so you can see what to cut.&lt;/li&gt;&lt;li&gt;The character counter now counts a space as soon as you type it, instead of waiting for the next letter.&lt;/li&gt;&lt;li&gt;When you reply to a post with something attached, the composer now says what, such as “2 images” or “Video”.&lt;/li&gt;&lt;li&gt;VoiceOver now tells you when you go over the length limit.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Edit Profile&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;When your profile has changed on another device, Reload Latest now keeps what you’ve edited and updates the rest. Links changed in both places are combined.&lt;/li&gt;&lt;li&gt;A space at the start or end of your name, pronouns or description no longer makes it too long to save.&lt;/li&gt;&lt;li&gt;When emoji make a field too long before it reaches the character limit, the counter now says so.&lt;/li&gt;&lt;li&gt;VoiceOver now reads each counter as a count of characters, and tells you when a field becomes too long.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Settings&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;The settings for how posts look, such as engagement counts, handles, timestamps and GIFs, have moved from General to a new Posts tab.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Windows and navigation&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Command-1 to Command-5 now work while the main window is closed or behind another window, and bring it to the front.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Errors&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;When Bluesky says you’ve made too many requests, Cirrus now tells you when to try again, if Bluesky says.&lt;/li&gt;&lt;li&gt;The button for trying again after an error now says “Try Again” everywhere, instead of “Retry” in some places.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Accessibility&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;With Increase Contrast turned on in System Settings, the rows that open web pages now stand out more under the pointer, and the unused part of the character counter’s ring is easier to see.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Performance&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Opening a thread now takes less work, as Cirrus reuses parts of threads you’ve closed instead of building each one from scratch.&lt;/li&gt;&lt;li&gt;Liking or reposting now takes far less work when you’ve scrolled through a lot of posts.&lt;/li&gt;&lt;li&gt;Scrolling takes less work too, especially when posts have different numbers of pictures.&lt;/li&gt;&lt;li&gt;GIFs use a little less processing power while they play, and far less when the same long GIF is on screen twice.&lt;/li&gt;&lt;li&gt;The recent media on a profile now takes far less memory.&lt;/li&gt;&lt;li&gt;Cirrus now loads less when it opens. The posts on your own profile load the first time you go there, so they can take a moment to appear.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;About window&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;The version button now shows a pointing hand, and Command-C copies the version while it has focus.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;Bug fixes&lt;/h3&gt;
+&lt;h4&gt;Profiles&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Refreshing a profile while its posts are still loading now loads them again afterwards, so a new post is no longer left out.&lt;/li&gt;&lt;li&gt;A profile whose avatar or banner has a broken address now loads, without that picture.&lt;/li&gt;&lt;li&gt;After you choose “Show more” under a profile’s links, the page now grows to match, so you can scroll to the end of it.&lt;/li&gt;&lt;li&gt;Copying or saving a banner now gives you the full-size picture, instead of a smaller one.&lt;/li&gt;&lt;li&gt;If an avatar or banner can’t be loaded when you copy or save it, Cirrus now says so instead of doing nothing.&lt;/li&gt;&lt;li&gt;The Following button no longer keeps saying “Unfollow” when you come back to a page you left with the pointer over it.&lt;/li&gt;&lt;li&gt;Holding down Back or Forward now also shows the avatars of people whose profile you opened from a link or mention.&lt;/li&gt;&lt;li&gt;For an account whose handle is no longer valid, sharing, copying or opening its profile link now gives a link that works.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Photos and videos&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Copy Image now copies the full-size photo, and Copy Image Link its address, instead of a smaller version’s.&lt;/li&gt;&lt;li&gt;Copying an image from a menu no longer risks copying one from another post, if your feed reloaded while the menu was open.&lt;/li&gt;&lt;li&gt;An image or GIF that takes a while to copy no longer replaces something you copied in the meantime.&lt;/li&gt;&lt;li&gt;The right-click menu of a video now says that it copies the thumbnail, not the video.&lt;/li&gt;&lt;li&gt;The gaps between pictures stay sharp when you move the window to another display.&lt;/li&gt;&lt;li&gt;A photo that’s showing no longer risks disappearing after you resize the window while offline.&lt;/li&gt;&lt;li&gt;Small pictures on link cards and in posts no longer have jagged corners.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;GIFs&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;A paused GIF no longer disappears when its post is updated, if its preview couldn’t be loaded.&lt;/li&gt;&lt;li&gt;The corners of a GIF no longer shift slightly when it starts playing.&lt;/li&gt;&lt;li&gt;The description someone wrote for a GIF now shows, and is read by VoiceOver, instead of the GIF’s title.&lt;/li&gt;&lt;li&gt;A GIF that couldn’t be loaded can now be played by clicking it, or by scrolling away and back. Before, clicking it opened the post.&lt;/li&gt;&lt;li&gt;GIFs that don’t say how often to play now loop, instead of stopping after the first time.&lt;/li&gt;&lt;li&gt;Play GIF is now dimmed in the right-click menu when a GIF has only one frame.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Composer&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;A quote you hadn’t posted yet now shows the quoted post’s images, video or link again after you reopen Cirrus.&lt;/li&gt;&lt;li&gt;A reply or quote restored when Cirrus opens now applies your moderation settings once they’ve loaded.&lt;/li&gt;&lt;li&gt;Using Paste and Match Style with a picture or file now tells you that it can’t be added, as Paste does. The same goes for your description in Edit Profile.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Edit Profile&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Saving no longer risks replacing your profile or one of its links when Cirrus couldn’t see that it was there.&lt;/li&gt;&lt;li&gt;Hiding Cirrus or minimising its window while editing your profile no longer discards your link changes.&lt;/li&gt;&lt;li&gt;If your latest profile couldn’t be loaded, saving no longer puts older text back into fields you didn’t change.&lt;/li&gt;&lt;li&gt;Choosing a picture no longer hides the message that your profile changed elsewhere, along with its Reload Latest button.&lt;/li&gt;&lt;li&gt;Remove Avatar and Remove Banner are no longer left dimmed in the right-click menu after you choose a picture.&lt;/li&gt;&lt;li&gt;VoiceOver can now press the buttons for choosing and removing your avatar and banner.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Links and mentions&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;A handle that runs straight on into more text, such as &lt;code&gt;@alice.bsky.social_x&lt;/code&gt;, is no longer taken for a mention.&lt;/li&gt;&lt;li&gt;Asterisks around a web address, and extra closing braces after it, are no longer part of the link.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Security&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;A very large GIF or picture, one over 4096 × 4096 pixels, is no longer loaded, as even a small file of that size could use gigabytes of memory.&lt;/li&gt;&lt;li&gt;Pictures in formats Cirrus doesn’t need, such as SVG, are no longer opened. A profile link with such an icon shows a globe instead.&lt;/li&gt;&lt;li&gt;If a hosting provider tries to redirect your sign-in to another server, Cirrus no longer follows it, so your password isn’t sent there.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Moderation&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;One labeler that can’t be read no longer stops the labels of your other labelers from being applied.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Signing in&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Pointing at the link for creating an app password now shows the address it opens.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Settings&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;The Settings window no longer reopens with something still highlighted from last time.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Windows and navigation&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;The scroll bar on your timeline, profiles and other pages of posts now starts right below the toolbar, instead of partway down the window.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Accessibility&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;With Reduce Motion turned on in System Settings, a spinner no longer flashes when something loads quickly.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;About window and links&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Tab and Shift-Tab now reach the version button and links in the About window, even with keyboard navigation turned off in System Settings.&lt;/li&gt;&lt;li&gt;Clicking the version button while the About window is in the background now copies the version straight away.&lt;/li&gt;&lt;li&gt;Pressing on the version number itself no longer risks dragging the window.&lt;/li&gt;&lt;li&gt;Holding Return or Space on the version button now copies only once.&lt;/li&gt;&lt;li&gt;The About window no longer reopens with something still highlighted from last time.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;What to try&lt;/h3&gt;
+&lt;h4&gt;Notifications&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Have someone like, reply to and follow you, or wait until they do, then open Notifications. The sidebar’s count should clear.&lt;/li&gt;&lt;li&gt;Click a row with several followers. It should list them, each with a button to follow or unfollow.&lt;/li&gt;&lt;li&gt;Select nothing, then press the Down Arrow. The first notification should be selected, not a heading.&lt;/li&gt;&lt;li&gt;Compare the page with another Bluesky app. Nothing should be missing or show as “New activity from” someone.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Follows&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Open the profile of someone you follow who follows you back, then click “Follows you”. It should say you’re mutuals, with a date for each follow.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Select a post, then press Command-C and paste somewhere. Do the same with Shift-Command-C for its link.&lt;/li&gt;&lt;li&gt;Select posts of yours and of other people, then open the Post menu each time. It should list only what you can do with that post.&lt;/li&gt;&lt;li&gt;Like a post from the Post menu, then open the menu again. It should offer Unlike.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Photos and videos&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Drag a photo from a post to the desktop. It should be saved at full size, named after its post.&lt;/li&gt;&lt;li&gt;Right-click a photo, choose Copy Image, and paste it into another app.&lt;/li&gt;&lt;li&gt;Turn off Wi-Fi and scroll to photos you haven’t seen yet. Turn Wi-Fi back on, then click one that couldn’t be loaded.&lt;/li&gt;&lt;li&gt;Do the same with avatars you haven’t seen yet, but don’t click. They should appear within about a minute of Wi-Fi coming back.&lt;/li&gt;&lt;li&gt;Scroll past about a dozen photos, then back up. They should be there straight away.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;GIFs&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Find a post with a GIF and hover over it. The tooltip should show the description its author wrote, if there is one.&lt;/li&gt;&lt;li&gt;Turn off Wi-Fi, then scroll to a GIF you haven’t seen yet. Turn Wi-Fi back on and click the GIF, and it should play.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Reporting&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Open “Report Post…” on someone’s post, move through the reasons with the arrow keys and Return, then press Escape to leave without sending. Only send a report if you mean it: it reaches real moderators.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Menus&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Open a profile, then choose Profile &amp;gt; Copy Handle.&lt;/li&gt;&lt;li&gt;Open someone else’s profile and then your own, and look at the Profile menu and the ••• button each time. Each should list only what applies to that account.&lt;/li&gt;&lt;li&gt;Choose Profile &amp;gt; Banner &amp;gt; Save Image on a profile with a banner. The saved picture should be a full-size JPEG. Do the same with Avatar.&lt;/li&gt;&lt;li&gt;Choose File &amp;gt; Share with a post selected, then with none on a profile. Both should offer to share the right link.&lt;/li&gt;&lt;li&gt;In the composer, choose Edit &amp;gt; Substitutions and turn a switch on or off.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Composer&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Type or paste more than 300 characters. Everything past the limit should be highlighted.&lt;/li&gt;&lt;li&gt;Start quoting a post with images, quit Cirrus, then open it again. The images should still be in the quoted post.&lt;/li&gt;&lt;li&gt;Copy a picture in Finder, then choose Edit &amp;gt; Paste and Match Style in the composer. Cirrus should say that it can’t be added.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Edit Profile&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Add a link, hide Cirrus with Command-H, then show it again. The link should still be there.&lt;/li&gt;&lt;li&gt;Choose a new avatar, then right-click it. Remove Avatar should be available.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Windows and navigation&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Close the main window, then press Command-5. It should open on your profile.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Performance&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Open several threads in a row, going back between them. Each should show the right posts, pictures and buttons.&lt;/li&gt;&lt;li&gt;Scroll a long way down your timeline, then like a post. The heart should fill straight away, and the post should also show as liked in its thread.&lt;/li&gt;&lt;li&gt;Quit and reopen Cirrus, then go straight to your profile. Your posts and recent media should appear.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Settings&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Turn on Confirm Before Liking in Settings &amp;gt; General, then like a post. Cirrus should ask first, and Escape should leave the post as it was. Unliking a post shouldn’t ask.&lt;/li&gt;&lt;li&gt;Choose Unfollow on the profile of someone you follow, then Cancel. You should still be following them.&lt;/li&gt;&lt;li&gt;In Settings, point at “Manage Account on Bluesky”, press Escape to close the window, then open it again. The row shouldn’t be highlighted.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;About window&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Choose Cirrus &amp;gt; About Cirrus, then press Tab a few times, and Shift-Tab to go back.&lt;/li&gt;&lt;/ul&gt;</content>
   </entry>
   <entry>
     <title>Cirrus 2027.1 Alpha 3</title>
     <id>https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-3</id>
     <link href="https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-3"/>
+    <link rel="enclosure" type="application/zip" length="3516583" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.3/Cirrus-2027.1-Alpha-3-638.zip"/>
     <updated>2026-12-25T19:00:16Z</updated>
-    <content type="html">&lt;p&gt;This alpha of Cirrus, a native Bluesky client for the Mac, adds a page for your saved posts, uses much less memory for posts with several pictures, and fixes many problems with posts, settings and profiles. It still isn’t finished, so keep another Bluesky app around.&lt;/p&gt;</content>
+    <summary type="html">&lt;p&gt;This alpha of Cirrus, a native Bluesky client for the Mac, adds a page for your saved posts, uses much less memory for posts with several pictures, and fixes many problems with posts, settings and profiles.&lt;/p&gt;</summary>
+    <content type="html">&lt;p&gt;This alpha of Cirrus, a native Bluesky client for the Mac, adds a page for your saved posts, uses much less memory for posts with several pictures, and fixes many problems with posts, settings and profiles.&lt;/p&gt;
+&lt;h3&gt;New features&lt;/h3&gt;
+&lt;h4&gt;Posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Saved, a new page in the sidebar, lists the posts you’ve saved, with the most recent first. You can also open it with Command-4; Profile is now Command-5.&lt;/li&gt;&lt;li&gt;You can now open the links in a post’s text from the keyboard. Choose Open Link in the Post menu, or in the menu you get by right-clicking a post or choosing its More button.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Moderation and settings&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;A new setting, Pause GIFs in the Background, stops GIFs while you’re using another app. It’s off unless you turn it on.&lt;/li&gt;&lt;li&gt;In Settings, under Account, clicking your picture or name now opens your profile.&lt;/li&gt;&lt;li&gt;In the muted and blocked lists in Settings, pressing Delete unmutes or unblocks the selected account. The account stays in the list, so you can take it back.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Windows&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Cirrus now remembers whether you hid the sidebar.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;Improvements&lt;/h3&gt;
+&lt;h4&gt;Posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Post text can now be selected only in the post you’ve opened. In feeds and replies, double-clicking the text opens the thread instead of selecting a word, and Copy Text in the post’s menu still copies all of it.&lt;/li&gt;&lt;li&gt;A quote that its author has removed now has a crossed-out eye as its icon, instead of one that looked like adding a link.&lt;/li&gt;&lt;li&gt;A post you’re deleting is now dimmed until Bluesky has deleted it, and you can’t choose anything from its menu meanwhile.&lt;/li&gt;&lt;li&gt;In a thread, your reply to the last post its author added now stays in the same card as that post, instead of starting one of its own with “Replying to”.&lt;/li&gt;&lt;li&gt;Posts with several pictures now use much less memory, so more of them stay loaded as you scroll.&lt;/li&gt;&lt;li&gt;Pointing at an author’s name or picture, including in a quoted post, now fades the name instead of underlining it.&lt;/li&gt;&lt;li&gt;“Replying to” now appears below the author’s name instead of above it. On replies to their own posts it says “Replying to themselves”, or “Replying to yourself” on yours, instead of giving the name again.&lt;/li&gt;&lt;li&gt;A reply to a post that was deleted or can’t be shown now has a card above it saying why, such as “This post was deleted”, instead of “Replying to an unavailable post”.&lt;/li&gt;&lt;li&gt;Quoted posts and threads now say whether you blocked a post’s author or they blocked you, where Bluesky says which.&lt;/li&gt;&lt;li&gt;Opening a deleted post now shows “Post Deleted”.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Moderation and settings&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;An account you mute or block elsewhere in Cirrus now appears in Settings straight away, even with the list already open.&lt;/li&gt;&lt;li&gt;Coming back to the Settings window now checks for changes to your Following feed and muted and blocked accounts made in other apps.&lt;/li&gt;&lt;li&gt;The muted and blocked lists now show a spinner while more accounts load.&lt;/li&gt;&lt;li&gt;In the muted and blocked lists, pointing at an account’s name or picture now fades the name instead of underlining it.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Writing posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;The editors for posts and your profile’s bio now use Apple’s newer text system.&lt;/li&gt;&lt;li&gt;Right-clicking in either editor no longer offers Font or Layout Orientation. Both are plain text, so fonts, colors and vertical text chosen there were never saved or posted.&lt;/li&gt;&lt;li&gt;Both editors now remember every switch under Substitutions in the Edit menu, such as Smart Dashes and Text Replacement, as they already did the spelling ones.&lt;/li&gt;&lt;li&gt;Smart Dashes is now off in both editors unless you turn it on, like Smart Quotes, so typing two hyphens keeps two hyphens.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;Bug fixes&lt;/h3&gt;
+&lt;h4&gt;Posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Dragging off a link in a quoted post no longer opens the quoted post.&lt;/li&gt;&lt;li&gt;A post’s time now stays underlined under the pointer when it changes.&lt;/li&gt;&lt;li&gt;Holding Return or Space on a link preview, a quoted post or a gap in a thread now opens it only once.&lt;/li&gt;&lt;li&gt;Choosing Open Quoted Post from a menu now opens the post you right-clicked, even if the feed changed while the menu was open.&lt;/li&gt;&lt;li&gt;After you delete a post, quotes of it now say it was deleted, instead of showing it until the feed loads again.&lt;/li&gt;&lt;li&gt;Clicking Like, Repost or Save again before the first click has gone through now works, instead of being ignored.&lt;/li&gt;&lt;li&gt;A like or repost count can no longer be one off for a moment if the feed refreshes while it’s being sent.&lt;/li&gt;&lt;li&gt;“Reposted by you” now goes away when you undo the repost.&lt;/li&gt;&lt;li&gt;Confirming that you want to delete a post now deletes it, even if the post has left the feed in the meantime.&lt;/li&gt;&lt;li&gt;A reply in your feed now still says so when the post two above it, which started the thread, has been deleted or is blocked.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Writing posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Tab and Shift-Tab now move out of the editors instead of typing a tab. Option-Tab still types one.&lt;/li&gt;&lt;li&gt;Dragging a file onto the post editor now says why it can’t be added, as pasting one does, and so do both ways in your profile’s bio.&lt;/li&gt;&lt;li&gt;Some emoji and symbols no longer push the line you’re typing down or add space around it, both in a post and in your profile’s bio.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Accessibility&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;VoiceOver now reads the parts of a quoted post in the order they appear on screen.&lt;/li&gt;&lt;li&gt;VoiceOver no longer reads the message of an unavailable quoted post twice.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Moderation and settings&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Muting or blocking an account while your settings are still loading can no longer leave its posts on screen.&lt;/li&gt;&lt;li&gt;When your settings change twice in quick succession, the older ones can no longer replace the newer ones.&lt;/li&gt;&lt;li&gt;If a like, repost, save or delete fails while your settings are still loading, posts still get their labels once the settings arrive.&lt;/li&gt;&lt;li&gt;In Settings, Tab now reaches the controls of a pane you’ve switched to.&lt;/li&gt;&lt;li&gt;While your Following feed settings are loading, Settings now says so instead of showing switches that could be wrong.&lt;/li&gt;&lt;li&gt;The muted and blocked lists now load fully, including after you leave one while it’s loading, and show the right message if reloading fails.&lt;/li&gt;&lt;li&gt;Opening the menu in a muted or blocked list from the keyboard now applies to the selected account.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Windows and navigation&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;The toolbar now fades smoothly between pages when you open a thread or go back. It no longer flashes what was on the other page.&lt;/li&gt;&lt;li&gt;Showing the sidebar again while it’s still closing no longer leaves the window too narrow.&lt;/li&gt;&lt;li&gt;Back and Forward with Command and the arrow keys now work with Caps Lock on.&lt;/li&gt;&lt;li&gt;If switching to or from full screen fails, Cirrus keeps remembering the window’s size and position afterwards.&lt;/li&gt;&lt;li&gt;A page you’ve just left can no longer put its own title on the window.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Profiles&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;In Edit Profile, your display name and pronouns are no longer selected in full when it opens or when you Tab to them. The cursor goes to the end instead.&lt;/li&gt;&lt;li&gt;A very wide or tall picture chosen as your avatar or banner is no longer uploaded at a lower resolution than it needs to be.&lt;/li&gt;&lt;li&gt;See-through parts of an avatar or banner now stay see-through for more kinds of picture, not just PNGs, if the picture is small enough to upload as a PNG.&lt;/li&gt;&lt;li&gt;If you choose a picture and then another, or remove it, while the first is still being prepared, the first can no longer come back.&lt;/li&gt;&lt;li&gt;After you edit your profile, the posts on screen now show your new name and picture straight away.&lt;/li&gt;&lt;li&gt;Going from your own profile page to Profile in the sidebar no longer replaces your name in the window’s title with “Profile”.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Signing out&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;A post you discard by signing out can no longer come back if Cirrus quits unexpectedly just afterwards.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;What to try&lt;/h3&gt;
+&lt;h4&gt;Posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Save a post, then choose Saved in the sidebar. It should be at the top.&lt;/li&gt;&lt;li&gt;Double-click a post’s text in your timeline. The thread should open, and you should be able to select text in the opened post.&lt;/li&gt;&lt;li&gt;Like, repost and save posts, clicking again straight away. Each should end up as you last left it, with the right count.&lt;/li&gt;&lt;li&gt;Scroll past posts with several pictures. They should look as sharp as before.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Writing posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Write and edit a longer post with emoji, spelling suggestions, Undo and, if you use one, an input method such as Japanese or Pinyin. It should behave as before, and the text shouldn’t jump.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Settings and profiles&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;With Settings open on Moderation, mute someone in the main window, then select them in the list and press Delete. They should appear, then be unmuted.&lt;/li&gt;&lt;li&gt;Turn on Pause GIFs in the Background, then switch to another app while a GIF is playing. It should stop, and carry on when you switch back.&lt;/li&gt;&lt;li&gt;Choose a panorama as your avatar and save. It shouldn’t look soft on your profile.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Windows and accessibility&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Hide the sidebar, then quit and open Cirrus again. It should stay hidden.&lt;/li&gt;&lt;li&gt;With VoiceOver on, move through a quoted post that has a long text and a link preview. “Show more” should come before the preview.&lt;/li&gt;&lt;/ul&gt;</content>
   </entry>
   <entry>
     <title>Cirrus 2027.1 Alpha 2.1</title>
     <id>https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-2-1</id>
     <link href="https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-2-1"/>
+    <link rel="enclosure" type="application/zip" length="3448513" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.2.1/Cirrus-2027.1-Alpha-2.1-522.zip"/>
     <updated>2026-12-24T18:04:18Z</updated>
-    <content type="html">&lt;p&gt;A hotfix for Alpha 2 of Cirrus, a native Bluesky client for the Mac. Your windows now come back only if macOS is set to keep them. It still isn’t finished, so keep another Bluesky app around.&lt;/p&gt;</content>
+    <summary type="html">&lt;p&gt;A hotfix for Alpha 2 of Cirrus, a native Bluesky client for the Mac. Your windows now come back only if macOS is set to keep them.&lt;/p&gt;</summary>
+    <content type="html">&lt;p&gt;A hotfix for Alpha 2 of Cirrus, a native Bluesky client for the Mac. Your windows now come back only if macOS is set to keep them.&lt;/p&gt;
+&lt;h3&gt;Bug fixes&lt;/h3&gt;
+&lt;h4&gt;Windows&lt;/h4&gt;
+&lt;p&gt;Cirrus now follows “Close windows when quitting an application”, in System Settings &amp;gt; Desktop &amp;amp; Dock.&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;With it on, which is how a Mac starts out, Cirrus opens with an ordinary window. It no longer opens straight into the Dock or full screen because that’s how you left it, and Settings stays closed.&lt;/li&gt;&lt;li&gt;With it off, your windows come back as you left them.&lt;/li&gt;&lt;li&gt;A window that was minimized now goes straight to the Dock, without appearing on screen first. If you were writing a post, it’s there when you open the window.&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;Either way, Cirrus keeps your window’s size, the sidebar’s width, the section you were in and your unsent post.&lt;/p&gt;
+&lt;p&gt;Alpha 2 also brought changes to writing posts, links, previews and accessibility. See &lt;a href=&quot;https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-2&quot;&gt;its release notes&lt;/a&gt; if you’re coming from an earlier build.&lt;/p&gt;
+&lt;h3&gt;What to try&lt;/h3&gt;
+&lt;h4&gt;Windows&lt;/h4&gt;
+&lt;p&gt;With “Close windows when quitting an application” turned off, and then on:&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;Minimize Cirrus, quit it and open it again.&lt;/li&gt;&lt;li&gt;Do the same in full screen, and with Settings open.&lt;/li&gt;&lt;li&gt;Start a post, minimize Cirrus, quit it and open it again. Your post should still be there.&lt;/li&gt;&lt;/ul&gt;</content>
   </entry>
   <entry>
     <title>Cirrus 2027.1 Alpha 2</title>
     <id>https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-2</id>
     <link href="https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-2"/>
+    <link rel="enclosure" type="application/zip" length="3448405" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.2/Cirrus-2027.1-Alpha-2-520.zip"/>
     <updated>2026-12-24T17:47:33Z</updated>
-    <content type="html">&lt;p&gt;This alpha of Cirrus, a native Bluesky client for the Mac, brings a simpler window for writing posts, a more helpful character counter, safer links and many fixes. It still isn’t finished, so keep another Bluesky app around.&lt;/p&gt;</content>
+    <summary type="html">&lt;p&gt;This alpha of Cirrus, a native Bluesky client for the Mac, brings a simpler window for writing posts, a more helpful character counter, safer links and many fixes.&lt;/p&gt;</summary>
+    <content type="html">&lt;p&gt;This alpha of Cirrus, a native Bluesky client for the Mac, brings a simpler window for writing posts, a more helpful character counter, safer links and many fixes.&lt;/p&gt;
+&lt;h3&gt;New features&lt;/h3&gt;
+&lt;h4&gt;Writing posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Click the counter to see how much room is left, both in characters and in size. Emoji and some scripts take up more of the size limit, and the counter now warns you when you’re close to it.&lt;/li&gt;&lt;li&gt;From the same place, you can choose to count the characters you’ve used instead, or to show the number only when you’re close to the limit.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Links and previews&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;If a link’s text names a different site from the one it goes to, Cirrus now asks before opening it.&lt;/li&gt;&lt;li&gt;Links to Bluesky profiles in posts and bios now open in the app.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;Improvements&lt;/h3&gt;
+&lt;h4&gt;Writing posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;The window for writing a post, reply or quote is simpler. The title bar is gone, Cancel sits beside Post at the bottom right, and the character counter is on the left.&lt;/li&gt;&lt;li&gt;New posts and replies open with more room to write.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Links and previews&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Force Click previews now work for &lt;code&gt;http&lt;/code&gt; pages, and mark them “Not Secure”.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Accessibility&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;With Increase Contrast turned on, things you can click, such as quoted posts and link previews, now have a clear border.&lt;/li&gt;&lt;li&gt;VoiceOver now tells you when a feed shows an error.&lt;/li&gt;&lt;li&gt;VoiceOver can now reach content warnings, the reply field, and links such as those in About and Settings.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;Bug fixes&lt;/h3&gt;
+&lt;h4&gt;Writing posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;The character counter now shows how many characters you have left as soon as the window opens.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Buttons&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Buttons such as Reply, Repost, Like and Retry now show when you’re pressing them.&lt;/li&gt;&lt;li&gt;Buttons that are turned off no longer light up when you point at them.&lt;/li&gt;&lt;li&gt;If you drag off a button and back on while holding it down, it now looks pressed again at once.&lt;/li&gt;&lt;li&gt;Holding Return on a link in About or Settings now opens it only once.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Links and previews&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Links in a preview that would open a new window now open in the preview.&lt;/li&gt;&lt;li&gt;Link cards and GIF descriptions now show apostrophes, ampersands and other punctuation, not codes such as &lt;code&gt;&amp;amp;#x27;&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Links no longer pick up an ellipsis, or Chinese or Japanese punctuation, that comes right after them. This also applies to what you post.&lt;/li&gt;&lt;li&gt;A link preview now shows the right site name as soon as a new page appears.&lt;/li&gt;&lt;li&gt;After a preview fails to load, Open and Copy Link now use the page that failed.&lt;/li&gt;&lt;li&gt;The loading bar in link previews is no longer half hidden, and follows your accent colour.&lt;/li&gt;&lt;li&gt;In profile bios, right-clicking or Force Clicking a link no longer misses at its edges.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Pictures&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Very wide or tall pictures in posts with several pictures now look sharper.&lt;/li&gt;&lt;li&gt;Resizing a window quickly can no longer leave a picture blurry or out of shape.&lt;/li&gt;&lt;li&gt;The shadows around profile pictures on profiles, and under the app icon, no longer disappear when you switch between light and dark mode.&lt;/li&gt;&lt;li&gt;Sites that pictures and GIFs come from can no longer save cookies in Cirrus.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Signing in and settings&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Quitting right after changing what your Following feed shows no longer loses the change.&lt;/li&gt;&lt;li&gt;If your Mac’s clock is well ahead, Cirrus no longer renews your sign-in before everything it does.&lt;/li&gt;&lt;li&gt;With two copies of Cirrus open, one whose sign-in expires no longer removes another account’s saved sign-in.&lt;/li&gt;&lt;li&gt;A copy of your sign-in saved by an earlier version is now removed if it was left behind.&lt;/li&gt;&lt;li&gt;If your session ends while Cirrus is asking you to confirm signing out, confirming no longer signs out an account you’ve signed in to since.&lt;/li&gt;&lt;li&gt;The warning that your saved sign-in couldn’t be removed now says that Cirrus may sign you in again.&lt;/li&gt;&lt;li&gt;Cirrus no longer saves what you’ve typed in an unfinished sign-in, and removes anything an earlier version saved.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Windows, drafts and messages&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;The sign-in window’s contents now move smoothly as it grows and shrinks, even if you open and close part of it quickly.&lt;/li&gt;&lt;li&gt;Long error messages above a feed now wrap onto a second line.&lt;/li&gt;&lt;li&gt;Quitting while Cirrus is hidden no longer stops its window, and the post you were writing, from coming back.&lt;/li&gt;&lt;li&gt;If something Cirrus saved can’t be read, such as your window’s position, it no longer takes your unsent posts with it.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;What to try&lt;/h3&gt;
+&lt;h4&gt;Writing posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Write a post, a reply and a quote. Check that Return with Command posts, and that Esc cancels.&lt;/li&gt;&lt;li&gt;Click the counter, try both settings, then close the window and open it again: your choices should be remembered.&lt;/li&gt;&lt;li&gt;With the counter’s details open, press Esc. Only the details should close, and your post should stay as it is.&lt;/li&gt;&lt;li&gt;Fill a post with lots of emoji and watch the size limit.&lt;/li&gt;&lt;li&gt;Open the counter’s details with the keyboard or VoiceOver, and in dark mode.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Links and previews&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Force Click a few links, and follow links inside the preview.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Buttons&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Press and hold Like or Repost, then drag off before letting go. The pressed look should go away, and nothing should happen.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Windows and drafts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Start a post, hide Cirrus with Command-H, quit it from the Dock and open it again. The window and your post should be back.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Accessibility&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;With VoiceOver on, go offline and refresh your timeline. You should hear the error as it appears.&lt;/li&gt;&lt;li&gt;With VoiceOver on, open a post hidden behind a content warning, and follow a link in the About window.&lt;/li&gt;&lt;/ul&gt;</content>
   </entry>
   <entry>
     <title>Cirrus 2027.1 Alpha 1.2.1</title>
     <id>https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-1-2-1</id>
     <link href="https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-1-2-1"/>
+    <link rel="enclosure" type="application/zip" length="3405489" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.1.2.1/Cirrus-2027.1-Alpha-1.2.1-443.zip"/>
     <updated>2026-12-24T05:03:36Z</updated>
-    <content type="html">&lt;p&gt;A hotfix for Alpha 1.2 of Cirrus, a native Bluesky client for the Mac. The window for writing a post now shrinks again when you delete lines. It still isn’t finished, so keep another Bluesky app around.&lt;/p&gt;</content>
+    <summary type="html">&lt;p&gt;A hotfix for Alpha 1.2 of Cirrus, a native Bluesky client for the Mac. The window for writing a post now shrinks again when you delete lines.&lt;/p&gt;</summary>
+    <content type="html">&lt;p&gt;A hotfix for Alpha 1.2 of Cirrus, a native Bluesky client for the Mac. The window for writing a post now shrinks again when you delete lines.&lt;/p&gt;
+&lt;h3&gt;Bug fixes&lt;/h3&gt;
+&lt;h4&gt;Writing posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;The window for writing a post, reply or quote now gets smaller again when you delete lines, instead of staying at its tallest and leaving blank space.&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;Alpha 1.2 also brought changes to quoting, feeds, VoiceOver and profiles. See &lt;a href=&quot;https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-1-2&quot;&gt;its release notes&lt;/a&gt; if you’re coming from an earlier build.&lt;/p&gt;
+&lt;h3&gt;What to try&lt;/h3&gt;
+&lt;h4&gt;Writing posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Write a new post, a reply and a quote. Add several lines, then delete them: the window should grow and then shrink back.&lt;/li&gt;&lt;/ul&gt;</content>
   </entry>
   <entry>
     <title>Cirrus 2027.1 Alpha 1.2</title>
     <id>https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-1-2</id>
     <link href="https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-1-2"/>
+    <link rel="enclosure" type="application/zip" length="3405587" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.1.2/Cirrus-2027.1-Alpha-1.2-441.zip"/>
     <updated>2026-12-24T04:49:19Z</updated>
-    <content type="html">&lt;p&gt;Another small update to the first alpha of Cirrus, a native Bluesky client for the Mac. You can now quote a post without adding text, and quoting, feeds, profiles and VoiceOver are improved. It still isn’t finished, so keep another Bluesky app around.&lt;/p&gt;</content>
+    <summary type="html">&lt;p&gt;Another small update to the first alpha of Cirrus, a native Bluesky client for the Mac. You can now quote a post without adding text, and quoting, feeds, profiles and VoiceOver are improved.&lt;/p&gt;</summary>
+    <content type="html">&lt;p&gt;Another small update to the first alpha of Cirrus, a native Bluesky client for the Mac. You can now quote a post without adding text, and quoting, feeds, profiles and VoiceOver are improved.&lt;/p&gt;
+&lt;h3&gt;New features&lt;/h3&gt;
+&lt;h4&gt;Writing posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;You can now quote a post without adding any text of your own.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;Improvements&lt;/h3&gt;
+&lt;h4&gt;Writing posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;While you write a quote, the post you’re quoting now appears as it does in your feed, with its images, link cards and quoted posts.&lt;/li&gt;&lt;li&gt;A quote post now starts with a shorter editor, close to the post you’re quoting.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Feeds&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Feeds do less work as posts scroll into view, which leaves more room for smooth scrolling.&lt;/li&gt;&lt;li&gt;Images now fade in over their placeholder.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Profiles&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Copying a handle on a profile is now confirmed right where you clicked.&lt;/li&gt;&lt;li&gt;Profile headers are tidier: the avatar is larger and stands out from the banner, pronouns match the size of the handle, and the buttons line up with your name and the banner’s edge.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Accessibility&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;VoiceOver now reads the parts of a post in the order they appear on screen.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;Bug fixes&lt;/h3&gt;
+&lt;h4&gt;Feeds&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Right-clicking beside or between posts no longer opens a post’s menu.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Accessibility&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;A VoiceOver action, such as opening a thread, now always acts on the post you chose it from.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;What to try&lt;/h3&gt;
+&lt;h4&gt;Writing posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Quote a post that has images or a link. Check that the preview looks right, then write a few lines: the editor should grow with them.&lt;/li&gt;&lt;li&gt;Post a quote with no text.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Feeds&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Scroll quickly through your feed and watch for stutter, especially on posts with replies, reposts or content warnings.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Profiles&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Copy a handle from a profile.&lt;/li&gt;&lt;li&gt;Look over a few profiles in light and dark mode, including narrow windows and profiles with long names or content warnings.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Accessibility&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;With VoiceOver on, move through a post that has a quote and images, then use its actions.&lt;/li&gt;&lt;/ul&gt;</content>
   </entry>
   <entry>
     <title>Cirrus 2027.1 Alpha 1.1</title>
     <id>https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-1-1</id>
     <link href="https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-1-1"/>
+    <link rel="enclosure" type="application/zip" length="3398262" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.1.1/Cirrus-2027.1-Alpha-1.1-418.zip"/>
     <updated>2026-12-23T23:03:52Z</updated>
-    <content type="html">&lt;p&gt;A small update to the first alpha of Cirrus, a native Bluesky client for the Mac. Reposted posts no longer repeat in your feed, and the sidebar, Notifications and Search look better. It still isn’t finished, so keep another Bluesky app around.&lt;/p&gt;</content>
+    <summary type="html">&lt;p&gt;A small update to the first alpha of Cirrus, a native Bluesky client for the Mac. Reposted posts no longer repeat in your feed, and the sidebar, Notifications and Search look better.&lt;/p&gt;</summary>
+    <content type="html">&lt;p&gt;A small update to the first alpha of Cirrus, a native Bluesky client for the Mac. Reposted posts no longer repeat in your feed, and the sidebar, Notifications and Search look better.&lt;/p&gt;
+&lt;h3&gt;Improvements&lt;/h3&gt;
+&lt;h4&gt;Sidebar&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;The sidebar follows the icon size you choose in System Settings.&lt;/li&gt;&lt;li&gt;The account button at the bottom of the sidebar now looks like the other rows when selected.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Notifications and Search&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Notifications and Search have a new look. They show what’s planned and link to the same page on bsky.app.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;Bug fixes&lt;/h3&gt;
+&lt;h4&gt;Feeds&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;A post that several accounts you follow have reposted now appears only once in your feed.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;What to try&lt;/h3&gt;
+&lt;h4&gt;Feeds&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Scroll your Following feed and check that reposted posts don’t come round again.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Sidebar&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Change the sidebar icon size in System Settings &amp;gt; Appearance, and see that the sidebar keeps up.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Notifications and Search&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Open Notifications and Search at different window sizes, in light and dark mode.&lt;/li&gt;&lt;/ul&gt;</content>
   </entry>
   <entry>
     <title>Cirrus 2027.1 Alpha 1</title>
     <id>https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-1</id>
     <link href="https://evieluvsrainbows.github.io/cirrus/whats-new/#2027-1-alpha-1"/>
+    <link rel="enclosure" type="application/zip" length="3392858" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.1/Cirrus-2027.1-Alpha-1-408.zip"/>
     <updated>2026-12-23T21:29:50Z</updated>
-    <content type="html">&lt;p&gt;Welcome to the first alpha of Cirrus, a native Bluesky client for the Mac. It covers everyday reading and posting, but it isn’t finished, so keep another Bluesky app around.&lt;/p&gt;</content>
+    <summary type="html">&lt;p&gt;Welcome to the first alpha of Cirrus, a native Bluesky client for the Mac. It covers everyday reading and posting, but it isn’t finished, so keep another Bluesky app around.&lt;/p&gt;</summary>
+    <content type="html">&lt;p&gt;Welcome to the first alpha of Cirrus, a native Bluesky client for the Mac. It covers everyday reading and posting, but it isn’t finished, so keep another Bluesky app around.&lt;/p&gt;
+&lt;h3&gt;What to try&lt;/h3&gt;
+&lt;h4&gt;Feeds and posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Read the Following feed, open threads and follow their branches.&lt;/li&gt;&lt;li&gt;Like, repost, save and share posts, and mute busy threads.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Writing posts&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Write posts, replies and quotes. Quit halfway through one: the draft should still be there when you come back.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;Profiles and moderation&lt;/h4&gt;
+&lt;ul&gt;&lt;li&gt;Browse profiles, follow people, and edit your own profile.&lt;/li&gt;&lt;li&gt;Mute or block someone, then undo it under Settings &amp;gt; Moderation.&lt;/li&gt;&lt;/ul&gt;</content>
   </entry>
 </feed>
