@@ -38,19 +38,14 @@ p { margin: 0; text-wrap: pretty; }
 
 /* Navigation: clear over the sky, then frosted glass once the page scrolls. */
 .nav { position: sticky; top: 0; z-index: 10; }
-/* Two layers. The blur grows from nothing, since even over the plain sky it flattens the gradient enough to show the
-   bar's edges. It changes in radius, not opacity, since fading a backdrop-filter in and out can flash, and is at full
-   strength before anything reaches the bar. It also reaches below the bar, masked off there, so that it takes in
-   what's about to scroll under the bar instead of jumping as each edge crosses. */
-.nav::before { content: ""; position: absolute; inset: 0 0 -4rem; z-index: -1; pointer-events: none; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); --cut: linear-gradient(#000 var(--nav), transparent var(--nav)); -webkit-mask-image: var(--cut); mask-image: var(--cut); }
-/* The tint and hairline are what fade in with the scroll. */
-.nav::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--bg) 76%, transparent); border-bottom: 1px solid var(--line); }
+/* Single promoted layer with a constant blur radius: animating the blur radius or masking it can make Chrome
+   re-allocate the GPU layer and flash while scrolling. Default opacity is 1 so browsers without scroll-driven
+   animations still get a frosted bar. */
+.nav::before { content: ""; position: absolute; inset: -1px -1px 0 -1px; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--bg) 76%, transparent); border-bottom: 1px solid var(--line); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); transform: translate3d(0, 0, 0); will-change: opacity; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
-    .nav::after { animation: frost linear both; animation-timeline: scroll(root); animation-range: 0 4rem; }
+    .nav::before { animation: frost linear both; animation-timeline: scroll(root); animation-range: 0 4rem; }
     @keyframes frost { from { opacity: 0; } }
-    .nav::before { animation: blur linear both; animation-timeline: scroll(root); animation-range: 0 2rem; }
-    @keyframes blur { from { -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
   }
 }
 /* Equal sides keep the links in the middle of the page. */
@@ -97,9 +92,8 @@ p { margin: 0; text-wrap: pretty; }
   body { display: flow-root; isolation: isolate; background: linear-gradient(var(--bg), var(--bg)); }
   .nav { top: var(--float); width: min(100% - 2 * var(--gutter) + 1rem, var(--wrap)); margin: var(--float) auto 0; }
   .nav .wrap { width: auto; padding-inline: .9rem; margin: 0; }
-  .nav::before { inset: 0; -webkit-mask-image: none; mask-image: none; }
-  .nav::before, .nav::after, .menu::after { border-radius: 999px; }
-  .nav::after { border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .nav::before { inset: 0; border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .nav::before, .menu::after { border-radius: 999px; }
   .nav .menu ul { inset-inline: 0; }
   :is(.hero, .not-found) .sky { top: calc(-1 * var(--nav) - var(--float)); }
   @media (prefers-reduced-motion: no-preference) {
@@ -366,8 +360,8 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .button, .nav li a, .menu path, .menu::after { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .nav::before { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .nav::after, .menu::after { background: var(--bg); }
+  .nav::before { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
+  .menu::after { background: var(--bg); }
 }
 @media (max-width: 56rem) {
   /* Dims the page behind the menu. It covers the whole page rather than being fixed to the screen: Safari paints solid
