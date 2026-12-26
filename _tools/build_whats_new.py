@@ -19,6 +19,7 @@ This folder's name starts with an underscore, so GitHub Pages' default (Jekyll)
 build doesn't publish it.
 """
 import datetime
+import hashlib
 import html
 import json
 import re
@@ -368,6 +369,13 @@ def toc_grouped(releases):
     return "\n".join(blocks)
 
 
+def asset_url(filename):
+    """Relative asset path with a short content hash so deploys don't mix new HTML with cached CSS/JS."""
+    data = (ROOT / "assets" / filename).read_bytes()
+    digest = hashlib.sha256(data).hexdigest()[:8]
+    return f"../assets/{filename}?v={digest}"
+
+
 def page(releases, allow_network=True):
     toc = toc_grouped(releases)
     body = "\n".join(article(r, i == 0, allow_network) for i, r in enumerate(releases))
@@ -422,10 +430,10 @@ def page(releases, allow_network=True):
   <script type="application/ld+json">
   {ld_json}
   </script>
-  <link rel="stylesheet" href="../assets/style.css">
-  <link rel="stylesheet" href="../assets/whats-new.css">
-  <script src="../assets/site.js" defer></script>
-  <script src="../assets/whats-new.js" defer></script>
+  <link rel="stylesheet" href="{asset_url("style.css")}">
+  <link rel="stylesheet" href="{asset_url("whats-new.css")}">
+  <script src="{asset_url("site.js")}" defer></script>
+  <script src="{asset_url("whats-new.js")}" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the release notes</a>
@@ -498,7 +506,6 @@ def page(releases, allow_network=True):
       <p>On iPhone or iPad? <a href="/perch/">Meet Perch</a> · <a href="../help/">Help</a> · <a href="../privacy/">Privacy</a> · <a href="/">More apps</a> · <a href="{GITHUB}">GitHub</a></p>
     </div>
   </footer>
-  <button class="button quiet small jump-top" type="button" aria-label="Back to search and versions" hidden>↑ Filter &amp; versions</button>
 </body>
 </html>
 '''
