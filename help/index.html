@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Help &amp; Troubleshooting — Cirrus</title>
+  <meta name="description" content="Help for Cirrus, the native Bluesky client for Mac: installing non-notarized builds, verifying checksums, Keychain prompts, App Passwords, drafts, and troubleshooting.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#8fc4fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e2a5c" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://evieluvsrainbows.github.io/cirrus/help/">
+  <link rel="icon" href="../assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cirrus">
+  <meta property="og:title" content="Help &amp; Troubleshooting — Cirrus">
+  <meta property="og:description" content="Answers to common questions about installing, signing in, updating, and troubleshooting Cirrus on Mac.">
+  <meta property="og:url" content="https://evieluvsrainbows.github.io/cirrus/help/">
+  <meta property="og:image" content="https://evieluvsrainbows.github.io/cirrus/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Cirrus app icon beside the words: A Bluesky app made for the Mac.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Help & Troubleshooting — Cirrus", "description": "Help for Cirrus, the native Bluesky client for Mac: installing non-notarized builds, verifying checksums, Keychain prompts, App Passwords, drafts, and troubleshooting.", "url": "https://evieluvsrainbows.github.io/cirrus/help/", "isPartOf": {"@type": "WebSite", "name": "Cirrus", "url": "https://evieluvsrainbows.github.io/cirrus/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cirrus", "item": "https://evieluvsrainbows.github.io/cirrus/"}, {"@type": "ListItem", "position": 2, "name": "Help", "item": "https://evieluvsrainbows.github.io/cirrus/help/"}]}]}
+  </script>
+  <link rel="alternate" type="application/atom+xml" title="Cirrus releases" href="../whats-new/feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to help</a>
+  <header class="nav">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="../"><img src="../assets/favicon.png" alt="" width="28" height="28">Cirrus</a>
+      <ul>
+        <li><a href="../#features">Features</a></li>
+        <li><a href="../#shortcuts">Shortcuts</a></li>
+        <li><a href="../#install">Install</a></li>
+        <li><a href="../#missing">What’s missing</a></li>
+        <li><a href="../whats-new/">What’s New</a></li>
+      </ul>
+      <div class="nav-end">
+        <a class="button small get" href="https://github.com/evieluvsrainbows/cirrus/releases/latest">Download</a>
+        <details class="menu">
+          <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16"/><path d="M4 16h16"/></svg></summary>
+          <ul>
+            <li><a href="../#features">Features</a></li>
+            <li><a href="../#shortcuts">Shortcuts</a></li>
+            <li><a href="../#install">Install</a></li>
+            <li><a href="../#missing">What’s missing</a></li>
+            <li><a href="../whats-new/">What’s New</a></li>
+          </ul>
+        </details>
+      </div>
+    </nav>
+  </header>
+  <div class="sky doc-sky" aria-hidden="true"><svg viewBox="0 0 1200 600"><path d="M-40 230C130 244 290 196 480 134" stroke-width="3.4"/><path d="M-40 241C130 255 290 201 466 137" stroke-width="3.0"/><path d="M-40 252C130 266 290 206 452 140" stroke-width="2.6"/><path d="M-40 263C130 277 290 211 438 143" stroke-width="2.2"/><path d="M-40 274C130 288 290 216 424 146" stroke-width="1.8"/><path d="M-40 285C130 299 290 221 410 149" stroke-width="1.4"/><path d="M-40 296C130 310 290 226 396 152" stroke-width="1.0"/><path d="M760 150C930 164 1090 116 1280 54" stroke-width="3.4"/><path d="M760 161C930 175 1090 121 1266 57" stroke-width="3.0"/><path d="M760 172C930 186 1090 126 1252 60" stroke-width="2.6"/><path d="M760 183C930 197 1090 131 1238 63" stroke-width="2.2"/><path d="M760 194C930 208 1090 136 1224 66" stroke-width="1.8"/><path d="M760 205C930 219 1090 141 1210 69" stroke-width="1.4"/><path d="M760 216C930 230 1090 146 1196 72" stroke-width="1.0"/></svg></div>
+
+  <div class="wrap doc">
+    <header class="intro">
+      <h1>Help</h1>
+      <p class="lede">Answers for installing, signing in, updating, and getting unstuck while Cirrus is in early alpha.</p>
+      <p class="meta">Can’t find what you need? Open an issue on <a href="https://github.com/evieluvsrainbows/cirrus/issues">GitHub</a> or say hello on <a href="https://bsky.app/profile/evieluvsrainbows.bsky.social">Bluesky</a>.</p>
+    </header>
+
+    <nav class="doc-rail" aria-label="On this page">
+      <ul>
+        <li><a href="#install">Installing</a></li>
+        <li><a href="#signing-in">Signing in</a></li>
+        <li><a href="#updating">Updating</a></li>
+        <li><a href="#posting">Posting &amp; drafts</a></li>
+        <li><a href="#media">Photos, videos &amp; GIFs</a></li>
+        <li><a href="#navigation">Shortcuts &amp; windows</a></li>
+        <li><a href="#safety">Moderation &amp; reports</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+        <li><a href="#feedback">Reporting bugs</a></li>
+      </ul>
+    </nav>
+
+    <main id="main" class="doc-body">
+      <section id="install">
+        <h2>Installing Cirrus</h2>
+        <p>Cirrus needs a Mac with <strong>Apple silicon</strong> (M1 or later) running <strong>macOS 15 Sequoia or later</strong>. Intel Macs aren’t supported.</p>
+        <p>Because alpha builds aren’t notarized by Apple yet, macOS will block Cirrus the first time you open it. That’s expected:</p>
+        <ul>
+          <li>Download the latest zip from <a href="https://github.com/evieluvsrainbows/cirrus/releases/latest">GitHub Releases</a>, unzip it, and drag <strong>Cirrus</strong> into <strong>Applications</strong>.</li>
+          <li>Try to open Cirrus. When macOS stops you, choose <strong>Done</strong> (not Move to Trash).</li>
+          <li>Open <strong>System Settings &gt; Privacy &amp; Security</strong>, scroll down, and choose <strong>Open Anyway</strong>.</li>
+        </ul>
+        <div class="faq">
+          <details>
+            <summary>Use Terminal to clear the quarantine flag instead</summary>
+            <div class="inside">
+              <p>Once Cirrus is in your Applications folder, run this command and open it normally:</p>
+              <div class="code"><code id="help-quarantine" tabindex="0">xattr -dr com.apple.quarantine /Applications/Cirrus.app</code><button class="copy" type="button" data-copy="help-quarantine" hidden>Copy</button></div>
+            </div>
+          </details>
+          <details>
+            <summary>Verify your download with SHA-256</summary>
+            <div class="inside">
+              <p>Every release on <a href="../whats-new/">What’s New</a> includes a <strong>Verify this download (SHA-256)</strong> section with the exact checksum and a one-line verification command for that build.</p>
+              <p>If you downloaded both the zip and its <code>.sha256</code> file into the same folder, you can also run:</p>
+              <div class="code"><code id="help-checksum" tabindex="0">shasum -a 256 -c Cirrus-*.zip.sha256</code><button class="copy" type="button" data-copy="help-checksum" hidden>Copy</button></div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="signing-in">
+        <h2>Signing in &amp; Keychain</h2>
+        <p>Sign in with your handle or email and a Bluesky <a href="https://bsky.app/settings/app-passwords">App Password</a>. An App Password is safer than your main password because you can revoke it anytime without changing your account password. Your main password works too, and custom hosting providers (PDS) are supported.</p>
+        <p class="note"><strong>About OAuth and multiple accounts:</strong> Signing in without an App Password (OAuth) is planned. For now, Cirrus stays signed in to one account at a time.</p>
+        <div class="faq">
+          <details>
+            <summary>Why does macOS ask for Keychain access after I update?</summary>
+            <div class="inside">
+              <p>Because Cirrus builds aren’t notarized with a Developer ID certificate yet, macOS may treat a newer build as a different app when it tries to read your saved sign-in. Allowing access (or signing in again) resolves it.</p>
+            </div>
+          </details>
+          <details>
+            <summary>My custom hosting provider won’t sign in</summary>
+            <div class="inside">
+              <p>Double-check the server address (for example, <code>https://your-pds.example</code>) and make sure you’re using an App Password or password for that provider. For security, Cirrus refuses to follow redirects during sign-in so your password isn’t sent to a different server.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How do I completely remove my sign-in?</summary>
+            <div class="inside">
+              <p>Sign out inside Cirrus. That removes the saved credentials from your Mac’s Keychain and discards any unsent draft. If you used an App Password, you can also revoke it at <a href="https://bsky.app/settings/app-passwords">bsky.app/settings/app-passwords</a>.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="updating">
+        <h2>Updating</h2>
+        <p>Cirrus doesn’t update itself yet. To update, download the latest release from <a href="https://github.com/evieluvsrainbows/cirrus/releases">GitHub Releases</a>, unzip it, and drag the new <strong>Cirrus</strong> app into <strong>Applications</strong>, replacing the older copy.</p>
+        <ul>
+          <li><strong>Alphas, betas, and release candidates</strong> are the recommended builds to try and are listed on <a href="../whats-new/">What’s New</a>.</li>
+          <li><strong>Nightlies</strong> are newer but more likely to break—they’re left off What’s New on purpose.</li>
+          <li>You can subscribe to the <a href="../whats-new/feed.xml">Atom feed</a> in a feed reader like NetNewsWire to hear when new releases drop.</li>
+        </ul>
+      </section>
+
+      <section id="posting">
+        <h2>Posting, replies &amp; drafts</h2>
+        <p>You can write posts, replies, and quotes (including quoting a post with no extra text). While Cirrus is in early alpha, posts are text only—there’s no way to attach photos, videos, or GIFs yet.</p>
+        <div class="faq">
+          <details>
+            <summary>How do drafts work?</summary>
+            <div class="inside">
+              <p>If you quit Cirrus, it crashes, or you’re signed out halfway through writing a post, reply, or quote, that draft is still there when you come back (including the quoted post’s images, video, or link preview). Only one interrupted draft is kept—there’s no multi-draft manager yet.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Why does the character counter warn me before 300 characters?</summary>
+            <div class="inside">
+              <p>Bluesky limits posts both by character count and by size. Emoji and some scripts take up more of the size limit than plain Latin letters. Click the counter in the composer to see both, or to change how it counts. Text past the limit is highlighted so you can see what to trim.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Why did pasting or dragging a file show an error?</summary>
+            <div class="inside">
+              <p>Cirrus doesn’t support attaching media in posts (or pasting images into your bio) yet, so pasting or dragging an image or file into the composer or Edit Profile bio lets you know it can’t be added.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="media">
+        <h2>Photos, videos &amp; GIFs</h2>
+        <p>You can drag photos and GIFs straight out of Cirrus (for example, to your Desktop), or right-click them to copy or save them. Photos, avatars, and banners save as full-size JPEGs.</p>
+        <div class="faq">
+          <details>
+            <summary>Why do videos open on Bluesky instead of playing in Cirrus?</summary>
+            <div class="inside">
+              <p>Video playback inside Cirrus isn’t built yet. Videos (including videos posted as GIFs) open on Bluesky when clicked.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How do I stop GIFs from autoplaying?</summary>
+            <div class="inside">
+              <p>Open <strong>Settings &gt; Posts</strong>. You can let GIFs autoplay, keep them still until clicked, or turn on <strong>Pause GIFs in the Background</strong> so they stop while you’re using another app.</p>
+            </div>
+          </details>
+          <details>
+            <summary>An image or GIF won’t load</summary>
+            <div class="inside">
+              <p>Cirrus retries failed images, avatars, and link-card thumbnails automatically, and you can click a failed image or GIF to try again immediately. Very large images or GIFs (over 4096 × 4096 pixels) and unnecessary formats such as SVG are skipped intentionally for memory and security reasons.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="navigation">
+        <h2>Menus, shortcuts &amp; windows</h2>
+        <p>Cirrus puts everyday actions in the menu bar—including the <strong>Post</strong> menu (for the selected post) and the <strong>Profile</strong> menu (for the account on screen)—as well as in right-click menus.</p>
+        <p>See the full shortcut list on the <a href="../#shortcuts">home page</a>. A few helpful ones to remember: <kbd><span aria-hidden="true">⌘</span><span class="unseen">Command </span></kbd><kbd>1–5</kbd> switches sidebar pages (even if the main window is closed), <kbd><span aria-hidden="true">⌘</span><span class="unseen">Command </span></kbd><kbd>C</kbd> copies the selected post’s text, and <kbd><span aria-hidden="true">⇧</span><span class="unseen">Shift </span></kbd><kbd><span aria-hidden="true">⌘</span><span class="unseen">Command </span></kbd><kbd>C</kbd> copies its link.</p>
+        <p>Window restoration follows macOS’s <strong>Close windows when quitting an application</strong> setting in <strong>System Settings &gt; Desktop &amp; Dock</strong>.</p>
+      </section>
+
+      <section id="safety">
+        <h2>Moderation, confirmations &amp; reporting</h2>
+        <p>Cirrus follows the moderation settings and labelers already configured on your Bluesky account. To change content filters or subscribe to new labelers, use Bluesky directly.</p>
+        <ul>
+          <li><strong>Confirmation prompts:</strong> Cirrus asks before you unfollow someone (you can turn this off in <strong>Settings &gt; General</strong>) and offers optional <strong>Confirm Before Liking</strong> and <strong>Confirm Before Reposting</strong> switches. Undoing a like or repost never asks.</li>
+          <li><strong>Reporting:</strong> Choose <strong>Report Post…</strong> or <strong>Report Account…</strong> from a post’s menu, the Profile menu, or a profile’s <strong>•••</strong> button. Reports go to Bluesky’s moderation service or a labeler you subscribe to, and that service can see the report came from you. Afterward, Cirrus offers to mute or block the account.</li>
+          <li><strong>Blocks are public:</strong> Cirrus asks you to confirm before blocking someone because blocks on Bluesky are visible to everyone.</li>
+        </ul>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <div class="faq">
+          <details>
+            <summary>I hit a rate limit (“too many requests”)</summary>
+            <div class="inside">
+              <p>Bluesky temporarily limits how often an account or network can send requests. Wait until the time shown in the message before trying again—refreshing repeatedly can keep the limit going longer.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Why is a feature I use on Bluesky missing?</summary>
+            <div class="inside">
+              <p>Cirrus is still early, so things like search, photo/video posting, DMs, custom feeds, and macOS notifications aren’t built yet. You’ll want to keep another Bluesky app around for now. See the honest list on <a href="../#missing">What’s missing</a>.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How do I uninstall Cirrus cleanly?</summary>
+            <div class="inside">
+              <p>First sign out inside Cirrus (this clears your Keychain entry and discards any unsent draft). Then drag <strong>Cirrus</strong> from your Applications folder to the Trash. If you used an App Password, you can revoke it at <a href="https://bsky.app/settings/app-passwords">bsky.app/settings/app-passwords</a>.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Can I run Cirrus on iPhone or iPad?</summary>
+            <div class="inside">
+              <p>Cirrus is Mac-only. On iPhone or iPad, check out <a href="/perch/">Perch</a>.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="feedback">
+        <h2>Reporting a bug or requesting a feature</h2>
+        <p>Choose <strong>Help &gt; Report a Problem</strong> or <strong>Help &gt; Request a Feature</strong> right inside Cirrus, or open an issue on <a href="https://github.com/evieluvsrainbows/cirrus/issues">GitHub</a>.</p>
+        <p>When reporting a bug, it helps a lot to include:</p>
+        <ul>
+          <li>Your Cirrus version and build number (from <strong>Cirrus &gt; About Cirrus</strong>—click the version to copy it).</li>
+          <li>Your macOS version and Mac model.</li>
+          <li>What you did, what you expected to happen, and what happened instead.</li>
+        </ul>
+        <p class="note"><strong>Reminder:</strong> GitHub issues are public. Never include your password, an App Password, or private account details.</p>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <p>© 2026 Evelyn Rose. Cirrus is an independent project and isn’t affiliated with Bluesky.</p>
+      <p>On iPhone or iPad? <a href="/perch/">Meet Perch</a> · <a href="./" aria-current="page">Help</a> · <a href="../privacy/">Privacy</a> · <a href="/">More apps</a> · <a href="https://github.com/evieluvsrainbows/cirrus">GitHub</a></p>
+    </div>
+  </footer>
+</body>
+</html>
