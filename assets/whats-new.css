@@ -31,10 +31,11 @@
 @media (hover: hover) { .filter fieldset:not(.dragging) label:hover span { color: var(--ink); } }
 .filter fieldset:not(.dragging) label:active input:not(:checked) + span { opacity: .55; }
 .filter fieldset.slides::before, .filter fieldset:not(.slides) input:checked + span { background: light-dark(#ffffff, #46587d); box-shadow: 0 1px 3px #0b183033; }
-.filter fieldset.slides::before { content: ""; position: absolute; inset: 3px auto 3px 0; width: var(--thumb-width); translate: var(--thumb-x) 0; border-radius: 9px; --glide: .38s cubic-bezier(.32, .72, 0, 1); transition: translate var(--glide), width var(--glide), scale .2s ease-out; }
-.filter fieldset.held::before { scale: .95; }
-/* Close behind the finger, but still quick to catch up when a drag starts away from the thumb. */
-.filter fieldset.dragging::before { --glide: .1s ease-out; }
+.filter fieldset.slides::before { content: ""; position: absolute; inset: 3px auto 3px 0; width: var(--thumb-width); transform: translate3d(var(--thumb-x, 0px), 0, 0) scale(var(--thumb-scale, 1)); border-radius: 9px; will-change: transform, width; --glide: .38s cubic-bezier(.32, .72, 0, 1); transition: transform var(--glide), width var(--glide); }
+.filter fieldset.held::before { --thumb-scale: .95; }
+/* Follow the finger 1:1 with zero transition lag while dragging. */
+.filter fieldset.dragging::before { transition: none; }
+.filter fieldset.catching::before { --glide: .1s ease-out; transition: transform var(--glide), width var(--glide); }
 .filter fieldset.still::before { transition: none; }
 /* On the thumb, so that they slide with it. */
 @media (forced-colors: active) { .filter fieldset.slides::before { outline: 2px solid Highlight; } }

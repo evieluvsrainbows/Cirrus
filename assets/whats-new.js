@@ -307,7 +307,8 @@ const options = [...kinds.querySelectorAll("label")];
 let drag, dragEnded = -Infinity;
 
 const chosen = () => options.findIndex((option) => option.control.checked);
-const across = (event) => event.clientX - kinds.getBoundingClientRect().left;
+const across = (event, left = kinds.getBoundingClientRect().left) => event.clientX - left;
+let dragFrame = 0, pendingX = 0, catchTimer;
 
 // The middle and width of each option, measured from the left of the control.
 function measure() {
@@ -340,9 +341,15 @@ function follow(x) {
 }
 
 function drop(choose) {
+  if (dragFrame) {
+    cancelAnimationFrame(dragFrame);
+    dragFrame = 0;
+    if (drag.moved) follow(pendingX);
+  }
+  clearTimeout(catchTimer);
   const { moved, over } = drag;
   drag = undefined;
-  kinds.classList.remove("held", "dragging");
+  kinds.classList.remove("held", "dragging", "catching");
   for (const option of options) option.classList.remove("over");
   if (!moved) return;
   dragEnded = performance.now();
@@ -358,10 +365,11 @@ kinds.addEventListener("pointerdown", (event) => {
   if (!event.isPrimary || event.button !== 0) return;
   if (drag) drop(false);
   dragEnded = -Infinity;
-  const x = across(event), spots = measure(), { center, width } = spots[chosen()];
+  const left = kinds.getBoundingClientRect().left;
+  const x = across(event, left), spots = measure(), { center, width } = spots[chosen()];
   const onThumb = Math.abs(x - center) <= width / 2;
   // Dragged from the thumb, it keeps its place under the finger. From elsewhere, it comes to the finger.
-  drag = { id: event.pointerId, start: x, offset: onThumb ? x - center : 0, spots, moved: false };
+  drag = { id: event.pointerId, left, start: x, offset: onThumb ? x - center : 0, spots, moved: false, onThumb };
   kinds.classList.toggle("held", onThumb);
 });
 // On the window, so that letting go outside the control before a drag begins still counts.
@@ -369,15 +377,27 @@ addEventListener("pointermove", (event) => {
   if (event.pointerId !== drag?.id) return;
   // The button was let go where the page couldn't see it, such as outside the window or in a menu.
   if (!event.buttons) return drop(false);
-  const x = across(event);
+  const x = across(event, drag.left);
   if (!drag.moved) {
     // Less than this is a tap, which the radio buttons handle.
     if (Math.abs(x - drag.start) < 5) return;
     drag.moved = true;
     kinds.setPointerCapture(event.pointerId);
     kinds.classList.add("held", "dragging");
+    // Only animate the initial catch-up when dragging from outside the thumb, then track 1:1.
+    if (!drag.onThumb) {
+      kinds.classList.add("catching");
+      clearTimeout(catchTimer);
+      catchTimer = setTimeout(() => kinds.classList.remove("catching"), 110);
+    }
   }
-  follow(x);
+  pendingX = x;
+  if (!dragFrame) {
+    dragFrame = requestAnimationFrame(() => {
+      dragFrame = 0;
+      if (drag?.moved) follow(pendingX);
+    });
+  }
 });
 addEventListener("pointerup", (event) => { if (event.pointerId === drag?.id) drop(true); });
 // Such as when the page starts to scroll instead.
@@ -405,9 +425,20 @@ filter.addEventListener("submit", (event) => {
   event.preventDefault();
   filter.elements.find.blur();
 });
+let applyFrame = 0;
 filter.addEventListener("input", (event) => {
   const isTyping = event.target === filter.elements.find;
-  apply({ immediateStatus: !isTyping });
+  if (!isTyping) {
+    // Kick off the thumb slide immediately before DOM filtering runs on the next frame.
+    settle();
+    cancelAnimationFrame(applyFrame);
+    applyFrame = requestAnimationFrame(() => {
+      applyFrame = 0;
+      apply({ immediateStatus: true });
+    });
+  } else {
+    apply({ immediateStatus: false });
+  }
   // From far down the page, go back to where the results start.
   const main = document.getElementById("main");
   if (matchMedia("(min-width: 56.0625rem)").matches && main.getBoundingClientRect().top < 0) main.scrollIntoView({ behavior: "instant" });
