@@ -254,6 +254,14 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
   @starting-style {
     .jump-top:not([hidden]) { opacity: 0; translate: -50% 14px; }
   }
+  /* Scoped View Transitions: fade old #main out before new #main fades in (no overlapping ghosting). */
+  #main { view-transition-name: wn-main; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  ::view-transition-group(wn-main) { animation: none; }
+  ::view-transition-old(wn-main) { animation: vt-out .09s ease-in both; }
+  ::view-transition-new(wn-main) { animation: vt-in .18s .08s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes vt-out { to { opacity: 0; } }
+  @keyframes vt-in { from { opacity: 0; translate: 0 6px; } }
 }
 @media (prefers-reduced-motion: reduce) {
   .filter fieldset.slides::before, .filter fieldset.catching::before, .filter fieldset.dragging::before, .filter fieldset span, .group summary::after, .group[open] summary::after, .versions a, .find input, .since-select select, .hotfix-toggle, .copy-link, .copy-md, .copy-link svg, .copy-md svg, .jump-top { transition: none; }

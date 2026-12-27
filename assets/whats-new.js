@@ -1049,6 +1049,21 @@ filter.addEventListener("submit", (event) => {
 /** Debounce timer for text typing so rapid keystrokes stay smooth on mobile. */
 let typeTimer;
 
+/**
+ * Runs a filter update inside `document.startViewTransition()` when supported
+ * and motion is enabled, falling back cleanly to a synchronous call.
+ * Scoped to `#main` (`wn-main`) with sequential fade-out/fade-in in CSS.
+ *
+ * @param {() => void} fn - DOM update callback.
+ */
+function withViewTransition(fn) {
+  if (typeof document.startViewTransition === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.startViewTransition(fn);
+  } else {
+    fn();
+  }
+}
+
 filter.addEventListener("input", (event) => {
   const isTyping = event.target === filter.elements.find;
   const isKind = event.target.name === "kind";
@@ -1060,9 +1075,11 @@ filter.addEventListener("input", (event) => {
     cancelAnimationFrame(applyFrame);
     applyFrame = requestAnimationFrame(() => {
       applyFrame = 0;
-      apply({ immediateStatus: true });
+      withViewTransition(() => apply({ immediateStatus: true }));
     });
-  } else if (!isTyping || !filter.elements.find.value.trim()) {
+  } else if (!isTyping) {
+    withViewTransition(() => apply({ immediateStatus: true }));
+  } else if (!filter.elements.find.value.trim()) {
     apply({ immediateStatus: true });
   } else {
     typeTimer = setTimeout(() => apply({ immediateStatus: false }), 80);
@@ -1075,7 +1092,7 @@ filter.addEventListener("input", (event) => {
 if (searchAll) {
   searchAll.addEventListener("click", () => {
     filter.elements.kind.value = "all";
-    apply({ immediateStatus: true });
+    withViewTransition(() => apply({ immediateStatus: true }));
   });
 }
 
