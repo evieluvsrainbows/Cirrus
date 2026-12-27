@@ -245,6 +245,8 @@ dialog.lightbox::backdrop { background: light-dark(#0b1830b8, #03060fd6); backdr
 .doc-body section > p, .doc-body section > ul { color: color-mix(in srgb, var(--ink) 88%, transparent); }
 .doc-body section > ul { margin: .75rem 0 0; padding-left: 1.25rem; display: grid; gap: .5rem; }
 .doc-body section > .faq { margin-top: 1rem; }
+.doc-body .stage { margin-block: 1.25rem 1.5rem; }
+.doc-body .actions { justify-content: flex-start; margin-top: 1.5rem; }
 .doc-body section code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; border-radius: 5px; }
 .doc-body .code code { background: none; padding: 0; font: .82rem/1.8 var(--mono); }
 .doc-body .note { margin-top: 1rem; padding: .95rem 1.15rem; border-radius: 18px; background: color-mix(in srgb, var(--sky-top) 22%, var(--surface)); border: 1px solid var(--line); box-shadow: var(--glass-rim); font-size: .95rem; }
@@ -287,6 +289,7 @@ section.tinted { padding-bottom: clamp(3.5rem, 8vw, 6.5rem); }
 @media (hover: hover) { .keys dl > div:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); } }
 .shortcut-search-wrap { padding: .2rem 1.3rem .75rem; }
 .shortcut-filter { width: 100%; max-width: 18rem; min-height: 2.35rem; padding: .3rem .9rem; font: inherit; font-size: .9rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--glass-rim); appearance: none; -webkit-appearance: none; }
+@media (max-width: 40rem) { .shortcut-filter { max-width: none; min-height: 2.65rem; font-size: 1rem; } }
 .shortcut-filter::placeholder { color: var(--muted); opacity: 1; }
 @media (scripting: none) { .shortcut-search-wrap { display: none; } }
 .keys dt { color: var(--muted); }
