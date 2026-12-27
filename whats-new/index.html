@@ -27,9 +27,9 @@
   {"@context": "https://schema.org", "@graph": [{"@type": "CollectionPage", "name": "What’s New in Cirrus", "description": "Release notes for Cirrus, the native Bluesky client for Mac: what’s new, improved and fixed in every version.", "url": "https://evieluvsrainbows.github.io/cirrus/whats-new/", "isPartOf": {"@type": "WebSite", "name": "Cirrus", "url": "https://evieluvsrainbows.github.io/cirrus/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cirrus", "item": "https://evieluvsrainbows.github.io/cirrus/"}, {"@type": "ListItem", "position": 2, "name": "What’s New", "item": "https://evieluvsrainbows.github.io/cirrus/whats-new/"}]}]}
   </script>
   <link rel="stylesheet" href="../assets/style.css?v=291ce205">
-  <link rel="stylesheet" href="../assets/whats-new.css?v=1b143571">
+  <link rel="stylesheet" href="../assets/whats-new.css?v=85705fe9">
   <script type="module" src="../assets/site.js?v=6639fd92"></script>
-  <script type="module" src="../assets/whats-new.js?v=a7c034d6"></script>
+  <script type="module" src="../assets/whats-new.js?v=f7d81952"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the release notes</a>
@@ -105,7 +105,12 @@
               <input class="unseen" type="checkbox" name="hideHotfixes">
               <span>Hide hotfixes</span>
             </label>
+            <label class="hotfix-toggle sort-toggle" title="Show oldest matching releases first">
+              <input class="unseen" type="checkbox" name="sort">
+              <span>Oldest first</span>
+            </label>
           </div>
+          <div class="active-chips" role="group" aria-label="Active search filters" hidden></div>
         </form>
         <div class="rail-actions">
           <button class="button quiet small toggle-all" type="button" hidden>Expand all releases</button>
@@ -132,11 +137,12 @@
           <button class="button quiet small" type="button" hidden>Show everything</button>
         </div>
         <div class="quick-chips" role="group" aria-label="Suggested searches" hidden>
-          <button type="button" data-suggest="Notifications">Notifications</button>
-          <button type="button" data-suggest="VoiceOver">VoiceOver</button>
-          <button type="button" data-suggest="GIFs">GIFs</button>
-          <button type="button" data-suggest="Performance">Performance</button>
-          <button type="button" data-suggest="Command-">Shortcuts</button>
+          <button type="button" data-suggest="kind:fixed">Fixes</button>
+          <button type="button" data-suggest="topic:Notifications">Notifications</button>
+          <button type="button" data-suggest="topic:GIFs">GIFs</button>
+          <button type="button" data-suggest="has:code">Shortcuts &amp; code</button>
+          <button type="button" data-suggest="build:>=600">Build ≥ 600</button>
+          <button type="button" data-suggest="(avatar OR banner)">Avatars or banners</button>
         </div>
       </div>
 <article class="release latest" id="2027-1-alpha-4" data-index="0" data-type="alpha" aria-labelledby="2027-1-alpha-4-h">
@@ -762,19 +768,35 @@
         <button class="search-help-close" type="button" aria-label="Close search tips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <section class="search-help-section" aria-labelledby="search-help-syntax">
-        <h3 id="search-help-syntax">Query syntax</h3>
+        <h3 id="search-help-syntax">Query syntax (click any example to try it)</h3>
         <dl class="search-help-list">
           <div>
-            <dt><button class="search-example" type="button" data-example="&quot;edit profile&quot;"><code>&quot;exact phrase&quot;</code></button></dt>
-            <dd>Match words in that exact order</dd>
+            <dt><button class="search-example" type="button" data-example="&quot;edit profile&quot;"><code>&quot;exact phrase&quot;</code></button> <button class="search-example" type="button" data-example="gifs -loading"><code>-word</code></button></dt>
+            <dd>Match phrases in order, or exclude a term / <code>-&quot;phrase&quot;</code></dd>
           </div>
           <div>
-            <dt><button class="search-example" type="button" data-example="gifs -loading"><code>-word</code></button></dt>
-            <dd>Exclude a term or <code>-&quot;phrase&quot;</code></dd>
+            <dt><button class="search-example" type="button" data-example="(avatar OR banner) -svg"><code>OR</code> <code>|</code> <code>( )</code></button></dt>
+            <dd>Boolean grouping — e.g. <code>(avatar OR banner) -svg</code></dd>
           </div>
           <div>
-            <dt><button class="search-example" type="button" data-example="command-c"><code>cmd</code> <code>opt</code> <code>ctrl</code></button></dt>
-            <dd>Matches ⌘ ⌥ ⌃ ⇧ symbols and <code>-</code> or <code>+</code></dd>
+            <dt><button class="search-example" type="button" data-example="kind:fixed gifs"><code>kind:</code></button> <button class="search-example" type="button" data-example="topic:&quot;Edit Profile&quot;"><code>topic:</code></button> <button class="search-example" type="button" data-example="type:hotfix"><code>type:</code></button></dt>
+            <dd>Filter by <code>new</code>, <code>improved</code>, <code>fixed</code>, <code>try</code>; heading (<code>in:</code>); or channel (<code>alpha</code>, <code>hotfix</code>)</dd>
+          </div>
+          <div>
+            <dt><button class="search-example" type="button" data-example="since:2027-1-alpha-2"><code>since:</code></button> <button class="search-example" type="button" data-example="until:2027-1-alpha-2"><code>until:</code></button> <button class="search-example" type="button" data-example="version:alpha.4"><code>version:</code></button> <button class="search-example" type="button" data-example="build:>=600"><code>build:</code></button></dt>
+            <dd>Version bounds, tags, and build numbers (<code>&gt;=</code>, <code>&lt;=</code>, <code>500..700</code>)</dd>
+          </div>
+          <div>
+            <dt><button class="search-example" type="button" data-example="after:2026-12-25"><code>after:</code></button> <button class="search-example" type="button" data-example="before:2026-12-24"><code>before:</code></button> <button class="search-example" type="button" data-example="on:2026-12-25"><code>on:</code></button></dt>
+            <dd>Release date filters (<code>YYYY-MM-DD</code>, optional <code>&gt;</code>, <code>&lt;=</code>)</dd>
+          </div>
+          <div>
+            <dt><button class="search-example" type="button" data-example="has:code"><code>has:</code></button> <button class="search-example" type="button" data-example="summary:notifications"><code>summary:</code></button> <button class="search-example" type="button" data-example="title:alpha"><code>title:</code></button> <button class="search-example" type="button" data-example="note:Command-C"><code>note:</code></button></dt>
+            <dd><code>has:highlight|screenshot|code|link</code> or scope to summary, title, or bullet text</dd>
+          </div>
+          <div>
+            <dt><button class="search-example" type="button" data-example="=tab"><code>=word</code></button> <button class="search-example" type="button" data-example="/command-\d/"><code>/regex/</code></button> <button class="search-example" type="button" data-example="command-c"><code>cmd</code> <code>opt</code> <code>ctrl</code></button></dt>
+            <dd>Whole-word match, regex, or Mac modifier symbols (⌘ ⌥ ⌃ ⇧)</dd>
           </div>
         </dl>
       </section>
@@ -782,13 +804,13 @@
         <h3 id="search-help-keys">Keyboard</h3>
         <dl class="search-help-keys">
           <div><dt>Focus search</dt><dd><kbd>/</kbd></dd></div>
-          <div><dt>Next match</dt><dd><kbd>Enter</kbd></dd></div>
-          <div><dt>Previous match</dt><dd><kbd>Shift</kbd><kbd>Enter</kbd></dd></div>
+          <div><dt>Autocomplete</dt><dd><kbd>↑</kbd><kbd>↓</kbd><kbd>Tab</kbd></dd></div>
+          <div><dt>Next / previous match</dt><dd><kbd>Enter</kbd> <kbd>Shift</kbd><kbd>Enter</kbd></dd></div>
           <div><dt>Clear search</dt><dd><kbd>Esc</kbd></dd></div>
           <div><dt>Toggle this guide</dt><dd><kbd>?</kbd></dd></div>
         </dl>
       </section>
-      <p class="search-help-foot">Filters sync to the page URL, so you can bookmark or share any search.</p>
+      <p class="search-help-foot">Filters and view options (<code>?sort=oldest</code>, <code>?match=preserve</code>) sync to the page URL, so you can bookmark or share any search.</p>
     </div>
   </dialog>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">

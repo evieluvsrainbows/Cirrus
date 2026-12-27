@@ -2,11 +2,13 @@
  * @file Orchestrator module for Cirrus's What's New page (`/whats-new/`).
  *
  * Delegates reusable concerns to focused ES modules:
- *   - `./js/whats-new/search.js`     Normalization, query parsing, highlighting
- *   - `./js/whats-new/segmented.js`  Draggable Liquid Glass filter control + haptics
- *   - `./js/whats-new/controls.js`   Toggles, copy link/MD, unseen badge, jump-top, lens
+ *   - `./js/whats-new/search.js`        Normalization, boolean/operator AST parsing, evaluation, highlighting
+ *   - `./js/whats-new/autocomplete.js`  Cursor-aware operator & value autocomplete
+ *   - `./js/whats-new/segmented.js`     Draggable Liquid Glass filter control + haptics
+ *   - `./js/whats-new/controls.js`      Toggles, copy link/MD, unseen badge, jump-top, lens
  */
-import { searchable, parseQuery, highlightElement } from "./js/whats-new/search.js";
+import { searchable, parseQuery, evalAst, highlightElement, removeSpan } from "./js/whats-new/search.js";
+import { initAutocomplete } from "./js/whats-new/autocomplete.js";
 import { haptic, initSegmentedControl } from "./js/whats-new/segmented.js";
 import { initControls } from "./js/whats-new/controls.js";
 
@@ -56,15 +58,19 @@ mark();
 // =============================================================================
 
 const filter = document.querySelector(".filter");
+const mainEl = document.getElementById("main");
 const summary = document.querySelector(".results p");
 const searchAll = document.querySelector(".results .search-all");
 const everything = document.querySelector(".results button:not(.search-all)");
 const quickChips = document.querySelector(".quick-chips");
+const activeChips = document.querySelector(".active-chips");
 const showOlderBtn = document.querySelector(".show-older");
 const rail = document.querySelector(".rail");
 
 const INITIAL_RELEASE_LIMIT = 8;
 let showingAllHistory = releases.length <= INITIAL_RELEASE_LIMIT;
+let sortMode = "newest"; // "newest" | "oldest"
+let matchMode = "open";  // "open" | "preserve"
 
 const validKinds = new Set(["all", "new", "better", "fixed", "try"]);
 const kindNames = {
@@ -77,26 +83,142 @@ const kindNames = {
 const plural = (n, [one, many]) => `${n} ${n === 1 ? one : many}`;
 
 let groups;
+let indexMeta;
+let releaseList;
+
 function ensureIndex() {
   if (groups) return groups;
-  groups = releases.map((release) => ({
-    release,
-    meta: searchable([
-      release.querySelector("h2 a")?.textContent,
-      release.querySelector("header .meta")?.textContent,
-      release.querySelector(".summary")?.textContent,
-    ].filter(Boolean).join(" ")),
-    groups: [...release.querySelectorAll(".group")].map((group) => ({
-      group,
-      count: group.querySelector(".count"),
-      total: group.querySelector(".count")?.textContent,
-      topics: [...group.querySelectorAll(".topic")].map((topic) => ({
-        topic,
-        about: searchable([...topic.querySelectorAll("h4, p")].map((e) => e.textContent).join(" ")),
-        items: [...topic.querySelectorAll("li")].map((item) => ({ item, text: searchable(`${topic.querySelector("h4")?.textContent ?? ""} ${item.textContent}`) })),
-      })),
-    })),
-  }));
+  const topicCounts = new Map();
+  const typeCounts = new Map();
+  const dateSet = new Set();
+  const buildSet = new Set();
+  releaseList = [];
+
+  groups = releases.map((release, releaseIndex) => {
+    const titleRaw = release.querySelector("h2 a")?.textContent?.trim() ?? "";
+    const metaRaw = release.querySelector("header .meta")?.textContent?.trim() ?? "";
+    const summaryRaw = release.querySelector(".summary")?.textContent?.trim() ?? "";
+    const buildMatch = /Build\s+(\d+)/i.exec(metaRaw);
+    const buildNum = buildMatch ? Number(buildMatch[1]) : null;
+    if (buildNum !== null) buildSet.add(buildNum);
+    const date = release.querySelector("header .meta time")?.getAttribute("datetime") ?? "";
+    if (date) dateSet.add(date);
+    const releaseType = (release.dataset.type || "alpha").toLowerCase();
+    typeCounts.set(releaseType, (typeCounts.get(releaseType) || 0) + 1);
+    const hasHighlight = Boolean(release.querySelector(".highlights"));
+    const hasScreenshot = Boolean(release.querySelector(".highlights .stage"));
+
+    releaseList.push({
+      id: release.id,
+      version: titleRaw,
+      build: buildNum,
+      date,
+    });
+
+    const titleText = searchable(titleRaw);
+    const metaText = searchable(metaRaw);
+    const summaryText = searchable(summaryRaw);
+    const releaseMetaText = [titleText, metaText, summaryText].filter(Boolean).join(" ");
+
+    return {
+      release,
+      releaseIndex,
+      releaseId: release.id.toLowerCase(),
+      releaseVersion: titleRaw.toLowerCase(),
+      releaseType,
+      buildNum,
+      date,
+      hasHighlight,
+      hasScreenshot,
+      titleText,
+      metaText,
+      summaryText,
+      releaseMetaText,
+      groups: [...release.querySelectorAll(".group")].map((group) => {
+        const groupKind = group.dataset.kind;
+        return {
+          group,
+          kind: groupKind,
+          count: group.querySelector(".count"),
+          total: group.querySelector(".count")?.textContent,
+          topics: [...group.querySelectorAll(".topic")].map((topic) => {
+            const headingRaw = topic.querySelector("h4")?.textContent?.trim() ?? "";
+            const headingText = searchable(headingRaw);
+            const introRaw = [...topic.querySelectorAll("p")].map((e) => e.textContent).join(" ");
+            const introText = searchable(introRaw);
+            const items = [...topic.querySelectorAll("li")].map((item) => {
+              const itemRaw = item.textContent ?? "";
+              const itemText = searchable(itemRaw);
+              return {
+                item,
+                ctx: {
+                  fullText: `${headingText} ${itemText} ${releaseMetaText}`,
+                  rawText: `${headingRaw} ${itemRaw} ${summaryRaw} ${titleRaw}`,
+                  itemText,
+                  topicText: headingText,
+                  summaryText,
+                  titleText,
+                  metaText,
+                  kind: groupKind,
+                  releaseType,
+                  releaseId: release.id.toLowerCase(),
+                  releaseVersion: titleRaw.toLowerCase(),
+                  releaseIndex,
+                  buildNum,
+                  date,
+                  hasHighlight,
+                  hasScreenshot,
+                  hasCode: Boolean(item.querySelector("code")),
+                  hasLink: Boolean(item.querySelector("a[href]")),
+                },
+              };
+            });
+            if (headingRaw) {
+              topicCounts.set(headingRaw, (topicCounts.get(headingRaw) || 0) + (items.length || 1));
+            }
+            const topicCtx = {
+              fullText: `${headingText} ${introText} ${releaseMetaText}`,
+              rawText: `${headingRaw} ${introRaw} ${summaryRaw} ${titleRaw}`,
+              itemText: introText,
+              topicText: headingText,
+              summaryText,
+              titleText,
+              metaText,
+              kind: groupKind,
+              releaseType,
+              releaseId: release.id.toLowerCase(),
+              releaseVersion: titleRaw.toLowerCase(),
+              releaseIndex,
+              buildNum,
+              date,
+              hasHighlight,
+              hasScreenshot,
+              hasCode: Boolean(topic.querySelector("p code")),
+              hasLink: Boolean(topic.querySelector("p a[href]")),
+            };
+            return {
+              topic,
+              topicCtx,
+              items,
+            };
+          }),
+        };
+      }),
+    };
+  });
+
+  indexMeta = {
+    topics: [...topicCounts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([name, count]) => ({ name, count })),
+    types: [...typeCounts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, count]) => ({ name, count })),
+    versions: releaseList,
+    dates: [...dateSet].sort((a, b) => b.localeCompare(a)),
+    builds: [...buildSet].sort((a, b) => b - a),
+  };
+
   return groups;
 }
 
@@ -108,6 +230,16 @@ let applyFrame = 0;
 let typeTimer;
 
 const { options, settle } = initSegmentedControl(filter.querySelector("fieldset"));
+
+const autocomplete = initAutocomplete({
+  input: filter.elements.find,
+  container: filter.querySelector(".find"),
+  getMeta: () => {
+    ensureIndex();
+    return indexMeta;
+  },
+  onApply: () => apply({ immediateStatus: true }),
+});
 
 function paint(words) {
   if (!CSS.highlights) return;
@@ -161,6 +293,10 @@ function syncUrl(query, kind) {
   else url.searchParams.delete("since");
   if (filter.elements.hideHotfixes?.checked) url.searchParams.set("hotfix", "0");
   else url.searchParams.delete("hotfix");
+  if (sortMode === "oldest") url.searchParams.set("sort", "oldest");
+  else url.searchParams.delete("sort");
+  if (matchMode === "preserve") url.searchParams.set("match", "preserve");
+  else url.searchParams.delete("match");
   if (url.href !== location.href) history.replaceState(null, "", url);
 }
 
@@ -170,10 +306,106 @@ function readUrl() {
   const k = params.get("kind");
   const s = params.get("since");
   const h = params.get("hotfix");
+  const sort = params.get("sort");
+  const match = params.get("match");
   filter.elements.find.value = q ?? "";
   filter.elements.kind.value = k && validKinds.has(k) ? k : "all";
   if (filter.elements.since) filter.elements.since.value = s && links.has(s) ? s : "";
   if (filter.elements.hideHotfixes) filter.elements.hideHotfixes.checked = h === "0";
+  sortMode = sort === "oldest" ? "oldest" : "newest";
+  if (filter.elements.sort) filter.elements.sort.checked = sortMode === "oldest";
+  matchMode = match === "preserve" ? "preserve" : "open";
+}
+
+function applySortOrder() {
+  if (!mainEl) return;
+  const oldest = sortMode === "oldest";
+  mainEl.classList.toggle("sort-oldest", oldest);
+  const total = releases.length;
+  for (let i = 0; i < total; i++) {
+    releases[i].style.order = oldest ? String(total - i) : "";
+  }
+}
+
+function renderActiveChips(query, parsed, sinceId, hideHotfixes) {
+  if (!activeChips) return;
+  activeChips.innerHTML = "";
+  const items = [];
+
+  for (const chip of parsed.chips) {
+    items.push({
+      label: chip.label,
+      negated: chip.negated,
+      remove: () => {
+        filter.elements.find.value = removeSpan(query, chip.start, chip.end);
+        apply({ immediateStatus: true });
+        filter.elements.find.focus();
+      },
+    });
+  }
+
+  if (sinceId) {
+    const label = filter.elements.since?.selectedOptions?.[0]?.textContent?.trim() || sinceId;
+    items.push({
+      label: `Since ${label}`,
+      negated: false,
+      remove: () => {
+        filter.elements.since.value = "";
+        apply({ immediateStatus: true });
+      },
+    });
+  }
+
+  if (hideHotfixes) {
+    items.push({
+      label: "No hotfixes",
+      negated: true,
+      remove: () => {
+        filter.elements.hideHotfixes.checked = false;
+        apply({ immediateStatus: true });
+      },
+    });
+  }
+
+  if (sortMode === "oldest") {
+    items.push({
+      label: "Oldest first",
+      negated: false,
+      remove: () => {
+        sortMode = "newest";
+        if (filter.elements.sort) filter.elements.sort.checked = false;
+        apply({ immediateStatus: true });
+      },
+    });
+  }
+
+  if (matchMode === "preserve") {
+    items.push({
+      label: "Keep groups collapsed",
+      negated: false,
+      remove: () => {
+        matchMode = "open";
+        apply({ immediateStatus: true });
+      },
+    });
+  }
+
+  activeChips.hidden = items.length === 0;
+  for (const item of items) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `active-chip${item.negated ? " is-negated" : ""}`;
+    btn.setAttribute("aria-label", `Remove filter ${item.label}`);
+    const text = document.createElement("span");
+    text.textContent = item.label;
+    const x = document.createElement("span");
+    x.className = "chip-x";
+    x.setAttribute("aria-hidden", "true");
+    x.textContent = "×";
+    btn.append(text, x);
+    btn.addEventListener("click", item.remove);
+    activeChips.appendChild(btn);
+  }
 }
 
 function statusText(active, query, kind, foundChanges, foundTry) {
@@ -186,6 +418,7 @@ function statusText(active, query, kind, foundChanges, foundTry) {
     if (label) parts.push(`since ${label}`);
   }
   if (filter.elements.hideHotfixes?.checked) parts.push("excluding hotfixes");
+  if (sortMode === "oldest") parts.push("oldest first");
   const suffix = parts.length ? ` ${parts.join(", ")}` : "";
   if (kind === "try") return `${foundTry ? plural(foundTry, kindNames.try) : `No ${kindNames.try[1]}`}${suffix}`;
   if (kind !== "all") return `${foundChanges ? plural(foundChanges, kindNames[kind]) : `No ${kindNames[kind][1]}`}${suffix}`;
@@ -216,43 +449,42 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
   const sinceId = filter.elements.since?.value || "";
   const sinceIndex = sinceId ? releases.findIndex((r) => r.id === sinceId) : -1;
   const hideHotfixes = Boolean(filter.elements.hideHotfixes?.checked);
-  const { include, exclude, highlight } = parseQuery(query);
-  const hasQuery = include.length > 0 || exclude.length > 0;
+  const parsed = parseQuery(query);
+  const { ast, highlight, hasQuery } = parsed;
   activeWords = highlight;
   matchCursor = -1;
   clearMatchFocus();
 
   const index = ensureIndex();
-  const matches = (text) => include.every((term) => text.includes(term)) && exclude.every((term) => !text.includes(term));
-  const active = hasQuery || kind !== "all" || sinceIndex >= 0 || hideHotfixes;
+  const active = hasQuery || kind !== "all" || sinceIndex >= 0 || hideHotfixes || sortMode === "oldest";
   const starting = active && !before;
   if (active) before ??= new Map(index.flatMap((r) => r.groups.map(({ group }) => [group, group.open])));
   document.documentElement.classList.toggle("filtering", active);
+  applySortOrder();
 
   let foundChanges = 0;
   let foundTry = 0;
   const kindCounts = { all: 0, new: 0, better: 0, fixed: 0, try: 0 };
 
   for (let rIdx = 0; rIdx < index.length; rIdx++) {
-    const { release, meta, groups: inRelease } = index[rIdx];
+    const { release, releaseType, groups: inRelease } = index[rIdx];
     const excludedBySince = sinceIndex >= 0 && rIdx >= sinceIndex;
-    const excludedByHotfix = hideHotfixes && release.dataset.type === "hotfix";
-    const metaMatch = include.length > 0 && matches(meta);
+    const excludedByHotfix = hideHotfixes && releaseType === "hotfix";
     let any = false;
-    for (const { group, count, total, topics } of inRelease) {
+    for (const { group, kind: groupKind, count, total, topics } of inRelease) {
       let shown = 0;
       let inGroup = 0;
-      const groupKind = group.dataset.kind;
       const wanted = kind === "all" || groupKind === kind;
-      for (const { topic, about, items } of topics) {
-        const whole = metaMatch || matches(about);
+      for (const { topic, topicCtx, items } of topics) {
         let inTopic = 0;
-        for (const { item, text } of items) {
-          item.hidden = !(whole || matches(text));
-          if (!item.hidden) inTopic++;
+        for (const { item, ctx } of items) {
+          const ok = !ast || evalAst(ast, ctx, releaseList);
+          item.hidden = !ok;
+          if (ok) inTopic++;
         }
-        topic.hidden = !(whole || inTopic);
-        if (!topic.hidden) shown++;
+        const topicOk = !ast || inTopic > 0 || (items.length === 0 && evalAst(ast, topicCtx, releaseList));
+        topic.hidden = !topicOk;
+        if (topicOk) shown++;
         inGroup += inTopic;
       }
       if (!excludedBySince && !excludedByHotfix && shown) {
@@ -271,7 +503,7 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
         if (groupKind === "try") foundTry += inGroup;
         else foundChanges += inGroup;
       }
-      if (starting || (active && wasHidden)) group.open = true;
+      if (matchMode === "open" && (starting || (active && wasHidden))) group.open = true;
     }
     const folded = !active && !showingAllHistory && rIdx >= INITIAL_RELEASE_LIMIT;
     release.hidden = excludedBySince || excludedByHotfix || folded || (active && !any);
@@ -300,6 +532,7 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
     if (canRecover) searchAll.textContent = `Search all kinds (${kindCounts.all})`;
   }
   if (quickChips) quickChips.hidden = !(hasQuery && kindCounts.all === 0);
+  renderActiveChips(query, parsed, sinceId, hideHotfixes);
 
   settle();
   setStatus(statusText(active, query, kind, foundChanges, foundTry), immediateStatus);
@@ -337,61 +570,35 @@ if (showOlderBtn && releases.length > INITIAL_RELEASE_LIMIT) {
 
 const searchHelpBtn = document.querySelector(".search-help-btn");
 const searchHelp = document.getElementById("search-help");
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-let searchHelpCloseTimer;
-
-function closeSearchHelp(immediate = false) {
-  if (!searchHelp?.open) return;
-  if (immediate || reducedMotion.matches) {
-    clearTimeout(searchHelpCloseTimer);
-    searchHelp.classList.remove("is-closing");
-    searchHelp.close();
-    return;
-  }
-  if (searchHelp.classList.contains("is-closing")) return;
-  searchHelp.classList.add("is-closing");
-  searchHelpCloseTimer = setTimeout(() => {
-    searchHelp.classList.remove("is-closing");
-    searchHelp.close();
-  }, 220);
-}
 
 function toggleSearchHelp(force) {
   if (!searchHelp) return;
-  const shouldOpen = force ?? (!searchHelp.open || searchHelp.classList.contains("is-closing"));
-  if (shouldOpen) {
-    clearTimeout(searchHelpCloseTimer);
-    searchHelp.classList.remove("is-closing");
-    if (!searchHelp.open) searchHelp.showModal();
+  const shouldOpen = force ?? !searchHelp.open;
+  if (shouldOpen && !searchHelp.open) {
+    searchHelp.showModal();
     searchHelpBtn?.setAttribute("aria-expanded", "true");
-  } else if (searchHelp.open) {
-    closeSearchHelp();
+  } else if (!shouldOpen && searchHelp.open) {
+    searchHelp.close();
   }
 }
 
 if (searchHelp && searchHelpBtn) {
   searchHelpBtn.addEventListener("click", () => toggleSearchHelp());
-  searchHelp.querySelector(".search-help-close")?.addEventListener("click", () => closeSearchHelp());
-  searchHelp.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    closeSearchHelp();
-  });
+  searchHelp.querySelector(".search-help-close")?.addEventListener("click", () => searchHelp.close());
   searchHelp.addEventListener("click", (event) => {
     if (event.target === searchHelp) {
-      closeSearchHelp();
+      searchHelp.close();
       return;
     }
     const example = event.target.closest("[data-example]");
     if (!example) return;
-    closeSearchHelp(true);
+    searchHelp.close();
     filter.elements.find.value = example.dataset.example;
     filter.elements.kind.value = "all";
     apply({ immediateStatus: true });
     filter.elements.find.focus();
   });
   searchHelp.addEventListener("close", () => {
-    clearTimeout(searchHelpCloseTimer);
-    searchHelp.classList.remove("is-closing");
     searchHelpBtn.setAttribute("aria-expanded", "false");
   });
 }
@@ -411,18 +618,25 @@ document.addEventListener("keydown", (event) => {
 });
 
 filter.elements.find.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && filter.elements.find.value) {
-    event.preventDefault();
-    filter.elements.find.value = "";
-    apply({ immediateStatus: true });
+  if (event.key === "Escape") {
+    if (autocomplete.isOpen()) return;
+    if (filter.elements.find.value) {
+      event.preventDefault();
+      filter.elements.find.value = "";
+      apply({ immediateStatus: true });
+    }
   } else if (event.key === "Enter" && matchMedia("(hover: hover)").matches && filter.elements.find.value.trim()) {
+    if (autocomplete.hasActive()) return;
     event.preventDefault();
+    autocomplete.close();
     jumpToMatch(event.shiftKey ? -1 : 1);
   }
 });
 
 function clear() {
   filter.reset();
+  sortMode = "newest";
+  matchMode = "open";
   apply();
 }
 
@@ -436,14 +650,20 @@ function animateMainSwap() {
 
 filter.addEventListener("submit", (event) => {
   event.preventDefault();
+  autocomplete.close();
   filter.elements.find.blur();
 });
 
 filter.addEventListener("input", (event) => {
   const isTyping = event.target === filter.elements.find;
   const isKind = event.target.name === "kind";
+  const isSort = event.target.name === "sort";
   clearTimeout(typeTimer);
-  if (isKind) {
+  if (isSort) {
+    sortMode = event.target.checked ? "oldest" : "newest";
+    apply({ immediateStatus: true });
+    animateMainSwap();
+  } else if (isKind) {
     haptic(8);
     settle();
     cancelAnimationFrame(applyFrame);
@@ -479,6 +699,7 @@ if (quickChips) {
     filter.elements.find.value = chip.dataset.suggest;
     filter.elements.kind.value = "all";
     apply({ immediateStatus: true });
+    filter.elements.find.focus();
   });
 }
 
@@ -529,7 +750,9 @@ if (
   filter.elements.find.value ||
   filter.elements.kind.value !== "all" ||
   filter.elements.since?.value ||
-  filter.elements.hideHotfixes?.checked
+  filter.elements.hideHotfixes?.checked ||
+  sortMode === "oldest" ||
+  matchMode === "preserve"
 ) apply({ updateUrl: false });
 if (location.hash && revealHashTarget(location.hash)) {
   requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
