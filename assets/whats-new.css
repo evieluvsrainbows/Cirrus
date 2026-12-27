@@ -146,7 +146,7 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
   .versions small { display: none; }
   .versions a { padding-inline: .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
   .jump-top:not([hidden]) { display: inline-flex; }
-  .jump-top { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 2.75rem); z-index: 8; translate: -50% 0; background: color-mix(in srgb, var(--solid) 86%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .jump-top { position: fixed; left: 50%; bottom: max(.75rem, env(safe-area-inset-bottom)); z-index: 8; translate: -50% 0; background: color-mix(in srgb, var(--solid) 86%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 }
 @media (pointer: coarse) {
   .versions a { padding-block: .6rem; }
