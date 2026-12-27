@@ -233,7 +233,7 @@ const { options, settle } = initSegmentedControl(filter.querySelector("fieldset"
 
 const autocomplete = initAutocomplete({
   input: filter.elements.find,
-  container: filter.querySelector(".find"),
+  container: filter.querySelector(".find-row"),
   getMeta: () => {
     ensureIndex();
     return indexMeta;

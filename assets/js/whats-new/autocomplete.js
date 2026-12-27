@@ -6,22 +6,22 @@
 
 const OPERATORS = [
   { key: "kind:", label: "kind:", desc: "new, improved, fixed, try" },
-  { key: "topic:", label: "topic:", desc: "Match a topic heading" },
+  { key: "topic:", label: "topic:", desc: "Topic heading" },
   { key: "type:", label: "type:", desc: "alpha, hotfix, beta, rc" },
-  { key: "since:", label: "since:", desc: "Newer than a version" },
-  { key: "until:", label: "until:", desc: "At or older than a version" },
-  { key: "version:", label: "version:", desc: "Match version or tag" },
-  { key: "build:", label: "build:", desc: "Build number (e.g. >=600)" },
-  { key: "after:", label: "after:", desc: "On or after YYYY-MM-DD" },
-  { key: "before:", label: "before:", desc: "On or before YYYY-MM-DD" },
-  { key: "on:", label: "on:", desc: "Exact date YYYY-MM-DD" },
-  { key: "has:", label: "has:", desc: "highlight, screenshot, code, link" },
-  { key: "summary:", label: "summary:", desc: "Match release summary" },
-  { key: "title:", label: "title:", desc: "Match release title/meta" },
-  { key: "note:", label: "note:", desc: "Match bullet text only" },
+  { key: "since:", label: "since:", desc: "Newer than version" },
+  { key: "until:", label: "until:", desc: "Up to version" },
+  { key: "version:", label: "version:", desc: "Version or tag" },
+  { key: "build:", label: "build:", desc: "e.g. >=600" },
+  { key: "after:", label: "after:", desc: "From YYYY-MM-DD" },
+  { key: "before:", label: "before:", desc: "Up to YYYY-MM-DD" },
+  { key: "on:", label: "on:", desc: "Exact YYYY-MM-DD" },
+  { key: "has:", label: "has:", desc: "highlight, code, link" },
+  { key: "summary:", label: "summary:", desc: "Release summary" },
+  { key: "title:", label: "title:", desc: "Release title / meta" },
+  { key: "note:", label: "note:", desc: "Bullet text only" },
   { key: "OR ", label: "OR", desc: "Match either term" },
-  { key: "=", label: "=word", desc: "Whole-word exact match" },
-  { key: "/", label: "/regex/", desc: "Regular expression match" },
+  { key: "=", label: "=word", desc: "Whole-word match" },
+  { key: "/", label: "/regex/", desc: "Regex match" },
 ];
 
 const HAS_VALUES = [
@@ -268,6 +268,14 @@ export function initAutocomplete({ input, container, getMeta, onApply }) {
       return;
     }
     list.innerHTML = "";
+    const isOpList = suggestions.every((s) => !s.triggerApply);
+    if (isOpList) {
+      const head = document.createElement("div");
+      head.className = "search-ac-head";
+      head.setAttribute("aria-hidden", "true");
+      head.textContent = "Search operators";
+      list.appendChild(head);
+    }
     suggestions.forEach((s, i) => {
       const btn = document.createElement("button");
       btn.type = "button";
