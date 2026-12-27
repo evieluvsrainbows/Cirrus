@@ -726,7 +726,7 @@ def page(releases, checksum_cache, allow_network=True):
   <footer>
     <div class="wrap">
       <p>© {year} Evelyn Rose. Cirrus is an independent project and isn’t affiliated with Bluesky.</p>
-      <p>On iPhone or iPad? <a href="/perch/">Meet Perch</a> · <a href="../help/">Help</a> · <a href="../privacy/">Privacy</a> · <a href="/">More apps</a> · <a href="{GITHUB}">GitHub</a></p>
+      <p>On iPhone or iPad? <a href="/perch/">Meet Perch</a> · <a href="../help/">Help</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="/">More apps</a> · <a href="{GITHUB}">GitHub</a></p>
     </div>
   </footer>
   <button class="button quiet small jump-top" type="button" aria-label="Back to search and versions" hidden>↑ Filter &amp; versions</button>
@@ -877,7 +877,7 @@ def main():
         OUT / "releases.json": releases_json(releases, checksum_cache),
         HOME: home_page(releases, checksum_cache),
     }
-    for static_page in (ROOT / "features" / "index.html", ROOT / "shortcuts" / "index.html", ROOT / "privacy" / "index.html", ROOT / "help" / "index.html", ROOT / "404.html"):
+    for static_page in (ROOT / "features" / "index.html", ROOT / "shortcuts" / "index.html", ROOT / "privacy" / "index.html", ROOT / "terms" / "index.html", ROOT / "help" / "index.html", ROOT / "404.html"):
         if static_page.exists():
             files[static_page] = stamp_asset_versions(static_page.read_text(encoding="utf-8"))
     if (ROOT / "install" / "index.html").exists():
