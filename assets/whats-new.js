@@ -347,7 +347,15 @@ function readUrl() {
  */
 function statusText(active, query, kind, foundChanges, foundTry) {
   if (!active) return "";
-  const suffix = query ? ` matching “${query}”` : "";
+  const parts = [];
+  if (query) parts.push(`matching “${query}”`);
+  const sinceId = filter.elements.since?.value;
+  if (sinceId) {
+    const label = filter.elements.since.selectedOptions?.[0]?.textContent?.trim();
+    if (label) parts.push(`since ${label}`);
+  }
+  if (filter.elements.hideHotfixes?.checked) parts.push("excluding hotfixes");
+  const suffix = parts.length ? ` ${parts.join(", ")}` : "";
   if (kind === "try") return `${foundTry ? plural(foundTry, kindNames.try) : `No ${kindNames.try[1]}`}${suffix}`;
   if (kind !== "all") return `${foundChanges ? plural(foundChanges, kindNames[kind]) : `No ${kindNames[kind][1]}`}${suffix}`;
   if (foundChanges && foundTry) return `${plural(foundChanges, kindNames.all)} and ${plural(foundTry, kindNames.try)}${suffix}`;
@@ -1093,17 +1101,44 @@ everything.addEventListener("click", () => {
   }
 });
 
-// If the user clicks an in-page link to a release that is currently filtered out, clear filters first.
+/**
+ * Reveals an element targeted by a `#hash` link: unfolds older releases, clears
+ * active filters if the owning release is hidden, and opens any enclosing `<details>`.
+ *
+ * @param {string} hash - Fragment identifier (with or without leading `#`).
+ * @returns {boolean} Whether the target was revealed and needs scrolling into view.
+ */
+function revealHashTarget(hash) {
+  const id = hash.replace(/^#/, "");
+  if (!id) return false;
+  const target = document.getElementById(id);
+  if (!target) return false;
+  const owningRelease = target.closest(".release");
+  let changed = false;
+  if (owningRelease?.hidden) {
+    showingAllHistory = true;
+    clear();
+    changed = true;
+  }
+  const enclosingDetails = target.closest("details");
+  if (enclosingDetails && !enclosingDetails.open) {
+    enclosingDetails.open = true;
+    syncToggleAll();
+    syncReleaseToggles();
+    changed = true;
+  }
+  return changed;
+}
+
+// If the user clicks an in-page link to a hidden release or collapsed topic, reveal it first.
 document.addEventListener("click", (event) => {
   const link = event.target.closest?.('a[href^="#"]');
-  if (link && document.getElementById(link.hash.slice(1))?.hidden) clear();
+  if (link) revealHashTarget(link.hash);
 });
 
 addEventListener("hashchange", () => {
-  const target = document.getElementById(location.hash.slice(1));
-  if (!target?.hidden) return;
-  clear();
-  target.scrollIntoView();
+  if (!revealHashTarget(location.hash)) return;
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
 });
 
 // Restore shareable filter params on initial load and whenever returning via bfcache.
@@ -1114,6 +1149,9 @@ if (
   filter.elements.since?.value ||
   filter.elements.hideHotfixes?.checked
 ) apply({ updateUrl: false });
+if (location.hash && revealHashTarget(location.hash)) {
+  requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+}
 addEventListener("pageshow", (event) => {
   if (!event.persisted) return;
   readUrl();

@@ -94,11 +94,14 @@
 }
 .filter fieldset.slides:has(input:focus-visible)::before { outline: 3px solid var(--accent); outline-offset: 1px; }
 
-.filter-extra { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .15rem; }
-.since-select { flex: 1; min-width: 0; }
-.since-select select { width: 100%; min-height: 2.05rem; padding: .25rem .65rem; font: inherit; font-size: .82rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--glass-rim); cursor: pointer; }
-.hotfix-toggle { display: inline-flex; align-items: center; gap: .38rem; font-size: .82rem; color: var(--muted); white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none; }
-.hotfix-toggle input { margin: 0; accent-color: var(--accent); cursor: pointer; }
+.filter-extra { display: flex; align-items: center; justify-content: space-between; gap: .65rem; margin-top: .2rem; }
+.since-select { position: relative; flex: 1; min-width: 0; }
+.since-select select { width: 100%; min-height: 2.15rem; padding: .28rem 1.85rem .28rem .8rem; font: inherit; font-size: .8rem; font-weight: 500; color: var(--ink); background-color: var(--surface); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236c7d99' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.25 8 9.75l3.5-3.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .6rem center; background-size: .85rem; border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--glass-rim); appearance: none; -webkit-appearance: none; cursor: pointer; text-overflow: ellipsis; transition: border-color .15s, box-shadow .15s; }
+@media (hover: hover) { .since-select select:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); } }
+.since-select select:focus-visible { outline-offset: 1px; border-radius: 999px; }
+.hotfix-toggle { display: inline-flex; align-items: center; gap: .38rem; font-size: .8rem; font-weight: 500; color: var(--muted); white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none; transition: color .15s; }
+@media (hover: hover) { .hotfix-toggle:hover { color: var(--ink); } }
+.hotfix-toggle input { width: .95rem; height: .95rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .rail-actions { display: flex; justify-content: flex-start; margin-top: .6rem; }
 .toggle-all { width: 100%; }
 .versions { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
@@ -128,7 +131,7 @@
 :is(.copy-link, .copy-md).copied { color: light-dark(#0a7a45, #5fd99b); background: color-mix(in srgb, light-dark(#0a7a45, #5fd99b) 14%, transparent); }
 .badge.hotfix { background: color-mix(in srgb, light-dark(#9a5300, #ffbe66) 16%, transparent); color: light-dark(#8a4900, #ffbe66); box-shadow: inset 0 0 0 .5px color-mix(in srgb, light-dark(#9a5300, #ffbe66) 35%, transparent); }
 .badge.unseen-badge { background: color-mix(in srgb, light-dark(#0a7a45, #5fd99b) 16%, transparent); color: light-dark(#08663a, #5fd99b); box-shadow: inset 0 0 0 .5px color-mix(in srgb, light-dark(#0a7a45, #5fd99b) 35%, transparent); }
-.release-toggle { padding: 0; border: 0; background: none; font: inherit; font-size: inherit; color: var(--accent); cursor: pointer; }
+.release-toggle { padding: 0; border: 0; background: none; font: inherit; font-size: inherit; font-weight: 500; color: var(--accent); white-space: nowrap; cursor: pointer; }
 @media (hover: hover) { .release-toggle:hover { text-decoration: underline; text-underline-offset: .18em; } }
 .topic-anchor { color: inherit; text-decoration: none; }
 @media (hover: hover) { .topic-anchor:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; } }
@@ -224,6 +227,9 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
   .versions a { padding-block: .6rem; }
   .find input { min-height: 2.9rem; font-size: 1rem; }
   .filter fieldset span { min-height: 2.6rem; }
+  .since-select select { min-height: 2.5rem; font-size: .9rem; }
+  .hotfix-toggle { min-height: 2.5rem; font-size: .9rem; }
+  .hotfix-toggle input { width: 1.1rem; height: 1.1rem; }
   .copy-link, .copy-md { width: 2.25rem; height: 2.25rem; }
   .copy-link svg, .copy-md svg { width: 1.1rem; height: 1.1rem; }
 }
