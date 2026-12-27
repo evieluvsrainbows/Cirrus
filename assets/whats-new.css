@@ -259,9 +259,18 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
 
 /* Search tips dialog */
 body:has(dialog.search-help[open]) { overflow: hidden; }
-dialog.search-help { box-sizing: border-box; width: min(calc(100vw - 2 * var(--gutter)), 29rem); max-width: none; max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 0; background: transparent; color: var(--ink); overflow: visible; }
+@media (hover: none) {
+  html:has(dialog.search-help[open]:not(.is-closing)) { animation: none; background-color: color-mix(in srgb, var(--bg), light-dark(#0b1830, #03060f) var(--search-dim)); }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      html:has(dialog.search-help[open]:not(.is-closing)) { animation: sky-search-dim linear both; animation-timeline: scroll(root); animation-range: 0 4rem; }
+      @keyframes sky-search-dim { from { background-color: color-mix(in srgb, var(--sky-top), light-dark(#0b1830, #03060f) var(--search-dim)); } }
+    }
+  }
+}
+dialog.search-help { box-sizing: border-box; width: min(calc(100vw - 2 * var(--gutter)), 29rem); max-width: none; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin: auto; padding: 0; border: 0; background: transparent; color: var(--ink); overflow: visible; }
 dialog.search-help::backdrop { background: light-dark(#0b183044, #03060f88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.search-help-card { display: grid; gap: 1.05rem; max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem 1.35rem 1.2rem; background: color-mix(in srgb, var(--solid) 88%, transparent); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--glass-rim), var(--shadow); backdrop-filter: blur(24px) saturate(165%); -webkit-backdrop-filter: blur(24px) saturate(165%); }
+.search-help-card { display: grid; gap: 1.05rem; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem 1.35rem 1.2rem; background: color-mix(in srgb, var(--solid) 88%, transparent); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--glass-rim), var(--shadow); backdrop-filter: blur(24px) saturate(165%); -webkit-backdrop-filter: blur(24px) saturate(165%); }
 .search-help-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
 .search-help-head h2 { font-size: 1.12rem; font-weight: 650; letter-spacing: -.015em; }
 .search-help-close { display: inline-grid; place-items: center; width: 1.85rem; height: 1.85rem; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--muted); cursor: pointer; touch-action: manipulation; transition: color .15s, background-color .15s, transform .15s; }
