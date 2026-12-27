@@ -58,7 +58,7 @@
   border-radius: 999px;
   backdrop-filter: blur(10px) saturate(160%) brightness(1.06);
   -webkit-backdrop-filter: blur(10px) saturate(160%) brightness(1.06);
-  --glide: .38s cubic-bezier(.32, .72, 0, 1);
+  --glide: .38s var(--ease-spring);
   transition: transform var(--glide), width var(--glide), box-shadow .22s ease, background-color .22s ease;
 }
 .filter fieldset:is(.held, .dragging, .catching)::before { will-change: transform, width; }
@@ -138,8 +138,8 @@
 .heading-actions { display: inline-flex; align-items: center; gap: .15rem; padding: 2px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 6%, transparent); box-shadow: inset 0 0 0 .5px var(--line); }
 .heading-actions:not(:has(button:not([hidden]))) { display: none; }
 .copy-md::before { content: ""; position: absolute; left: -.075rem; top: 50%; translate: 0 -50%; width: 1px; height: .9rem; background: var(--line); pointer-events: none; }
-.copy-link, .copy-md { position: relative; display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; touch-action: manipulation; transition: color .15s, background-color .15s, transform .2s cubic-bezier(.32, .72, 0, 1); }
-.copy-link svg, .copy-md svg { grid-area: 1 / 1; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .18s ease, transform .22s cubic-bezier(.32, .72, 0, 1); }
+.copy-link, .copy-md { position: relative; display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; touch-action: manipulation; transition: color .15s, background-color .15s, transform .2s var(--ease-spring); }
+.copy-link svg, .copy-md svg { grid-area: 1 / 1; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .18s ease, transform .22s var(--ease-spring); }
 .copy-link .icon-check, .copy-md .icon-check { opacity: 0; transform: scale(.6); }
 :is(.copy-link, .copy-md).copied .icon-default { opacity: 0; transform: scale(.6); }
 :is(.copy-link, .copy-md).copied .icon-check { opacity: 1; transform: scale(1); }
@@ -189,7 +189,7 @@
 .group[open] summary { background: color-mix(in srgb, var(--tone) 5%, transparent); }
 @media (hover: hover) { .group summary:hover { border-radius: 0; } }
 .group summary:focus-visible { outline-offset: -3px; border-radius: 16px; }
-.group summary::after, .group[open] summary::after { content: ""; flex: none; width: .55rem; height: .55rem; margin: 0 .2rem .25rem auto; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .28s cubic-bezier(.32, .72, 0, 1), translate .28s cubic-bezier(.32, .72, 0, 1); }
+.group summary::after, .group[open] summary::after { content: ""; flex: none; width: .55rem; height: .55rem; margin: 0 .2rem .25rem auto; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .28s var(--ease-spring), translate .28s var(--ease-spring); }
 .group[open] summary::after { rotate: 225deg; translate: 0 .3rem; }
 .kind { flex: none; width: 1.75rem; height: 1.75rem; padding: .35rem; border-radius: 50%; fill: none; stroke: var(--tone); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; background: color-mix(in srgb, var(--tone) 14%, transparent); }
 .group h3 { font-size: 1.08rem; }
@@ -258,26 +258,21 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
 }
 .copy-link:focus-visible, .copy-md:focus-visible, .toggle-all:focus-visible, .release-toggle:focus-visible { border-radius: 999px; }
 @media (prefers-reduced-motion: no-preference) {
-  .intro { animation: wn-rise .5s cubic-bezier(.22, 1, .36, 1) both; }
-  .rail { animation: wn-rise .55s .06s cubic-bezier(.22, 1, .36, 1) both; }
-  .latest { animation: wn-rise .58s .11s cubic-bezier(.22, 1, .36, 1) both; }
-  @keyframes wn-rise { from { opacity: 0; translate: 0 12px; } }
-  .group[open] .notes { animation: notes-in .26s ease both; }
-  @keyframes notes-in { from { opacity: 0; } }
-  :is(.copy-link, .copy-md).copied { animation: pop-in .28s cubic-bezier(.32, .72, 0, 1); }
+  :is(.copy-link, .copy-md).copied { animation: pop-in .28s var(--ease-spring); }
   @keyframes pop-in { 0% { scale: .88; } 55% { scale: 1.12; } 100% { scale: 1; } }
-  .jump-top { transition: opacity .24s ease, translate .28s cubic-bezier(.32, .72, 0, 1), display .24s allow-discrete; }
+  .jump-top { transition: opacity .24s ease, translate .28s var(--ease-spring), display .24s allow-discrete; }
   .jump-top[hidden] { opacity: 0; translate: -50% 14px; }
   @starting-style {
     .jump-top:not([hidden]) { opacity: 0; translate: -50% 14px; }
   }
   /* Crisp non-snapshot fade on #main when switching filters (zero Safari bar/thumb flash). */
-  #main.filtering-swap { animation: wn-swap .2s cubic-bezier(.22, 1, .36, 1) both; }
+  #main.filtering-swap { animation: wn-swap .2s var(--ease-out) both; }
   @keyframes wn-swap { from { opacity: .01; translate: 0 6px; } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .filter fieldset.slides::before, .filter fieldset.catching::before, .filter fieldset.dragging::before, .filter fieldset span, .group summary::after, .group[open] summary::after, .versions a, .find input, .since-select select, .hotfix-toggle, .copy-link, .copy-md, .copy-link svg, .copy-md svg, .jump-top { transition: none; }
+  .filter fieldset.slides::before, .filter fieldset.catching::before, .filter fieldset.dragging::before, .filter fieldset span, .group summary::after, .group[open] summary::after, .versions a, .find input, .since-select select, .hotfix-toggle, .copy-link, .copy-md, .copy-link svg, .copy-md svg, .copy-mini, .quick-chips button, .jump-top { transition: none; }
   .filter fieldset.held::before { --thumb-scale: 1; }
+  .quick-chips button:active { transform: none; }
 }
 @media print {
   .nav, .rail, .results, .links, .verify, .heading-actions, .copy-link, .copy-md, .release-toggle, .show-older-wrap, .jump-top { display: none; }
