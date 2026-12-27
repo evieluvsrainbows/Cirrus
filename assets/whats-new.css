@@ -291,7 +291,7 @@ dialog.search-help::backdrop { display: none; }
 @media (max-width: 56rem) {
   .sky svg { display: none; }
   .changelog { grid-template-columns: minmax(0, 1fr); }
-  .rail { position: relative; z-index: 5; display: block; max-height: none; margin-bottom: 1.75rem; scroll-margin-top: calc(var(--nav) + var(--float, 0px) + 1rem); }
+  .rail { position: relative; top: auto; z-index: 5; display: block; max-height: none; margin-bottom: 1.75rem; scroll-margin-top: calc(var(--nav) + var(--float, 0px) + 1rem); }
   .filter fieldset { grid-auto-columns: auto; }
   .find input, .search-help-btn { min-height: 2.9rem; font-size: 1rem; }
   .search-help-btn { width: 2.9rem; height: 2.9rem; }
