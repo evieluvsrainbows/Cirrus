@@ -90,7 +90,7 @@ function queue() {
 addEventListener("scroll", queue, { passive: true });
 addEventListener("resize", queue);
 // Opening or closing a `<details>` group shifts the vertical offsets of releases below it.
-new ResizeObserver(queue).observe(document.body);
+new ResizeObserver(queue).observe(document.getElementById("main") || document.body);
 mark();
 
 // =============================================================================
@@ -232,27 +232,32 @@ function normalizeWithOffsets(raw) {
 }
 
 /**
- * Pre-indexed view of releases → groups → topics → list items so repeated
- * keystrokes avoid re-querying the DOM or recomputing normalized strings.
+ * Lazily-built index of releases → groups → topics → list items so readers who
+ * never search avoid synchronous Unicode normalization on page load.
  */
-const groups = releases.map((release) => ({
-  release,
-  meta: searchable([
-    release.querySelector("h2 a")?.textContent,
-    release.querySelector("header .meta")?.textContent,
-    release.querySelector(".summary")?.textContent,
-  ].filter(Boolean).join(" ")),
-  groups: [...release.querySelectorAll(".group")].map((group) => ({
-    group,
-    count: group.querySelector(".count"),
-    total: group.querySelector(".count")?.textContent,
-    topics: [...group.querySelectorAll(".topic")].map((topic) => ({
-      topic,
-      about: searchable([...topic.querySelectorAll("h4, p")].map((e) => e.textContent).join(" ")),
-      items: [...topic.querySelectorAll("li")].map((item) => ({ item, text: searchable(`${topic.querySelector("h4")?.textContent ?? ""} ${item.textContent}`) })),
+let groups;
+function ensureIndex() {
+  if (groups) return groups;
+  groups = releases.map((release) => ({
+    release,
+    meta: searchable([
+      release.querySelector("h2 a")?.textContent,
+      release.querySelector("header .meta")?.textContent,
+      release.querySelector(".summary")?.textContent,
+    ].filter(Boolean).join(" ")),
+    groups: [...release.querySelectorAll(".group")].map((group) => ({
+      group,
+      count: group.querySelector(".count"),
+      total: group.querySelector(".count")?.textContent,
+      topics: [...group.querySelectorAll(".topic")].map((topic) => ({
+        topic,
+        about: searchable([...topic.querySelectorAll("h4, p")].map((e) => e.textContent).join(" ")),
+        items: [...topic.querySelectorAll("li")].map((item) => ({ item, text: searchable(`${topic.querySelector("h4")?.textContent ?? ""} ${item.textContent}`) })),
+      })),
     })),
-  })),
-}));
+  }));
+  return groups;
+}
 
 /** Index of the currently focused match for `Enter` / `Shift+Enter` stepping. */
 let matchCursor = -1;
@@ -382,16 +387,17 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
   matchCursor = -1;
   clearMatchFocus();
 
+  const index = ensureIndex();
   const matches = (text) => include.every((term) => text.includes(term)) && exclude.every((term) => !text.includes(term));
   const active = hasQuery || kind !== "all";
   const starting = active && !before;
-  if (active) before ??= new Map(groups.flatMap((r) => r.groups.map(({ group }) => [group, group.open])));
+  if (active) before ??= new Map(index.flatMap((r) => r.groups.map(({ group }) => [group, group.open])));
   document.documentElement.classList.toggle("filtering", active);
 
   let foundChanges = 0, foundTry = 0;
   const kindCounts = { all: 0, new: 0, better: 0, fixed: 0, try: 0 };
 
-  for (const { release, meta, groups: inRelease } of groups) {
+  for (const { release, meta, groups: inRelease } of index) {
     const metaMatch = include.length > 0 && matches(meta);
     let any = false;
     for (const { group, count, total, topics } of inRelease) {
@@ -476,38 +482,52 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
  *
  * @param {string[]} words - Normalized query words from `apply()`.
  */
+function highlightElement(element, words, marks) {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const { text, offsets } = normalizeWithOffsets(node.data);
+    const spans = [];
+    for (const word of words) {
+      for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + word.length)) {
+        const start = offsets ? offsets[at] : at;
+        const end = offsets ? offsets[Math.min(at + word.length, offsets.length - 1)] : at + word.length;
+        if (end > start && end <= node.data.length) spans.push([start, end]);
+      }
+    }
+    if (!spans.length) continue;
+    // Sort and merge overlapping/adjacent intervals to prevent double-opacity tinting.
+    spans.sort((a, b) => a[0] - b[0]);
+    const merged = [spans[0]];
+    for (let i = 1; i < spans.length; i++) {
+      const last = merged.at(-1);
+      if (spans[i][0] <= last[1]) last[1] = Math.max(last[1], spans[i][1]);
+      else merged.push(spans[i]);
+    }
+    for (const [start, end] of merged) {
+      const range = new Range();
+      range.setStart(node, start);
+      range.setEnd(node, end);
+      marks.add(range);
+    }
+  }
+}
+
 function paint(words) {
   if (!CSS.highlights) return;
   CSS.highlights.delete("found");
-  if (!words.length) return;
+  if (!words.length || !groups) return;
   const marks = new Highlight();
-  for (const element of document.querySelectorAll(".release:not([hidden]) .group[open] .topic:not([hidden]) :is(h4, p, li:not([hidden]))")) {
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      const { text, offsets } = normalizeWithOffsets(node.data);
-      const spans = [];
-      for (const word of words) {
-        for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + word.length)) {
-          const start = offsets ? offsets[at] : at;
-          const end = offsets ? offsets[Math.min(at + word.length, offsets.length - 1)] : at + word.length;
-          if (end > start && end <= node.data.length) spans.push([start, end]);
+  for (const { release, groups: inRelease } of groups) {
+    if (release.hidden) continue;
+    for (const { group, topics } of inRelease) {
+      if (group.hidden || !group.open) continue;
+      for (const { topic, items } of topics) {
+        if (topic.hidden) continue;
+        for (const el of topic.querySelectorAll("h4, p")) highlightElement(el, words, marks);
+        for (const { item } of items) {
+          if (!item.hidden) highlightElement(item, words, marks);
         }
-      }
-      if (!spans.length) continue;
-      // Sort and merge overlapping/adjacent intervals to prevent double-opacity tinting.
-      spans.sort((a, b) => a[0] - b[0]);
-      const merged = [spans[0]];
-      for (let i = 1; i < spans.length; i++) {
-        const last = merged.at(-1);
-        if (spans[i][0] <= last[1]) last[1] = Math.max(last[1], spans[i][1]);
-        else merged.push(spans[i]);
-      }
-      for (const [start, end] of merged) {
-        const range = new Range();
-        range.setStart(node, start);
-        range.setEnd(node, end);
-        marks.add(range);
       }
     }
   }
