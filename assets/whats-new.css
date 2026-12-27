@@ -259,23 +259,9 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
   @starting-style {
     .jump-top:not([hidden]) { opacity: 0; translate: -50% 14px; }
   }
-  /* Scoped View Transitions: isolate persistent bars from root and use normal blend mode. */
-  .nav { view-transition-name: wn-top-bar; }
-  .rail { view-transition-name: wn-rail; }
-  .jump-top:not([hidden]) { view-transition-name: wn-bottom-bar; }
-  #main { view-transition-name: wn-main; }
-  ::view-transition-group(wn-top-bar),
-  ::view-transition-group(wn-bottom-bar) { z-index: 100; animation: none; }
-  ::view-transition-group(wn-rail) { z-index: 50; animation: none; }
-  ::view-transition-group(wn-main) { z-index: 1; animation: none; }
-  ::view-transition-old(root), ::view-transition-new(root),
-  ::view-transition-old(wn-top-bar), ::view-transition-new(wn-top-bar),
-  ::view-transition-old(wn-bottom-bar), ::view-transition-new(wn-bottom-bar),
-  ::view-transition-old(wn-rail), ::view-transition-new(wn-rail) { animation: none; mix-blend-mode: normal; }
-  ::view-transition-old(wn-main) { animation: vt-out .09s ease-in both; mix-blend-mode: normal; }
-  ::view-transition-new(wn-main) { animation: vt-in .18s .08s cubic-bezier(.22, 1, .36, 1) both; mix-blend-mode: normal; }
-  @keyframes vt-out { to { opacity: 0; } }
-  @keyframes vt-in { from { opacity: 0; translate: 0 6px; } }
+  /* Crisp non-snapshot fade on #main when switching filters (zero Safari bar/thumb flash). */
+  #main.filtering-swap { animation: wn-swap .2s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes wn-swap { from { opacity: .01; translate: 0 6px; } }
 }
 @media (prefers-reduced-motion: reduce) {
   .filter fieldset.slides::before, .filter fieldset.catching::before, .filter fieldset.dragging::before, .filter fieldset span, .group summary::after, .group[open] summary::after, .versions a, .find input, .since-select select, .hotfix-toggle, .copy-link, .copy-md, .copy-link svg, .copy-md svg, .jump-top { transition: none; }

@@ -1050,18 +1050,15 @@ filter.addEventListener("submit", (event) => {
 let typeTimer;
 
 /**
- * Runs a filter update inside `document.startViewTransition()` when supported
- * and motion is enabled, falling back cleanly to a synchronous call.
- * Scoped to `#main` (`wn-main`) with sequential fade-out/fade-in in CSS.
- *
- * @param {() => void} fn - DOM update callback.
+ * Triggers a lightweight CSS fade/lift on `#main` after switching filters,
+ * avoiding `startViewTransition()` snapshot flashing on Safari bars and thumbs.
  */
-function withViewTransition(fn) {
-  if (typeof document.startViewTransition === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.startViewTransition(fn);
-  } else {
-    fn();
-  }
+function animateMainSwap() {
+  const main = document.getElementById("main");
+  if (!main || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  main.classList.remove("filtering-swap");
+  void main.offsetWidth;
+  main.classList.add("filtering-swap");
 }
 
 filter.addEventListener("input", (event) => {
@@ -1075,10 +1072,12 @@ filter.addEventListener("input", (event) => {
     cancelAnimationFrame(applyFrame);
     applyFrame = requestAnimationFrame(() => {
       applyFrame = 0;
-      withViewTransition(() => apply({ immediateStatus: true }));
+      apply({ immediateStatus: true });
+      animateMainSwap();
     });
   } else if (!isTyping) {
-    withViewTransition(() => apply({ immediateStatus: true }));
+    apply({ immediateStatus: true });
+    animateMainSwap();
   } else if (!filter.elements.find.value.trim()) {
     apply({ immediateStatus: true });
   } else {
@@ -1092,7 +1091,8 @@ filter.addEventListener("input", (event) => {
 if (searchAll) {
   searchAll.addEventListener("click", () => {
     filter.elements.kind.value = "all";
-    withViewTransition(() => apply({ immediateStatus: true }));
+    apply({ immediateStatus: true });
+    animateMainSwap();
   });
 }
 
