@@ -669,12 +669,15 @@ def page(releases, checksum_cache, allow_network=True):
     <div class="rail">
       <search>
         <form class="filter" autocomplete="off">
-          <label class="find">
-            <span class="unseen">Search the release notes</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
-            <input type="search" name="find" placeholder="Search changes" enterkeyhint="search" spellcheck="false" aria-keyshortcuts="/">
-            <kbd class="search-hint" aria-hidden="true">/</kbd>
-          </label>
+          <div class="find-row">
+            <label class="find">
+              <span class="unseen">Search the release notes</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
+              <input type="search" name="find" placeholder="Search changes" enterkeyhint="search" spellcheck="false" aria-keyshortcuts="/">
+              <kbd class="search-hint" aria-hidden="true">/</kbd>
+            </label>
+            <button class="search-help-btn" type="button" aria-label="Search tips and shortcuts" aria-keyshortcuts="?" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-help" title="Search tips (?)">?</button>
+          </div>
           <fieldset>
             <legend class="unseen">Kind of change</legend>
 {filters}
@@ -759,6 +762,42 @@ def page(releases, checksum_cache, allow_network=True):
     </div>
   </footer>
   <button class="button quiet small jump-top" type="button" aria-label="Back to search and versions" hidden>↑ Filter &amp; versions</button>
+  <dialog class="search-help" id="search-help" aria-labelledby="search-help-title">
+    <div class="search-help-card">
+      <div class="search-help-head">
+        <h2 id="search-help-title">Search tips</h2>
+        <button class="search-help-close" type="button" aria-label="Close search tips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <section class="search-help-section" aria-labelledby="search-help-syntax">
+        <h3 id="search-help-syntax">Query syntax</h3>
+        <dl class="search-help-list">
+          <div>
+            <dt><button class="search-example" type="button" data-example="&quot;edit profile&quot;"><code>&quot;exact phrase&quot;</code></button></dt>
+            <dd>Match words in that exact order</dd>
+          </div>
+          <div>
+            <dt><button class="search-example" type="button" data-example="gifs -loading"><code>-word</code></button></dt>
+            <dd>Exclude a term or <code>-&quot;phrase&quot;</code></dd>
+          </div>
+          <div>
+            <dt><button class="search-example" type="button" data-example="command-c"><code>cmd</code> <code>opt</code> <code>ctrl</code></button></dt>
+            <dd>Matches ⌘ ⌥ ⌃ ⇧ symbols and <code>-</code> or <code>+</code></dd>
+          </div>
+        </dl>
+      </section>
+      <section class="search-help-section" aria-labelledby="search-help-keys">
+        <h3 id="search-help-keys">Keyboard</h3>
+        <dl class="search-help-keys">
+          <div><dt>Focus search</dt><dd><kbd>/</kbd></dd></div>
+          <div><dt>Next match</dt><dd><kbd>Enter</kbd></dd></div>
+          <div><dt>Previous match</dt><dd><kbd>Shift</kbd><kbd>Enter</kbd></dd></div>
+          <div><dt>Clear search</dt><dd><kbd>Esc</kbd></dd></div>
+          <div><dt>Toggle this guide</dt><dd><kbd>?</kbd></dd></div>
+        </dl>
+      </section>
+      <p class="search-help-foot">Filters sync to the page URL, so you can bookmark or share any search.</p>
+    </div>
+  </dialog>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
     <defs>
       <symbol id="icon-new" viewBox="0 0 24 24">{ICONS["new"]}</symbol>

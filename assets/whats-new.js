@@ -335,11 +335,52 @@ if (showOlderBtn && releases.length > INITIAL_RELEASE_LIMIT) {
   }
 }
 
+const searchHelpBtn = document.querySelector(".search-help-btn");
+const searchHelp = document.getElementById("search-help");
+
+function toggleSearchHelp(force) {
+  if (!searchHelp) return;
+  const shouldOpen = force ?? !searchHelp.open;
+  if (shouldOpen && !searchHelp.open) {
+    searchHelp.showModal();
+    searchHelpBtn?.setAttribute("aria-expanded", "true");
+  } else if (!shouldOpen && searchHelp.open) {
+    searchHelp.close();
+  }
+}
+
+if (searchHelp && searchHelpBtn) {
+  searchHelpBtn.addEventListener("click", () => toggleSearchHelp());
+  searchHelp.querySelector(".search-help-close")?.addEventListener("click", () => searchHelp.close());
+  searchHelp.addEventListener("click", (event) => {
+    if (event.target === searchHelp) {
+      searchHelp.close();
+      return;
+    }
+    const example = event.target.closest("[data-example]");
+    if (!example) return;
+    searchHelp.close();
+    filter.elements.find.value = example.dataset.example;
+    filter.elements.kind.value = "all";
+    apply({ immediateStatus: true });
+    filter.elements.find.focus();
+  });
+  searchHelp.addEventListener("close", () => {
+    searchHelpBtn.setAttribute("aria-expanded", "false");
+  });
+}
+
 document.addEventListener("keydown", (event) => {
-  if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey) {
-    if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  if (event.key === "/") {
+    if (searchHelp?.open) return;
     event.preventDefault();
     filter.elements.find.focus();
+  } else if (event.key === "?") {
+    if (!searchHelp) return;
+    event.preventDefault();
+    toggleSearchHelp();
   }
 });
 
