@@ -267,20 +267,29 @@ def verify_box(ident, zip_name, sha_asset, digest):
     rows = []
     if digest:
         rows.append(
-            f'<div class="code"><code id="sha-{ident}" tabindex="0">{digest}</code>'
-            f'<button class="copy" type="button" data-copy="sha-{ident}" data-copy-label="SHA-256 checksum" hidden>Copy</button></div>'
+            f'<div class="verify-row">'
+            f'<div class="verify-label"><span>Checksum</span>'
+            f'<button class="copy-mini" type="button" data-copy="sha-{ident}" data-copy-label="SHA-256 checksum" hidden>Copy</button></div>'
+            f'<div class="code"><code id="sha-{ident}" tabindex="0">{digest}</code></div>'
+            f'</div>'
         )
         cmd = f'echo "{digest}  $HOME/Downloads/{zip_name}" | shasum -a 256 -c'
         rows.append(
-            f'<div class="code"><code id="verify-{ident}" tabindex="0">{html.escape(cmd)}</code>'
-            f'<button class="copy" type="button" data-copy="verify-{ident}" data-copy-label="Verification command" hidden>Copy</button></div>'
+            f'<div class="verify-row">'
+            f'<div class="verify-label"><span>Terminal</span>'
+            f'<button class="copy-mini" type="button" data-copy="verify-{ident}" data-copy-label="Verification command" hidden>Copy</button></div>'
+            f'<div class="code"><code id="verify-{ident}" tabindex="0">{html.escape(cmd)}</code></div>'
+            f'</div>'
         )
         lead = f'Check this build against its SHA-256 checksum, or download the {sha_link}.'
     else:
         cmd = f'shasum -a 256 -c {sha_asset["name"]}'
         rows.append(
-            f'<div class="code"><code id="verify-{ident}" tabindex="0">{html.escape(cmd)}</code>'
-            f'<button class="copy" type="button" data-copy="verify-{ident}" data-copy-label="Verification command" hidden>Copy</button></div>'
+            f'<div class="verify-row">'
+            f'<div class="verify-label"><span>Terminal</span>'
+            f'<button class="copy-mini" type="button" data-copy="verify-{ident}" data-copy-label="Verification command" hidden>Copy</button></div>'
+            f'<div class="code"><code id="verify-{ident}" tabindex="0">{html.escape(cmd)}</code></div>'
+            f'</div>'
         )
         lead = f'Put the download and its {sha_link} in the same folder, then run this in Terminal.'
     return (
