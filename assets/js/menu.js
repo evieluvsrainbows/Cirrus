@@ -7,30 +7,66 @@ export function initMobileMenu() {
   const menu = document.querySelector(".menu");
   if (!menu) return;
 
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let closeTimer;
+
+  const closeMenu = (immediate = false) => {
+    if (!menu.open) return;
+    if (immediate || reducedMotion.matches) {
+      clearTimeout(closeTimer);
+      menu.classList.remove("is-closing");
+      menu.open = false;
+      return;
+    }
+    if (menu.classList.contains("is-closing")) return;
+    menu.classList.add("is-closing");
+    closeTimer = setTimeout(() => {
+      menu.classList.remove("is-closing");
+      menu.open = false;
+    }, 240);
+  };
+
+  menu.addEventListener("toggle", () => {
+    if (menu.open && menu.classList.contains("is-closing")) {
+      clearTimeout(closeTimer);
+      menu.classList.remove("is-closing");
+    }
+  });
+
   document.addEventListener("click", (event) => {
     if (!menu.open) return;
-    if (event.target.closest(".menu summary")) return;
+    if (event.target.closest(".menu summary")) {
+      if (!menu.classList.contains("is-closing")) {
+        event.preventDefault();
+        closeMenu();
+      } else {
+        event.preventDefault();
+        clearTimeout(closeTimer);
+        menu.classList.remove("is-closing");
+      }
+      return;
+    }
     if (event.target.closest(".menu a")) {
-      menu.open = false;
+      closeMenu(true);
     } else if (!event.target.closest(".menu")) {
       event.preventDefault();
-      menu.open = false;
+      closeMenu();
     }
   });
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !menu.open) return;
-    menu.open = false;
+    closeMenu();
     menu.querySelector("summary")?.focus();
   });
 
   menu.addEventListener("focusout", (event) => {
-    if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+    if (event.relatedTarget && !menu.contains(event.relatedTarget)) closeMenu();
   });
 
   // Close the drawer if the viewport widens past the mobile-menu breakpoint.
   matchMedia("(min-width: 56.0625rem)").addEventListener("change", (event) => {
-    if (event.matches) menu.open = false;
+    if (event.matches) closeMenu(true);
   });
 
   // Hold the page still behind the open menu while allowing the menu itself to scroll.

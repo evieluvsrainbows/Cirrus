@@ -9,6 +9,7 @@ import { initHero } from "./js/hero.js";
 import { initScrollSpy } from "./js/scroll-spy.js";
 import { initLightbox } from "./js/lightbox.js";
 import { initShortcutFilter } from "./js/shortcut-filter.js";
+import { initDetailsAnimations } from "./js/details.js";
 
 initCopyButtons();
 initMobileMenu();
@@ -16,3 +17,4 @@ initHero();
 initScrollSpy();
 initLightbox();
 initShortcutFilter();
+initDetailsAnimations();
