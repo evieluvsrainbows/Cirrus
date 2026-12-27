@@ -606,7 +606,7 @@ def page(releases, checksum_cache, allow_network=True):
     <nav class="wrap" aria-label="Main">
       <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" type="image/webp" srcset="../assets/icon-dark.webp"><source type="image/webp" srcset="../assets/favicon.webp"><img src="../assets/favicon.png" alt="" width="28" height="28"></picture>Cirrus</a>
       <ul>
-        <li><a href="../#features">Features</a></li>
+        <li><a href="../features/">Features</a></li>
         <li><a href="../#shortcuts">Shortcuts</a></li>
         <li><a href="../#install">Install</a></li>
         <li><a href="../#missing">What’s missing</a></li>
@@ -617,7 +617,7 @@ def page(releases, checksum_cache, allow_network=True):
         <details class="menu">
           <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16"/><path d="M4 16h16"/></svg></summary>
           <ul>
-            <li><a href="../#features">Features</a></li>
+            <li><a href="../features/">Features</a></li>
             <li><a href="../#shortcuts">Shortcuts</a></li>
             <li><a href="../#install">Install</a></li>
             <li><a href="../#missing">What’s missing</a></li>
@@ -847,7 +847,7 @@ def main():
         OUT / "releases.json": releases_json(releases, checksum_cache),
         HOME: home_page(releases, checksum_cache),
     }
-    for static_page in (ROOT / "help" / "index.html", ROOT / "privacy" / "index.html", ROOT / "404.html"):
+    for static_page in (ROOT / "features" / "index.html", ROOT / "help" / "index.html", ROOT / "privacy" / "index.html", ROOT / "404.html"):
         if static_page.exists():
             files[static_page] = stamp_asset_versions(static_page.read_text(encoding="utf-8"))
     OUT.mkdir(exist_ok=True)
