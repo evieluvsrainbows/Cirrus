@@ -375,8 +375,10 @@ def article(release, latest, index, checksum_cache, allow_network=True):
              '<header>',
              '<div>',
              f'<h2><a id="{ident}-h" href="#{ident}">{html.escape(release["name"].removeprefix("Cirrus "))}</a>{badge_html}'
-             + f' <button class="copy-link" type="button" data-copy-url="{release_url}" aria-label="Copy link to {html.escape(release["name"])}" title="Copy link" hidden><svg class="icon-default" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-link"/></svg><svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check"/></svg></button>'
-             + f' <button class="copy-md" type="button" data-copy-md="{ident}" aria-label="Copy Markdown notes for {html.escape(release["name"])}" title="Copy Markdown" hidden><svg class="icon-default" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-md"/></svg><svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check"/></svg></button></h2>',
+             + f' <span class="heading-actions">'
+             + f'<button class="copy-link" type="button" data-copy-url="{release_url}" aria-label="Copy link to {html.escape(release["name"])}" title="Copy link" hidden><svg class="icon-default" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-link"/></svg><svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check"/></svg></button>'
+             + f'<button class="copy-md" type="button" data-copy-md="{ident}" aria-label="Copy Markdown notes for {html.escape(release["name"])}" title="Copy Markdown" hidden><svg class="icon-default" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-md"/></svg><svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check"/></svg></button>'
+             + f'</span></h2>',
              f'<p class="meta">{" · ".join(meta)}</p>',
              '</div>',
              f'<p class="links">{" ".join(links)}</p>',
@@ -551,8 +553,8 @@ def page(releases, checksum_cache, allow_network=True):
     <header class="intro">
       <h1>What’s New</h1>
       <p class="lede">Every Cirrus release, newest first.</p>
-      <p class="meta">Cirrus needs a Mac with Apple silicon and macOS 15 Sequoia or later. Builds aren’t notarized yet, so see <a href="../#install">how to install and verify a download</a>, and <a href="../#missing">what’s still missing</a>. Follow along with the <a href="feed.xml">Atom feed</a> or <a href="releases.json">JSON</a>.</p>
-      <p class="meta stats">{stats_line}</p>
+      <p class="meta">Cirrus needs a Mac with Apple silicon and macOS 15 Sequoia or later. Builds aren’t notarized yet, so see <a href="../#install">how to install and verify a download</a>, and <a href="../#missing">what’s still missing</a>.</p>
+      <p class="meta stats">{stats_line} · <a href="feed.xml">Atom</a> · <a href="releases.json">JSON</a></p>
     </header>
     <div class="rail">
       <search>
@@ -571,12 +573,12 @@ def page(releases, checksum_cache, allow_network=True):
             <label class="since-select">
               <span class="unseen">Show changes since version</span>
               <select name="since">
-                <option value="">All versions</option>
+                <option value="">Changes since…</option>
 {since_options}
               </select>
             </label>
             <label class="hotfix-toggle">
-              <input type="checkbox" name="hideHotfixes">
+              <input class="unseen" type="checkbox" name="hideHotfixes">
               <span>Hide hotfixes</span>
             </label>
           </div>
