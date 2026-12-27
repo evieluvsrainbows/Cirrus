@@ -195,9 +195,9 @@ dialog.lightbox::backdrop { background: light-dark(#0b1830b8, #03060fd6); backdr
 @media (prefers-reduced-motion: no-preference) {
   dialog.lightbox, dialog.lightbox::backdrop { transition: opacity .22s ease, display .22s allow-discrete, overlay .22s allow-discrete; transition-behavior: allow-discrete; }
   dialog.lightbox .lightbox-frame { transition: translate .24s var(--ease-out), scale .24s var(--ease-out); }
-  dialog.lightbox:not([open]) { opacity: 0; }
-  dialog.lightbox:not([open])::backdrop { opacity: 0; }
-  dialog.lightbox:not([open]) .lightbox-frame { scale: .96; translate: 0 12px; }
+  dialog.lightbox:is(:not([open]), .is-closing) { opacity: 0; }
+  dialog.lightbox:is(:not([open]), .is-closing)::backdrop { opacity: 0; }
+  dialog.lightbox:is(:not([open]), .is-closing) .lightbox-frame { scale: .96; translate: 0 12px; }
   @starting-style {
     dialog.lightbox[open] { opacity: 0; }
     dialog.lightbox[open]::backdrop { opacity: 0; }
@@ -349,8 +349,8 @@ h4 { margin: 0; font-size: 1.05rem; line-height: 1.2; letter-spacing: -.01em; }
 details { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--glass-rim), 0 4px 16px -8px light-dark(#0b183014, #00000059); }
 summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.3rem; font-weight: 600; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; font-size: 1.4rem; font-weight: 400; line-height: 1; color: var(--accent); }
-details[open]:not(.is-closing) summary::after { content: "−"; }
+details:not(.menu) > summary::after { content: "+"; font-size: 1.4rem; font-weight: 400; line-height: 1; color: var(--accent); }
+details:not(.menu)[open]:not(.is-closing) > summary::after { content: "−"; }
 @media (hover: hover) { summary:not(.menu *):hover { background: color-mix(in srgb, var(--accent) 6%, transparent); border-radius: 19px; } .faq > details summary:hover { border-radius: 0; } }
 details ul { margin: 0; padding: 0 1.3rem 1.2rem 2.4rem; color: var(--muted); }
 

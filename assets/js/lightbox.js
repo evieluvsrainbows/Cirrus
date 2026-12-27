@@ -37,6 +37,24 @@ export function initLightbox() {
   let lightboxImg;
   let lightboxCaption;
   let activePicture;
+  let closeTimer;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const closeLightbox = () => {
+    if (!dialog?.open) return;
+    if (reducedMotion.matches) {
+      clearTimeout(closeTimer);
+      dialog.classList.remove("is-closing");
+      dialog.close();
+      return;
+    }
+    if (dialog.classList.contains("is-closing")) return;
+    dialog.classList.add("is-closing");
+    closeTimer = setTimeout(() => {
+      dialog.classList.remove("is-closing");
+      dialog.close();
+    }, 220);
+  };
 
   const ensureDialog = () => {
     if (dialog) return dialog;
@@ -48,11 +66,17 @@ export function initLightbox() {
       '<figure class="lightbox-frame"><img alt=""><figcaption class="lightbox-caption"></figcaption></figure>';
     lightboxImg = dialog.querySelector("img");
     lightboxCaption = dialog.querySelector("figcaption");
-    dialog.querySelector(".lightbox-close").addEventListener("click", () => dialog.close());
+    dialog.querySelector(".lightbox-close").addEventListener("click", closeLightbox);
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeLightbox();
+    });
     dialog.addEventListener("click", (event) => {
-      if (event.target === dialog || event.target === dialog.querySelector(".lightbox-frame")) dialog.close();
+      if (event.target === dialog || event.target === dialog.querySelector(".lightbox-frame")) closeLightbox();
     });
     dialog.addEventListener("close", () => {
+      clearTimeout(closeTimer);
+      dialog.classList.remove("is-closing");
       activePicture = undefined;
     });
     document.body.append(dialog);
@@ -64,12 +88,14 @@ export function initLightbox() {
     if (!img) return;
     activePicture = picture;
     const modal = ensureDialog();
+    clearTimeout(closeTimer);
+    modal.classList.remove("is-closing");
     lightboxImg.src = pickFullSource(picture);
     lightboxImg.width = Number(img.getAttribute("width")) || img.naturalWidth;
     lightboxImg.height = Number(img.getAttribute("height")) || img.naturalHeight;
     lightboxImg.alt = img.alt;
     lightboxCaption.textContent = img.alt;
-    modal.showModal();
+    if (!modal.open) modal.showModal();
   };
 
   darkQuery.addEventListener("change", () => {

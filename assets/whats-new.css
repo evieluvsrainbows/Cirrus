@@ -308,9 +308,9 @@ dialog.search-help::backdrop { background: light-dark(#0b183044, #03060f88); bac
   .jump-top { transition: opacity .24s ease, translate .28s var(--ease-spring), visibility .24s allow-discrete; transition-behavior: allow-discrete; }
   dialog.search-help, dialog.search-help::backdrop { transition: opacity .2s ease, display .2s allow-discrete, overlay .2s allow-discrete; transition-behavior: allow-discrete; }
   dialog.search-help .search-help-card { transition: translate .24s var(--ease-out), scale .24s var(--ease-out); }
-  dialog.search-help:not([open]) { opacity: 0; }
-  dialog.search-help:not([open])::backdrop { opacity: 0; }
-  dialog.search-help:not([open]) .search-help-card { scale: .96; translate: 0 8px; }
+  dialog.search-help:is(:not([open]), .is-closing) { opacity: 0; }
+  dialog.search-help:is(:not([open]), .is-closing)::backdrop { opacity: 0; }
+  dialog.search-help:is(:not([open]), .is-closing) .search-help-card { scale: .96; translate: 0 8px; }
   @starting-style {
     dialog.search-help[open] { opacity: 0; }
     dialog.search-help[open]::backdrop { opacity: 0; }
