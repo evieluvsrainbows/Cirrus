@@ -724,9 +724,38 @@ def page(releases, checksum_cache, allow_network=True):
   </div>
 
   <footer>
-    <div class="wrap">
-      <p>© {year} Evelyn Rose. Cirrus is an independent project and isn’t affiliated with Bluesky.</p>
-      <p>On iPhone or iPad? <a href="/perch/">Meet Perch</a> · <a href="../help/">Help</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="/">More apps</a> · <a href="{GITHUB}">GitHub</a></p>
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" type="image/webp" srcset="../assets/icon-dark.webp"><source type="image/webp" srcset="../assets/favicon.webp"><img src="../assets/favicon.png" alt="" width="24" height="24"></picture>Cirrus</a>
+        <p>A native Bluesky client made for the Mac.</p>
+        <p class="legal-note">© {year} Evelyn Rose. Independent project, not affiliated with Bluesky.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="../features/">Features</a></li>
+          <li><a href="../shortcuts/">Shortcuts</a></li>
+          <li><a href="../install/">Install</a></li>
+          <li><a href="./" aria-current="page">What’s New</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Support</h3>
+        <ul>
+          <li><a href="../help/">Help</a></li>
+          <li><a href="{GITHUB}">GitHub</a></li>
+          <li><a href="https://bsky.app/profile/evieluvsrainbows.bsky.social">Bluesky</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Legal &amp; More</h3>
+        <ul>
+          <li><a href="../privacy/">Privacy</a></li>
+          <li><a href="../terms/">Terms</a></li>
+          <li><a href="/perch/">Meet Perch</a></li>
+          <li><a href="/">More apps</a></li>
+        </ul>
+      </div>
     </div>
   </footer>
   <button class="button quiet small jump-top" type="button" aria-label="Back to search and versions" hidden>↑ Filter &amp; versions</button>
