@@ -464,7 +464,7 @@ def page(releases, checksum_cache, allow_network=True):
         for _, items in parse(r)["changes"]
     )
     earliest = min(datetime.date.fromisoformat(r["published_at"][:10]) for r in releases)
-    stats_line = f'{len(releases)} releases · {total_changes} changes since {earliest:%b} {earliest.day}, {earliest.year}.'
+    stats_line = f'{len(releases)} releases · {total_changes} changes since {earliest:%b} {earliest.day}, {earliest.year}'
     title = "What’s New in Cirrus"
     description = "Release notes for Cirrus, the native Bluesky client for Mac: what’s new, improved and fixed in every version."
     year = datetime.date.today().year
