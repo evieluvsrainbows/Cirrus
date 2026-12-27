@@ -129,7 +129,7 @@
 @media (hover: hover) { .hotfix-toggle:hover { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); } }
 .hotfix-toggle:has(input:checked) { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 38%, transparent); font-weight: 600; }
 .hotfix-toggle:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 1px; }
-.rail-actions { display: flex; justify-content: flex-start; margin-top: .6rem; }
+.rail-actions { display: flex; justify-content: flex-start; margin-top: .85rem; padding-top: .85rem; border-top: 1px solid var(--line); }
 .toggle-all { width: 100%; }
 .versions { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-top: 1rem; border-top: 1px solid var(--line); }
 .series + .series { margin-top: .6rem; }

@@ -329,7 +329,7 @@ function applySortOrder() {
   }
 }
 
-function renderActiveChips(query, parsed, sinceId, hideHotfixes) {
+function renderActiveChips(query, parsed) {
   if (!activeChips) return;
   activeChips.innerHTML = "";
   const items = [];
@@ -342,41 +342,6 @@ function renderActiveChips(query, parsed, sinceId, hideHotfixes) {
         filter.elements.find.value = removeSpan(query, chip.start, chip.end);
         apply({ immediateStatus: true });
         filter.elements.find.focus();
-      },
-    });
-  }
-
-  if (sinceId) {
-    const label = filter.elements.since?.selectedOptions?.[0]?.textContent?.trim() || sinceId;
-    items.push({
-      label: `Since ${label}`,
-      negated: false,
-      remove: () => {
-        filter.elements.since.value = "";
-        apply({ immediateStatus: true });
-      },
-    });
-  }
-
-  if (hideHotfixes) {
-    items.push({
-      label: "No hotfixes",
-      negated: true,
-      remove: () => {
-        filter.elements.hideHotfixes.checked = false;
-        apply({ immediateStatus: true });
-      },
-    });
-  }
-
-  if (sortMode === "oldest") {
-    items.push({
-      label: "Oldest first",
-      negated: false,
-      remove: () => {
-        sortMode = "newest";
-        if (filter.elements.sort) filter.elements.sort.checked = false;
-        apply({ immediateStatus: true });
       },
     });
   }
@@ -534,7 +499,7 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
     if (canRecover) searchAll.textContent = `Search all kinds (${kindCounts.all})`;
   }
   if (quickChips) quickChips.hidden = !(hasQuery && kindCounts.all === 0);
-  renderActiveChips(query, parsed, sinceId, hideHotfixes);
+  renderActiveChips(query, parsed);
 
   settle();
   setStatus(statusText(active, query, kind, foundChanges, foundTry), immediateStatus);
