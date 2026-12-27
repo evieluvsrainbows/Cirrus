@@ -357,6 +357,10 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
     @keyframes rise { from { opacity: 0; translate: 0 24px; } }
   }
+  @supports (animation-timeline: scroll()) {
+    .sky svg { animation: sky-drift linear both; animation-timeline: scroll(root); animation-range: 0 48rem; }
+    @keyframes sky-drift { to { transform: translateY(3.5rem); } }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -375,8 +375,8 @@ def article(release, latest, index, checksum_cache, allow_network=True):
              '<header>',
              '<div>',
              f'<h2><a id="{ident}-h" href="#{ident}">{html.escape(release["name"].removeprefix("Cirrus "))}</a>{badge_html}'
-             + f' <button class="copy-link" type="button" data-copy-url="{release_url}" aria-label="Copy link to {html.escape(release["name"])}" title="Copy link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-link"/></svg></button>'
-             + f' <button class="copy-md" type="button" data-copy-md="{ident}" aria-label="Copy Markdown notes for {html.escape(release["name"])}" title="Copy Markdown" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-md"/></svg></button></h2>',
+             + f' <button class="copy-link" type="button" data-copy-url="{release_url}" aria-label="Copy link to {html.escape(release["name"])}" title="Copy link" hidden><svg class="icon-default" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-link"/></svg><svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check"/></svg></button>'
+             + f' <button class="copy-md" type="button" data-copy-md="{ident}" aria-label="Copy Markdown notes for {html.escape(release["name"])}" title="Copy Markdown" hidden><svg class="icon-default" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-md"/></svg><svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check"/></svg></button></h2>',
              f'<p class="meta">{" · ".join(meta)}</p>',
              '</div>',
              f'<p class="links">{" ".join(links)}</p>',
@@ -626,6 +626,7 @@ def page(releases, checksum_cache, allow_network=True):
       <symbol id="icon-try" viewBox="0 0 24 24">{ICONS["try"]}</symbol>
       <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
       <symbol id="icon-md" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 15h8M8 11h2"/></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
       <filter id="glass-lens" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
         <feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='x' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0%25' stop-color='rgb(220,128,128)'/%3E%3Cstop offset='22%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='78%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='100%25' stop-color='rgb(36,128,128)'/%3E%3C/linearGradient%3E%3ClinearGradient id='y' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='rgb(128,220,128)'/%3E%3Cstop offset='28%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='72%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='100%25' stop-color='rgb(128,36,128)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23x)'/%3E%3Crect width='100' height='100' fill='url(%23y)' opacity='0.5' style='mix-blend-mode:overlay'/%3E%3C/svg%3E" result="lens-map" x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none"/>
         <feDisplacementMap in="SourceGraphic" in2="lens-map" scale="10" xChannelSelector="R" yChannelSelector="G"/>
