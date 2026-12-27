@@ -604,7 +604,7 @@ def page(releases, checksum_cache, allow_network=True):
   <a class="skip" href="#main">Skip to the release notes</a>
   <header class="nav">
     <nav class="wrap" aria-label="Main">
-      <a class="brand" href="../"><img src="../assets/favicon.png" alt="" width="28" height="28">Cirrus</a>
+      <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" type="image/webp" srcset="../assets/icon-dark.webp"><source type="image/webp" srcset="../assets/favicon.webp"><img src="../assets/favicon.png" alt="" width="28" height="28"></picture>Cirrus</a>
       <ul>
         <li><a href="../#features">Features</a></li>
         <li><a href="../#shortcuts">Shortcuts</a></li>

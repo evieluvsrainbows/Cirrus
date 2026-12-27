@@ -59,7 +59,9 @@ p { margin: 0; text-wrap: pretty; }
 .nav .wrap > ul { display: flex; align-items: center; gap: .1rem; padding: 3px; border-radius: 999px; font-size: .9rem; background: color-mix(in srgb, var(--ink) 5%, transparent); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 7%, transparent); }
 .nav .wrap > ul a { display: inline-flex; align-items: center; min-height: 1.95rem; padding: .35rem .85rem; border-radius: 999px; }
 .nav :is(.brand, .wrap > ul a, .button):focus-visible { border-radius: 999px; }
-.brand { justify-self: start; display: flex; align-items: center; gap: .55rem; font-size: 1.1rem; font-weight: 650; letter-spacing: -.015em; color: var(--ink); text-decoration: none; }
+.brand { justify-self: start; display: flex; align-items: center; gap: .55rem; font-size: 1.1rem; line-height: 1; font-weight: 650; letter-spacing: -.015em; color: var(--ink); text-decoration: none; }
+.brand :is(picture, img) { display: block; flex: none; }
+.brand img { filter: drop-shadow(0 1px 3px #0a3d8c29); }
 .nav-end { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: .5rem; }
 .nav .button.small { min-height: 2.2rem; box-shadow: inset 0 1px 0 #ffffff59, 0 4px 12px -4px #0f66e08c; }
 /* On narrow windows the links move into this menu. */
