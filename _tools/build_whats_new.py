@@ -501,6 +501,36 @@ def home_page(releases, checksum_cache):
     return stamp_asset_versions(text)
 
 
+def install_page(releases, checksum_cache):
+    """Update install/index.html with live download size, SHA-256 checksum, and fresh asset hashes."""
+    install_path = ROOT / "install" / "index.html"
+    latest = releases[0]
+    version = html.escape(latest["name"].removeprefix("Cirrus "))
+    zip_asset = next((a for a in latest.get("assets", []) if a["name"].endswith(".zip")), None)
+    sha_asset = next((a for a in latest.get("assets", []) if a["name"].endswith(".zip.sha256")), None)
+    ident = anchor(latest["tag_name"])
+    digest = checksum_cache.get(ident)
+    text = install_path.read_text(encoding="utf-8")
+
+    if zip_asset:
+        size = f'{zip_asset["size"] / 1_000_000:.1f} MB'
+        dl = f'<!-- INSTALL_DOWNLOAD_START --><a class="button download" href="{html.escape(zip_asset["browser_download_url"])}">Download {version} ({size})</a><!-- INSTALL_DOWNLOAD_END -->'
+        text = re.sub(r'<!-- INSTALL_DOWNLOAD_START -->.*?<!-- INSTALL_DOWNLOAD_END -->', dl, text, flags=re.S)
+
+    if zip_asset and sha_asset and digest:
+        cmd = f'echo "{digest}  $HOME/Downloads/{zip_asset["name"]}" | shasum -a 256 -c'
+        verify_html = (
+            f'<!-- LATEST_VERIFY_START -->'
+            f'<p>Verify <strong>{version}</strong> against its SHA-256 checksum, or download the <a href="{html.escape(sha_asset["browser_download_url"])}">.sha256 file</a>.</p>'
+            f'<div class="code-row"><div class="code-label"><span>Checksum</span><button class="copy-mini" type="button" data-copy="install-sha" data-copy-label="SHA-256 checksum" hidden>Copy</button></div><div class="code"><code id="install-sha" tabindex="0">{digest}</code></div></div>'
+            f'<div class="code-row"><div class="code-label"><span>Terminal</span><button class="copy-mini" type="button" data-copy="install-checksum" data-copy-label="Verification command" hidden>Copy</button></div><div class="code"><code id="install-checksum" tabindex="0">{html.escape(cmd)}</code></div></div>'
+            f'<!-- LATEST_VERIFY_END -->'
+        )
+        text = re.sub(r'<!-- LATEST_VERIFY_START -->.*?<!-- LATEST_VERIFY_END -->', verify_html, text, flags=re.S)
+
+    return stamp_asset_versions(text)
+
+
 def sky():
     """The clouds from the main page, so they are drawn in one place."""
     found = re.search(r'<div class="sky".*?</div>', HOME.read_text(encoding="utf-8"), re.S)
@@ -607,10 +637,10 @@ def page(releases, checksum_cache, allow_network=True):
       <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" type="image/webp" srcset="../assets/icon-dark.webp"><source type="image/webp" srcset="../assets/favicon.webp"><img src="../assets/favicon.png" alt="" width="28" height="28"></picture>Cirrus</a>
       <ul>
         <li><a href="../features/">Features</a></li>
-        <li><a href="../#shortcuts">Shortcuts</a></li>
-        <li><a href="../#install">Install</a></li>
-        <li><a href="../#missing">What’s missing</a></li>
+        <li><a href="../shortcuts/">Shortcuts</a></li>
+        <li><a href="../install/">Install</a></li>
         <li><a href="./" aria-current="page">What’s New</a></li>
+        <li><a href="../help/">Help</a></li>
       </ul>
       <div class="nav-end">
         <a class="button small get" href="{GITHUB}/releases/latest">Download</a>
@@ -618,10 +648,10 @@ def page(releases, checksum_cache, allow_network=True):
           <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16"/><path d="M4 16h16"/></svg></summary>
           <ul>
             <li><a href="../features/">Features</a></li>
-            <li><a href="../#shortcuts">Shortcuts</a></li>
-            <li><a href="../#install">Install</a></li>
-            <li><a href="../#missing">What’s missing</a></li>
+            <li><a href="../shortcuts/">Shortcuts</a></li>
+            <li><a href="../install/">Install</a></li>
             <li><a href="./" aria-current="page">What’s New</a></li>
+            <li><a href="../help/">Help</a></li>
           </ul>
         </details>
       </div>
@@ -847,9 +877,11 @@ def main():
         OUT / "releases.json": releases_json(releases, checksum_cache),
         HOME: home_page(releases, checksum_cache),
     }
-    for static_page in (ROOT / "features" / "index.html", ROOT / "help" / "index.html", ROOT / "privacy" / "index.html", ROOT / "404.html"):
+    for static_page in (ROOT / "features" / "index.html", ROOT / "shortcuts" / "index.html", ROOT / "privacy" / "index.html", ROOT / "help" / "index.html", ROOT / "404.html"):
         if static_page.exists():
             files[static_page] = stamp_asset_versions(static_page.read_text(encoding="utf-8"))
+    if (ROOT / "install" / "index.html").exists():
+        files[ROOT / "install" / "index.html"] = install_page(releases, checksum_cache)
     OUT.mkdir(exist_ok=True)
     for path, text in files.items():
         path.write_text(text, encoding="utf-8")

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Install Cirrus — Cirrus</title>
+  <meta name="description" content="How to download, install, verify (SHA-256), sign in to, and update Cirrus on a Mac with Apple silicon and macOS 15 Sequoia or later.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#8fc4fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e2a5c" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://evieluvsrainbows.github.io/cirrus/install/">
+  <link rel="icon" href="../assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cirrus">
+  <meta property="og:title" content="Install Cirrus">
+  <meta property="og:description" content="Step-by-step instructions for installing, verifying, signing in to, and updating Cirrus alpha builds on Mac.">
+  <meta property="og:url" content="https://evieluvsrainbows.github.io/cirrus/install/">
+  <meta property="og:image" content="https://evieluvsrainbows.github.io/cirrus/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Cirrus app icon beside the words: A Bluesky app made for the Mac.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Install Cirrus", "description": "How to download, install, verify (SHA-256), sign in to, and update Cirrus on a Mac with Apple silicon and macOS 15 Sequoia or later.", "url": "https://evieluvsrainbows.github.io/cirrus/install/", "isPartOf": {"@type": "WebSite", "name": "Cirrus", "url": "https://evieluvsrainbows.github.io/cirrus/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cirrus", "item": "https://evieluvsrainbows.github.io/cirrus/"}, {"@type": "ListItem", "position": 2, "name": "Install", "item": "https://evieluvsrainbows.github.io/cirrus/install/"}]}]}
+  </script>
+  <link rel="alternate" type="application/atom+xml" title="Cirrus releases" href="../whats-new/feed.xml">
+  <link rel="stylesheet" href="../assets/style.css?v=bd111056">
+  <script src="../assets/site.js?v=765ca2f0" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to install guide</a>
+  <header class="nav">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" type="image/webp" srcset="../assets/icon-dark.webp"><source type="image/webp" srcset="../assets/favicon.webp"><img src="../assets/favicon.png" alt="" width="28" height="28"></picture>Cirrus</a>
+      <ul>
+        <li><a href="../features/">Features</a></li>
+        <li><a href="../shortcuts/">Shortcuts</a></li>
+        <li><a href="./" aria-current="page">Install</a></li>
+        <li><a href="../whats-new/">What’s New</a></li>
+        <li><a href="../help/">Help</a></li>
+      </ul>
+      <div class="nav-end">
+        <a class="button small get" href="https://github.com/evieluvsrainbows/cirrus/releases/latest">Download</a>
+        <details class="menu">
+          <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16"/><path d="M4 16h16"/></svg></summary>
+          <ul>
+            <li><a href="../features/">Features</a></li>
+            <li><a href="../shortcuts/">Shortcuts</a></li>
+            <li><a href="./" aria-current="page">Install</a></li>
+            <li><a href="../whats-new/">What’s New</a></li>
+            <li><a href="../help/">Help</a></li>
+          </ul>
+        </details>
+      </div>
+    </nav>
+  </header>
+  <div class="sky doc-sky" aria-hidden="true"><svg viewBox="0 0 1200 600"><path d="M-40 230C130 244 290 196 480 134" stroke-width="3.4"/><path d="M-40 241C130 255 290 201 466 137" stroke-width="3.0"/><path d="M-40 252C130 266 290 206 452 140" stroke-width="2.6"/><path d="M-40 263C130 277 290 211 438 143" stroke-width="2.2"/><path d="M-40 274C130 288 290 216 424 146" stroke-width="1.8"/><path d="M-40 285C130 299 290 221 410 149" stroke-width="1.4"/><path d="M-40 296C130 310 290 226 396 152" stroke-width="1.0"/><path d="M760 150C930 164 1090 116 1280 54" stroke-width="3.4"/><path d="M760 161C930 175 1090 121 1266 57" stroke-width="3.0"/><path d="M760 172C930 186 1090 126 1252 60" stroke-width="2.6"/><path d="M760 183C930 197 1090 131 1238 63" stroke-width="2.2"/><path d="M760 194C930 208 1090 136 1224 66" stroke-width="1.8"/><path d="M760 205C930 219 1090 141 1210 69" stroke-width="1.4"/><path d="M760 216C930 230 1090 146 1196 72" stroke-width="1.0"/></svg></div>
+
+  <div class="wrap doc">
+    <header class="intro">
+      <h1>Install Cirrus</h1>
+      <p class="lede">Cirrus isn’t notarized by Apple yet, so macOS will stop it the first time you open it. Here’s how to install, verify, and get started safely.</p>
+      <p class="meta">Apple silicon · macOS 15 Sequoia or later · <a href="../whats-new/">What’s New</a></p>
+    </header>
+
+    <nav class="doc-rail" aria-label="On this page">
+      <ul>
+        <li><a href="#requirements">Requirements</a></li>
+        <li><a href="#steps">Install steps</a></li>
+        <li><a href="#terminal">Terminal option</a></li>
+        <li><a href="#verify">Verify SHA-256</a></li>
+        <li><a href="#sign-in">Signing in</a></li>
+        <li><a href="#updating">Updating</a></li>
+        <li><a href="#uninstall">Uninstalling</a></li>
+        <li><a href="#help">Troubleshooting</a></li>
+      </ul>
+    </nav>
+
+    <main id="main" class="doc-body">
+      <section id="requirements">
+        <h2>Requirements &amp; latest build</h2>
+        <div class="card">
+          <ul>
+            <li><strong>Hardware:</strong> A Mac with <strong>Apple silicon</strong> (M1 or later). Intel Macs aren’t supported.</li>
+            <li><strong>macOS:</strong> <strong>macOS 15 Sequoia or later</strong>.</li>
+            <li><strong>Account:</strong> A Bluesky account (or custom AT Protocol hosting provider / PDS).</li>
+          </ul>
+          <div class="actions">
+            <!-- INSTALL_DOWNLOAD_START --><a class="button download" href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.4/Cirrus-2027.1-Alpha-4-817.zip">Download 2027.1 Alpha 4 (3.9 MB)</a><!-- INSTALL_DOWNLOAD_END -->
+            <a class="button quiet" href="../whats-new/">Release notes</a>
+          </div>
+        </div>
+        <p class="note"><strong>Release channels:</strong> Stick with alphas, betas, and release candidates for everyday testing. Nightlies are newer but more likely to break.</p>
+      </section>
+
+      <section id="steps">
+        <h2>Install steps</h2>
+        <p>Because alpha builds aren’t notarized with an Apple Developer ID yet, Gatekeeper will block Cirrus the first time you launch it. That’s expected.</p>
+        <ol class="steps">
+          <li class="card"><h3>Move to Applications</h3><p><a href="https://github.com/evieluvsrainbows/cirrus/releases/latest">Download the latest zip</a>, unzip it, and drag <strong>Cirrus</strong> into your <strong>Applications</strong> folder.</p></li>
+          <li class="card"><h3>Try to open it</h3><p>Double-click Cirrus. When macOS refuses to open it, choose <strong>Done</strong> — not Move to Trash.</p></li>
+          <li class="card"><h3>Choose Open Anyway</h3><p>Open <strong>System Settings &gt; Privacy &amp; Security</strong>, scroll down to Security, and click <strong>Open Anyway</strong>.</p></li>
+        </ol>
+      </section>
+
+      <section id="terminal">
+        <h2>Terminal alternative</h2>
+        <p>If you prefer skipping System Settings, move Cirrus into <strong>Applications</strong> and remove the download quarantine attribute directly in Terminal:</p>
+        <div class="code-row">
+          <div class="code-label"><span>Terminal</span><button class="copy-mini" type="button" data-copy="install-quarantine" data-copy-label="Quarantine removal command" hidden>Copy</button></div>
+          <div class="code"><code id="install-quarantine" tabindex="0">xattr -dr com.apple.quarantine /Applications/Cirrus.app</code></div>
+        </div>
+        <p>After running that, Cirrus will open normally like any other app.</p>
+      </section>
+
+      <section id="verify">
+        <h2>Verify your download (SHA-256)</h2>
+        <p>Every GitHub release includes a matching <code>.sha256</code> file so you can confirm the zip wasn’t altered or corrupted during download.</p>
+        <!-- LATEST_VERIFY_START --><p>Verify <strong>2027.1 Alpha 4</strong> against its SHA-256 checksum, or download the <a href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.4/Cirrus-2027.1-Alpha-4-817.zip.sha256">.sha256 file</a>.</p><div class="code-row"><div class="code-label"><span>Checksum</span><button class="copy-mini" type="button" data-copy="install-sha" data-copy-label="SHA-256 checksum" hidden>Copy</button></div><div class="code"><code id="install-sha" tabindex="0">e31eb9580e1587e8ba0ffcb9abb1160f8e14a7f0e4ed290e51625f0f07d6176c</code></div></div><div class="code-row"><div class="code-label"><span>Terminal</span><button class="copy-mini" type="button" data-copy="install-checksum" data-copy-label="Verification command" hidden>Copy</button></div><div class="code"><code id="install-checksum" tabindex="0">echo &quot;e31eb9580e1587e8ba0ffcb9abb1160f8e14a7f0e4ed290e51625f0f07d6176c  $HOME/Downloads/Cirrus-2027.1-Alpha-4-817.zip&quot; | shasum -a 256 -c</code></div></div><!-- LATEST_VERIFY_END -->
+        <p class="note">For older releases, expand <strong>Verify this download (SHA-256)</strong> on the <a href="../whats-new/">What’s New</a> page.</p>
+      </section>
+
+      <section id="sign-in">
+        <h2>Signing in &amp; Keychain</h2>
+        <ul>
+          <li><strong>App Password recommended:</strong> Sign in with your handle or email and a Bluesky <a href="https://bsky.app/settings/app-passwords">App Password</a>. You can revoke it anytime without changing your main password.</li>
+          <li><strong>Main password &amp; custom PDS:</strong> Your main password works too, and custom hosting providers (PDS) are supported.</li>
+          <li><strong>Keychain storage:</strong> Session tokens live exclusively in your Mac’s Keychain. Signing out removes them. Cirrus never saves unfinished sign-in inputs.</li>
+          <li><strong>Single account for now:</strong> Multiple accounts and OAuth sign-in are planned for later releases.</li>
+        </ul>
+      </section>
+
+      <section id="updating">
+        <h2>Updating</h2>
+        <p>Cirrus does not auto-update yet. To update to a newer build:</p>
+        <ul>
+          <li>Check <a href="../whats-new/">What’s New</a>, subscribe to the <a href="../whats-new/feed.xml">Atom feed</a>, or follow <a href="https://github.com/evieluvsrainbows/cirrus/releases">GitHub Releases</a>.</li>
+          <li>Download and unzip the newer release, quit Cirrus, and replace <strong>Cirrus.app</strong> in <strong>Applications</strong>.</li>
+          <li>Because alpha builds aren’t notarized yet, macOS may ask to allow Keychain access again—or ask you to sign in once more—after updating.</li>
+        </ul>
+      </section>
+
+      <section id="uninstall">
+        <h2>Uninstalling</h2>
+        <ul>
+          <li>Sign out inside Cirrus first if you want your saved Keychain session removed automatically.</li>
+          <li>Quit Cirrus and drag <strong>Cirrus.app</strong> from <strong>Applications</strong> to the Trash.</li>
+          <li>If you created an App Password just for Cirrus, you can revoke it anytime from Bluesky’s <a href="https://bsky.app/settings/app-passwords">App Passwords</a> settings.</li>
+        </ul>
+      </section>
+
+      <section id="help">
+        <h2>Need more help?</h2>
+        <p>Check the <a href="../help/">Help &amp; Troubleshooting</a> page for Keychain prompts, draft recovery, GIF loading, and bug reporting, or read the <a href="../privacy/">Privacy Policy</a>.</p>
+        <div class="actions">
+          <a class="button quiet" href="../help/">Open Help</a>
+          <a class="button quiet" href="https://github.com/evieluvsrainbows/cirrus/issues">Report an issue</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <p>© 2026 Evelyn Rose. Cirrus is an independent project and isn’t affiliated with Bluesky.</p>
+      <p>On iPhone or iPad? <a href="/perch/">Meet Perch</a> · <a href="../help/">Help</a> · <a href="../privacy/">Privacy</a> · <a href="/">More apps</a> · <a href="https://github.com/evieluvsrainbows/cirrus">GitHub</a></p>
+    </div>
+  </footer>
+</body>
+</html>
