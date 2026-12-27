@@ -284,6 +284,11 @@ if (jumpTop && rail) {
   updateJump();
 }
 
+// Enable SVG backdrop-filter refraction lens only on Chromium (WebKit/Firefox don't support feDisplacementMap on backdrops).
+if (window.chrome && /Chrome|Chromium|Edg/.test(navigator.userAgent) && !/CriOS|FxiOS/.test(navigator.userAgent)) {
+  document.documentElement.classList.add("has-glass-lens");
+}
+
 // Keyboard shortcut: press "/" to jump to search, Escape inside search to clear it.
 document.addEventListener("keydown", (event) => {
   if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey) {

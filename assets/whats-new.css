@@ -65,6 +65,13 @@
   backdrop-filter: blur(14px) saturate(190%) brightness(1.1);
   -webkit-backdrop-filter: blur(14px) saturate(190%) brightness(1.1);
 }
+/* Progressive enhancement: SVG edge-refraction lens for Chromium browsers. */
+.has-glass-lens .filter fieldset.slides::before {
+  backdrop-filter: url(#glass-lens) blur(2px) saturate(170%) brightness(1.06);
+}
+.has-glass-lens .filter fieldset.held::before {
+  backdrop-filter: url(#glass-lens) blur(1px) saturate(200%) brightness(1.1);
+}
 /* Follow the finger 1:1 with zero transition lag while dragging. */
 .filter fieldset.dragging::before { transition: box-shadow .2s ease; }
 .filter fieldset.catching::before { --glide: .1s ease-out; transition: transform var(--glide), width var(--glide), box-shadow .2s ease; }
@@ -72,8 +79,8 @@
 /* On the thumb, so that they slide with it. */
 @media (forced-colors: active) { .filter fieldset.slides::before { outline: 2px solid Highlight; } }
 @media (prefers-reduced-transparency: reduce) {
-  .filter fieldset.slides::before, .filter fieldset:not(.slides) input:checked + span { background: light-dark(#ffffff, #46587d); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .filter fieldset.held::before { background: light-dark(#ffffff, #536892); }
+  .filter fieldset.slides::before, .has-glass-lens .filter fieldset.slides::before, .filter fieldset:not(.slides) input:checked + span { background: light-dark(#ffffff, #46587d); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .filter fieldset.held::before, .has-glass-lens .filter fieldset.held::before { background: light-dark(#ffffff, #536892); }
 }
 .filter fieldset.slides:has(input:focus-visible)::before { outline: 3px solid var(--accent); outline-offset: 1px; }
 

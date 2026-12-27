@@ -507,6 +507,14 @@ def page(releases, allow_network=True):
     </div>
   </footer>
   <button class="button quiet small jump-top" type="button" aria-label="Back to search and versions" hidden>↑ Filter &amp; versions</button>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+    <defs>
+      <filter id="glass-lens" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='x' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0%25' stop-color='rgb(220,128,128)'/%3E%3Cstop offset='22%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='78%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='100%25' stop-color='rgb(36,128,128)'/%3E%3C/linearGradient%3E%3ClinearGradient id='y' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='rgb(128,220,128)'/%3E%3Cstop offset='28%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='72%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='100%25' stop-color='rgb(128,36,128)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23x)'/%3E%3Crect width='100' height='100' fill='url(%23y)' opacity='0.5' style='mix-blend-mode:overlay'/%3E%3C/svg%3E" result="lens-map" x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none"/>
+        <feDisplacementMap in="SourceGraphic" in2="lens-map" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
 </body>
 </html>
 '''

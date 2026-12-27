@@ -27,9 +27,9 @@
   {"@context": "https://schema.org", "@graph": [{"@type": "CollectionPage", "name": "What’s New in Cirrus", "description": "Release notes for Cirrus, the native Bluesky client for Mac: what’s new, improved and fixed in every version.", "url": "https://evieluvsrainbows.github.io/cirrus/whats-new/", "isPartOf": {"@type": "WebSite", "name": "Cirrus", "url": "https://evieluvsrainbows.github.io/cirrus/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cirrus", "item": "https://evieluvsrainbows.github.io/cirrus/"}, {"@type": "ListItem", "position": 2, "name": "What’s New", "item": "https://evieluvsrainbows.github.io/cirrus/whats-new/"}]}]}
   </script>
   <link rel="stylesheet" href="../assets/style.css?v=b32b31ab">
-  <link rel="stylesheet" href="../assets/whats-new.css?v=71d39b4e">
+  <link rel="stylesheet" href="../assets/whats-new.css?v=6c281070">
   <script src="../assets/site.js?v=0817fc3b" defer></script>
-  <script src="../assets/whats-new.js?v=3e5b5f12" defer></script>
+  <script src="../assets/whats-new.js?v=4fa18340" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the release notes</a>
@@ -689,5 +689,13 @@
     </div>
   </footer>
   <button class="button quiet small jump-top" type="button" aria-label="Back to search and versions" hidden>↑ Filter &amp; versions</button>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+    <defs>
+      <filter id="glass-lens" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='x' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0%25' stop-color='rgb(220,128,128)'/%3E%3Cstop offset='22%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='78%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='100%25' stop-color='rgb(36,128,128)'/%3E%3C/linearGradient%3E%3ClinearGradient id='y' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='rgb(128,220,128)'/%3E%3Cstop offset='28%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='72%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='100%25' stop-color='rgb(128,36,128)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23x)'/%3E%3Crect width='100' height='100' fill='url(%23y)' opacity='0.5' style='mix-blend-mode:overlay'/%3E%3C/svg%3E" result="lens-map" x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none"/>
+        <feDisplacementMap in="SourceGraphic" in2="lens-map" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
 </body>
 </html>
