@@ -287,8 +287,9 @@ section.tinted { padding-bottom: clamp(3.5rem, 8vw, 6.5rem); }
 .keys dl { margin: 0; }
 .keys dl > div { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .55rem .45rem; margin-inline: -.45rem; border-radius: 8px; border-top: 1px solid var(--line); font-size: .94rem; transition: background-color .15s; }
 @media (hover: hover) { .keys dl > div:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); } }
-.shortcut-search-wrap { padding: .2rem 1.3rem .75rem; }
+.shortcut-search-wrap { padding: .55rem 1.3rem .75rem; }
 .shortcut-filter { width: 100%; max-width: 18rem; min-height: 2.35rem; padding: .3rem .9rem; font: inherit; font-size: .9rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--glass-rim); appearance: none; -webkit-appearance: none; }
+.shortcut-filter:focus-visible { outline-offset: 1px; border-radius: 999px; }
 @media (max-width: 40rem) { .shortcut-filter { max-width: none; min-height: 2.65rem; font-size: 1rem; } }
 .shortcut-filter::placeholder { color: var(--muted); opacity: 1; }
 @media (scripting: none) { .shortcut-search-wrap { display: none; } }
