@@ -2,7 +2,8 @@ import { announce } from "./a11y.js";
 
 /**
  * Live search filter for Help page sections and FAQ disclosures.
- * Auto-opens matching `<details>` items and restores prior open states when cleared.
+ * Supports multi-word matching, auto-opens matching `<details>` items,
+ * and restores prior open states when cleared.
  */
 export function initHelpFilter() {
   const input = document.querySelector(".help-filter");
@@ -27,14 +28,15 @@ export function initHelpFilter() {
 
   let announceTimer;
 
-  input.addEventListener("input", () => {
-    const q = input.value.trim().toLowerCase();
+  const applyFilter = (shouldAnnounce = true) => {
+    const raw = input.value.trim();
+    const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
 
-    if (q && !wasFiltering) {
+    if (terms.length && !wasFiltering) {
       for (const d of allDetails) savedOpen.set(d, d.open);
     }
 
-    if (!q) {
+    if (!terms.length) {
       if (glance) glance.hidden = false;
       emptyState.hidden = true;
       for (const section of sections) {
@@ -42,6 +44,7 @@ export function initHelpFilter() {
         for (const faq of section.querySelectorAll(".faq")) faq.hidden = false;
       }
       for (const d of allDetails) {
+        d.classList.remove("is-closing");
         d.hidden = false;
         if (savedOpen.has(d)) d.open = savedOpen.get(d);
       }
@@ -60,11 +63,13 @@ export function initHelpFilter() {
         .map((el) => el.textContent)
         .join(" ")
         .toLowerCase();
-      const sectionMatches = staticText.includes(q);
+      const sectionMatches = terms.every((t) => staticText.includes(t));
       let anyDetailVisible = false;
 
       for (const d of details) {
-        const matches = sectionMatches || d.textContent.toLowerCase().includes(q);
+        d.classList.remove("is-closing");
+        const detailText = d.textContent.toLowerCase();
+        const matches = sectionMatches || terms.every((t) => detailText.includes(t));
         d.hidden = !matches;
         if (matches) {
           anyDetailVisible = true;
@@ -82,19 +87,23 @@ export function initHelpFilter() {
     }
 
     if (visibleSections === 0) {
-      emptyState.textContent = `No help topics matched “${input.value.trim()}”.`;
+      emptyState.textContent = `No help topics matched “${raw}”.`;
       emptyState.hidden = false;
     } else {
       emptyState.hidden = true;
     }
 
+    if (!shouldAnnounce) return;
     clearTimeout(announceTimer);
     announceTimer = setTimeout(() => {
       announce(
         visibleSections === 0
-          ? `No help topics matched ${input.value.trim()}`
+          ? `No help topics matched ${raw}`
           : `${visibleSections} ${visibleSections === 1 ? "section" : "sections"} shown`
       );
     }, 250);
-  });
+  };
+
+  input.addEventListener("input", () => applyFilter(true));
+  if (input.value.trim()) applyFilter(false);
 }
