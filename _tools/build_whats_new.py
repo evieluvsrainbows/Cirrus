@@ -431,14 +431,73 @@ def stamp_asset_versions(text):
     return text
 
 
-def home_page(releases):
-    """The main page, with the newest release's version number and fresh asset hashes."""
-    version = html.escape(releases[0]["name"].removeprefix("Cirrus "))
+def home_page(releases, checksum_cache):
+    """Update index.html with the latest version, download size, pill, SHA-256, highlights, and asset hashes."""
+    latest = releases[0]
+    tag = latest["tag_name"]
+    version = html.escape(latest["name"].removeprefix("Cirrus "))
+    notes = parse(latest)
+    date = datetime.date.fromisoformat(latest["published_at"][:10])
+    zip_asset = next((a for a in latest.get("assets", []) if a["name"].endswith(".zip")), None)
+    sha_asset = next((a for a in latest.get("assets", []) if a["name"].endswith(".zip.sha256")), None)
+    ident = anchor(tag)
+    digest = checksum_cache.get(ident)
+
     text = HOME.read_text(encoding="utf-8")
     for pattern in (r'(<p class="meta">Version )[^<·]+?( ·)', r'("softwareVersion": ")[^"]+(")'):
         text, found = re.subn(pattern, lambda m: m[1] + version + m[2], text)
         if found != 1:
             sys.exit(f"{HOME.name}: expected one version number matching {pattern!r}, found {found}")
+
+    # Update download button with live zip size.
+    if zip_asset:
+        size = f'{zip_asset["size"] / 1_000_000:.1f} MB'
+        text = re.sub(
+            r'(<a class="button download"[^>]*>)Download the alpha(?: \([^)]+\))?(</a>)',
+            rf'\1Download the alpha ({size})\2',
+            text,
+            count=1,
+        )
+
+    # Update latest release pill.
+    meta_bits = [version]
+    if notes["build"]:
+        meta_bits.append(f'Build {notes["build"]}')
+    meta_bits.append(f'{date:%b} {date.day}')
+    pill = f'<!-- LATEST_PILL_START --><a class="latest-pill" href="whats-new/#{ident}"><span class="pill-tag">New</span> <span>{" · ".join(meta_bits)}</span> <span aria-hidden="true">→</span></a><!-- LATEST_PILL_END -->'
+    text = re.sub(r'<!-- LATEST_PILL_START -->.*?<!-- LATEST_PILL_END -->', pill, text, flags=re.S)
+
+    # Inject exact SHA-256 verification into Installing Cirrus.
+    if zip_asset and sha_asset and digest:
+        cmd = f'echo "{digest}  $HOME/Downloads/{zip_asset["name"]}" | shasum -a 256 -c'
+        verify_html = (
+            f'<!-- LATEST_VERIFY_START -->'
+            f'<p>Verify <strong>{version}</strong> against its SHA-256 checksum, or download the <a href="{html.escape(sha_asset["browser_download_url"])}">.sha256 file</a>.</p>'
+            f'<div class="code-row"><div class="code-label"><span>Checksum</span><button class="copy-mini" type="button" data-copy="cmd-sha" data-copy-label="SHA-256 checksum" hidden>Copy</button></div><div class="code"><code id="cmd-sha" tabindex="0">{digest}</code></div></div>'
+            f'<div class="code-row"><div class="code-label"><span>Terminal</span><button class="copy-mini" type="button" data-copy="cmd-checksum" data-copy-label="Verification command" hidden>Copy</button></div><div class="code"><code id="cmd-checksum" tabindex="0">{html.escape(cmd)}</code></div></div>'
+            f'<!-- LATEST_VERIFY_END -->'
+        )
+        text = re.sub(r'<!-- LATEST_VERIFY_START -->.*?<!-- LATEST_VERIFY_END -->', verify_html, text, flags=re.S)
+
+    # Inject latest highlights mini-strip above the closing CTA.
+    hl_items = HIGHLIGHTS.get(tag, [])
+    if hl_items:
+        bullets = "".join(
+            f'<li>{inline(item if isinstance(item, str) else item[0])}</li>'
+            for item in hl_items[:3]
+        )
+        strip = (
+            '<!-- LATEST_HIGHLIGHTS_START -->'
+            f'<section class="block wrap" aria-labelledby="latest-hl-h">'
+            f'<div class="card latest-strip reveal">'
+            f'<div class="latest-strip-head"><h2 id="latest-hl-h">New in {version}</h2>'
+            f'<a class="button quiet small" href="whats-new/#{ident}">Full release notes →</a></div>'
+            f'<ul class="latest-strip-list">{bullets}</ul>'
+            f'</div></section>'
+            '<!-- LATEST_HIGHLIGHTS_END -->'
+        )
+        text = re.sub(r'<!-- LATEST_HIGHLIGHTS_START -->.*?<!-- LATEST_HIGHLIGHTS_END -->', strip, text, flags=re.S)
+
     return stamp_asset_versions(text)
 
 
@@ -786,7 +845,7 @@ def main():
         OUT / "index.html": html_out,
         OUT / "feed.xml": feed(releases),
         OUT / "releases.json": releases_json(releases, checksum_cache),
-        HOME: home_page(releases),
+        HOME: home_page(releases, checksum_cache),
     }
     for static_page in (ROOT / "help" / "index.html", ROOT / "privacy" / "index.html", ROOT / "404.html"):
         if static_page.exists():

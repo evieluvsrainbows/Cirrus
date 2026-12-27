@@ -239,3 +239,19 @@ if (stages.length && typeof HTMLDialogElement === "function") {
     button.addEventListener("click", () => openLightbox(picture));
   }
 }
+
+// Live filter for the keyboard shortcuts table on the home page.
+const shortcutFilter = document.querySelector(".shortcut-filter");
+if (shortcutFilter) {
+  const rows = [...document.querySelectorAll(".keys dl > div")];
+  const sections = [...document.querySelectorAll(".keys > div, .keys .column > div")].filter((el) => el.querySelector("dl"));
+  shortcutFilter.addEventListener("input", () => {
+    const q = shortcutFilter.value.trim().toLowerCase();
+    for (const row of rows) {
+      row.hidden = Boolean(q) && !row.textContent.toLowerCase().includes(q);
+    }
+    for (const section of sections) {
+      section.hidden = [...section.querySelectorAll("dl > div")].every((r) => r.hidden);
+    }
+  });
+}

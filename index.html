@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cirrus — A Bluesky app made for the Mac</title>
-  <meta name="description" content="Cirrus is a native Bluesky client for Mac, with real menus, proper keyboard shortcuts, a sidebar and a toolbar. Free alpha for Apple silicon and macOS 15 or later.">
+  <meta name="description" content="Cirrus is a native Bluesky client for Mac, with real menus, proper keyboard shortcuts, a sidebar and a toolbar. Free alpha for Apple silicon and macOS 15 Sequoia or later.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#8fc4fb" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e2a5c" media="(prefers-color-scheme: dark)">
@@ -22,17 +22,17 @@
   <meta property="og:image:alt" content="The Cirrus app icon beside the words: A Bluesky app made for the Mac.">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Cirrus", "operatingSystem": "macOS 15 or later", "applicationCategory": "SocialNetworkingApplication", "softwareVersion": "2027.1 Alpha 4", "url": "https://evieluvsrainbows.github.io/cirrus/", "downloadUrl": "https://github.com/evieluvsrainbows/cirrus/releases/latest", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
+  {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Cirrus", "operatingSystem": "macOS 15 Sequoia or later", "applicationCategory": "SocialNetworkingApplication", "softwareVersion": "2027.1 Alpha 4", "url": "https://evieluvsrainbows.github.io/cirrus/", "downloadUrl": "https://github.com/evieluvsrainbows/cirrus/releases/latest", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
   </script>
   <link rel="alternate" type="application/atom+xml" title="Cirrus releases" href="whats-new/feed.xml">
-  <link rel="stylesheet" href="assets/style.css?v=a996384d">
-  <script src="assets/site.js?v=0817fc3b" defer></script>
+  <link rel="stylesheet" href="assets/style.css?v=67926057">
+  <script src="assets/site.js?v=765ca2f0" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="nav">
     <nav class="wrap" aria-label="Main">
-      <a class="brand" href="./"><img src="assets/favicon.png" alt="" width="28" height="28">Cirrus</a>
+      <a class="brand" href="./"><picture><source type="image/webp" srcset="assets/favicon.webp"><img src="assets/favicon.png" alt="" width="28" height="28"></picture>Cirrus</a>
       <ul>
         <li><a href="#features">Features</a></li>
         <li><a href="#shortcuts">Shortcuts</a></li>
@@ -64,10 +64,11 @@
         <h1>A Bluesky app made for the Mac.</h1>
         <p class="lede">Real menus, proper keyboard shortcuts, a sidebar and a toolbar. Cirrus behaves the way you’d expect a Mac app to.</p>
         <div class="actions">
-          <a class="button download" href="https://github.com/evieluvsrainbows/cirrus/releases/latest">Download the alpha</a>
+          <a class="button download" href="https://github.com/evieluvsrainbows/cirrus/releases/latest">Download the alpha (3.9 MB)</a>
           <button class="button share" type="button" hidden>Copy link for your Mac</button>
           <a class="button quiet" href="#features">See what it does</a>
         </div>
+        <!-- LATEST_PILL_START --><a class="latest-pill" href="whats-new/#2027-1-alpha-4"><span class="pill-tag">New</span> <span>2027.1 Alpha 4 · Build 817 · Dec 26</span> <span aria-hidden="true">→</span></a><!-- LATEST_PILL_END -->
         <p class="meta">Version 2027.1 Alpha 4 · Apple silicon · macOS 15 Sequoia or later · <a href="whats-new/">What’s new</a></p>
         <p class="early"><strong>Early alpha.</strong> No search or photo posting yet. <a href="#missing">See what’s missing</a></p>
       </div>
@@ -122,6 +123,10 @@
       </dl>
       <div class="faq">
         <details><summary>See every shortcut</summary>
+        <div class="shortcut-search-wrap">
+          <label class="unseen" for="shortcut-filter">Filter keyboard shortcuts</label>
+          <input id="shortcut-filter" class="shortcut-filter" type="search" placeholder="Filter shortcuts…" autocomplete="off" spellcheck="false">
+        </div>
         <div class="keys">
           <div class="column">
             <div><h3>Getting around</h3><dl><div><dt>Home, Notifications, Search, Saved, Profile</dt><dd><kbd><span aria-hidden="true">⌘</span><span class="unseen">Command </span></kbd><kbd>1–5</kbd></dd></div><div><dt>Back</dt><dd><kbd><span aria-hidden="true">⌘</span><span class="unseen">Command </span></kbd><kbd>[</kbd></dd></div><div><dt>Forward</dt><dd><kbd><span aria-hidden="true">⌘</span><span class="unseen">Command </span></kbd><kbd>]</kbd></dd></div><div><dt>Profile tabs</dt><dd><kbd><span aria-hidden="true">⌥</span><span class="unseen">Option </span></kbd><kbd><span aria-hidden="true">⌘</span><span class="unseen">Command </span></kbd><kbd>1–5</kbd></dd></div><div><dt>Previous tab</dt><dd><kbd><span aria-hidden="true">⇧</span><span class="unseen">Shift </span></kbd><kbd><span aria-hidden="true">⌘</span><span class="unseen">Command </span></kbd><kbd>[</kbd></dd></div><div><dt>Next tab</dt><dd><kbd><span aria-hidden="true">⇧</span><span class="unseen">Shift </span></kbd><kbd><span aria-hidden="true">⌘</span><span class="unseen">Command </span></kbd><kbd>]</kbd></dd></div><div><dt>Refresh</dt><dd><kbd><span aria-hidden="true">⌘</span><span class="unseen">Command </span></kbd><kbd>R</kbd></dd></div></dl></div>
@@ -142,8 +147,8 @@
       </ol>
       <h3 class="sub">Other options</h3>
       <div class="faq">
-        <details><summary>Use Terminal instead of steps two and three</summary><div class="inside"><p>Once Cirrus is in Applications, run this and open it as usual.</p><div class="code"><code id="cmd-quarantine" tabindex="0">xattr -dr com.apple.quarantine /Applications/Cirrus.app</code><button class="copy" type="button" data-copy="cmd-quarantine" hidden>Copy</button></div></div></details>
-        <details><summary>Check your download</summary><div class="inside"><p>Every download comes with a <em>.sha256</em> file. Put both in one folder and run this there.</p><div class="code"><code id="cmd-checksum" tabindex="0">shasum -a 256 -c Cirrus-*.zip.sha256</code><button class="copy" type="button" data-copy="cmd-checksum" hidden>Copy</button></div></div></details>
+        <details><summary>Use Terminal instead of steps two and three</summary><div class="inside"><p>Once Cirrus is in Applications, run this and open it as usual.</p><div class="code-row"><div class="code-label"><span>Terminal</span><button class="copy-mini" type="button" data-copy="cmd-quarantine" data-copy-label="Quarantine removal command" hidden>Copy</button></div><div class="code"><code id="cmd-quarantine" tabindex="0">xattr -dr com.apple.quarantine /Applications/Cirrus.app</code></div></div></div></details>
+        <details><summary>Check your download</summary><div class="inside"><!-- LATEST_VERIFY_START --><p>Verify <strong>2027.1 Alpha 4</strong> against its SHA-256 checksum, or download the <a href="https://github.com/evieluvsrainbows/cirrus/releases/download/v2027.1-alpha.4/Cirrus-2027.1-Alpha-4-817.zip.sha256">.sha256 file</a>.</p><div class="code-row"><div class="code-label"><span>Checksum</span><button class="copy-mini" type="button" data-copy="cmd-sha" data-copy-label="SHA-256 checksum" hidden>Copy</button></div><div class="code"><code id="cmd-sha" tabindex="0">e31eb9580e1587e8ba0ffcb9abb1160f8e14a7f0e4ed290e51625f0f07d6176c</code></div></div><div class="code-row"><div class="code-label"><span>Terminal</span><button class="copy-mini" type="button" data-copy="cmd-checksum" data-copy-label="Verification command" hidden>Copy</button></div><div class="code"><code id="cmd-checksum" tabindex="0">echo &quot;e31eb9580e1587e8ba0ffcb9abb1160f8e14a7f0e4ed290e51625f0f07d6176c  $HOME/Downloads/Cirrus-2027.1-Alpha-4-817.zip&quot; | shasum -a 256 -c</code></div></div><!-- LATEST_VERIFY_END --></div></details>
       </div>
       <h3 class="sub">After installing</h3>
       <div class="two">
@@ -170,6 +175,8 @@
         <details><summary>Your account</summary><ul><li>Signing in without an App Password (OAuth) <span class="tag">Planned</span></li><li>Creating an account</li><li>Changing your handle, email, password or two-factor settings</li><li>Managing App Passwords</li><li>Using more than one account at a time</li></ul></details>
       </div>
     </section>
+
+    <!-- LATEST_HIGHLIGHTS_START --><section class="block wrap" aria-labelledby="latest-hl-h"><div class="card latest-strip reveal"><div class="latest-strip-head"><h2 id="latest-hl-h">New in 2027.1 Alpha 4</h2><a class="button quiet small" href="whats-new/#2027-1-alpha-4">Full release notes →</a></div><ul class="latest-strip-list"><li>Notifications have their own page, and the sidebar counts what’s new.</li><li>The menu bar can do far more with posts and profiles.</li><li>You can report posts and accounts.</li></ul></div></section><!-- LATEST_HIGHLIGHTS_END -->
 
     <section class="block wrap" aria-labelledby="feedback-h">
       <div class="card cta reveal">
