@@ -109,10 +109,14 @@
 .versions { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-top: 1rem; border-top: 1px solid var(--line); }
 .series + .series { margin-top: .6rem; }
 .series-title { padding: .25rem .7rem .15rem; font-size: .75rem; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.versions ul { list-style: none; margin: 0; padding: 6px 0; font-size: .92rem; }
+.versions ul { list-style: none; margin: 0; padding: 6px 4px; margin-inline: -4px; font-size: .92rem; }
 .versions a { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding: .45rem .85rem; border-radius: 999px; color: var(--muted); text-decoration: none; white-space: nowrap; transition: color .15s, background-color .15s, box-shadow .15s, border-color .15s; }
-.versions .ver-label { display: inline-flex; align-items: center; gap: .38rem; }
+.versions .ver-label { position: relative; display: inline-flex; align-items: center; gap: .38rem; }
 .versions a.is-hotfix .ver-label::before { content: ""; flex: none; width: .38rem; height: .38rem; border-radius: 50%; background: light-dark(#b06500, #ffbe66); }
+@media (min-width: 56.0625rem) {
+  /* Keep every version name flush-left on desktop by placing the hotfix dot after the label. */
+  .versions a.is-hotfix .ver-label::before { order: 1; }
+}
 .versions small { font-size: .78rem; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .versions a:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); } }
 .versions a[aria-current="true"] { color: var(--accent); background: light-dark(#ffffffcc, #1e2d4db3); box-shadow: inset 0 1px 0 light-dark(#ffffff, #ffffff2e), inset 0 0 0 .5px light-dark(#0a5bd626, #7db8ff33), 0 1px 4px light-dark(#0b183014, #0000004d); font-weight: 600; }
