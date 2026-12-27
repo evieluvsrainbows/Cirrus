@@ -627,8 +627,8 @@ def page(releases, checksum_cache, allow_network=True):
   </script>
   <link rel="stylesheet" href="{asset_url("style.css")}">
   <link rel="stylesheet" href="{asset_url("whats-new.css")}">
-  <script src="{asset_url("site.js")}" defer></script>
-  <script src="{asset_url("whats-new.js")}" defer></script>
+  <script type="module" src="{asset_url("site.js")}"></script>
+  <script type="module" src="{asset_url("whats-new.js")}"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the release notes</a>
@@ -886,7 +886,22 @@ def fetch_releases(url=API):
     return items
 
 
+def bundle_css():
+    """Concatenate modular CSS partials into assets/style.css and assets/whats-new.css."""
+    css_root = ROOT / "assets" / "css"
+    bundles = [
+        (sorted(css_root.glob("*.css")), ROOT / "assets" / "style.css"),
+        (sorted((css_root / "whats-new").glob("*.css")), ROOT / "assets" / "whats-new.css"),
+    ]
+    for sources, target in bundles:
+        if not sources:
+            continue
+        combined = "".join(p.read_text(encoding="utf-8") for p in sources)
+        target.write_text(combined, encoding="utf-8")
+
+
 def main():
+    bundle_css()
     from_file = len(sys.argv) > 1
     if from_file:
         data = json.loads(Path(sys.argv[1]).read_text())
