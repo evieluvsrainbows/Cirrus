@@ -101,6 +101,8 @@ p { margin: 0; text-wrap: pretty; }
   body { display: flow-root; isolation: isolate; background: linear-gradient(var(--bg), var(--bg)); }
   .nav { top: var(--float); width: min(100% - 2 * var(--gutter) + 1rem, var(--wrap)); margin: var(--float) auto 0; }
   .nav .wrap { width: auto; padding-inline: .9rem; margin: 0; }
+  .nav .wrap > ul { background: none; box-shadow: none; padding: 0; }
+  .nav .wrap > ul a { min-height: 2.25rem; padding-block: .38rem; }
   .nav::before { inset: 0; border: 1px solid var(--line); box-shadow: var(--glass-rim), var(--shadow); }
   .nav::before, .menu::after { border-radius: 999px; }
   .nav .menu ul { inset-inline: 0; }
@@ -380,7 +382,12 @@ h4 { margin: 0; font-size: 1.05rem; line-height: 1.2; letter-spacing: -.01em; }
   .copy { min-height: 2.75rem; padding-inline: 1rem; }
   .brand { min-height: 2.75rem; }
   .button.small, .nav .button.small { min-height: 2.75rem; }
-  .nav .wrap > ul a { padding-block: .65rem; }
+  .nav .wrap > ul a { padding-block: .42rem; }
+}
+@media (min-width: 56.0625rem) {
+  .handheld .nav .wrap { grid-template-columns: auto 1fr; }
+  .handheld .nav .wrap > ul { justify-self: end; }
+  .handheld .nav-end { display: none; }
 }
 
 /* Disclosure lists: grouped into one unified glass panel matching What's New. */
