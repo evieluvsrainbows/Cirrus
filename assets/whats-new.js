@@ -714,7 +714,7 @@ function syncToggleAll() {
   toggleAll.hidden = shown.length === 0;
   if (!shown.length) return;
   const allOpen = shown.every((g) => g.open);
-  toggleAll.textContent = allOpen ? "Collapse all" : "Expand all";
+  toggleAll.textContent = allOpen ? "Collapse all releases" : "Expand all releases";
   toggleAll.setAttribute("aria-pressed", String(allOpen));
 }
 

@@ -106,7 +106,7 @@
 .hotfix-toggle:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 1px; }
 .rail-actions { display: flex; justify-content: flex-start; margin-top: .6rem; }
 .toggle-all { width: 100%; }
-.versions { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.versions { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-top: 1rem; border-top: 1px solid var(--line); }
 .series + .series { margin-top: .6rem; }
 .series-title { padding: .25rem .7rem .15rem; font-size: .75rem; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .versions ul { list-style: none; margin: 0; padding: 6px 0; font-size: .92rem; }
@@ -124,7 +124,13 @@
 .release:not(.latest) { content-visibility: auto; contain-intrinsic-size: auto 450px; }
 /* Links to a release land on its name, not on the space above it. */
 .release:not([hidden]) ~ .release { margin-top: var(--gap); padding-top: var(--gap); scroll-margin-top: calc(1.25rem - var(--gap)); border-top: 1px solid var(--line); }
-.release > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 1.5rem; }
+.release > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 1.25rem; }
+@container (min-width: 40rem) {
+  .release > header { flex-wrap: nowrap; align-items: flex-start; }
+  .release > header > div { min-width: 0; }
+  .release > header .links { flex: none; flex-wrap: nowrap; padding-top: .35rem; }
+  .latest h2 { font-size: clamp(1.9rem, 3.8vw, 2.35rem); }
+}
 .release h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; font-size: clamp(1.5rem, 3.5vw, 1.8rem); }
 .latest h2 { font-size: clamp(2rem, 5vw, 2.75rem); }
 .release h2 a { color: inherit; text-decoration: none; }
@@ -231,7 +237,7 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
   /* Each release card already has its own Expand/Collapse toggle on mobile. */
   .rail-actions { display: none; }
   /* The versions run off the edge of the screen with a soft fade and snap smoothly. */
-  .versions { margin: .85rem calc(-1 * var(--gutter)) 0; overflow: auto hidden; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); -webkit-mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 2.25rem), transparent); mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 2.25rem), transparent); }
+  .versions { margin: .85rem calc(-1 * var(--gutter)) 0; padding-top: 0; border-top: 0; overflow: auto hidden; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); -webkit-mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 2.25rem), transparent); mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 2.25rem), transparent); }
   .series { display: contents; }
   .series-title { display: none; }
   .versions ul { display: flex; gap: .45rem; width: max-content; padding: 6px var(--gutter); }

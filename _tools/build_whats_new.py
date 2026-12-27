@@ -694,7 +694,7 @@ def page(releases, checksum_cache, allow_network=True):
           </div>
         </form>
         <div class="rail-actions">
-          <button class="button quiet small toggle-all" type="button" hidden>Expand all</button>
+          <button class="button quiet small toggle-all" type="button" hidden>Expand all releases</button>
         </div>
       </search>
       <nav class="versions" aria-label="Versions">
