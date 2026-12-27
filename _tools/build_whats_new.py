@@ -406,8 +406,21 @@ def article(release, latest, index, checksum_cache, allow_network=True):
 
 def toc_item(release):
     date = datetime.date.fromisoformat(release["published_at"][:10])
-    name = html.escape(release["name"].removeprefix("Cirrus "))
-    return f'<li><a href="#{anchor(release["tag_name"])}">{name} <small><time datetime="{date}">{date:%b} {date.day}</time></small></a></li>'
+    notes = parse(release)
+    kind_type = release_type(release, notes)
+    full_name = release["name"].removeprefix("Cirrus ")
+    m = TAG.fullmatch(release["tag_name"])
+    series_prefix = m[1] if m else ""
+    if series_prefix and full_name.startswith(series_prefix + " "):
+        short = full_name.removeprefix(series_prefix + " ")
+        label_html = f'<span class="ver-series">{html.escape(series_prefix)} </span>{html.escape(short)}'
+    else:
+        label_html = html.escape(full_name)
+    cls = ' class="is-hotfix"' if kind_type == "hotfix" else ""
+    return (
+        f'<li><a href="#{anchor(release["tag_name"])}"{cls} aria-label="{html.escape(full_name)}, {date:%B} {date.day}">'
+        f'<span class="ver-label">{label_html}</span> <small><time datetime="{date}">{date:%b} {date.day}</time></small></a></li>'
+    )
 
 
 def stamp_asset_versions(text):
