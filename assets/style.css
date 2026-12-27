@@ -368,6 +368,9 @@ h4 { margin: 0; font-size: 1.05rem; line-height: 1.2; letter-spacing: -.01em; }
 .faq { overflow: clip; display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--glass-rim), 0 4px 16px -8px light-dark(#0b183014, #00000059); }
 .faq > details { background: none; border: 0; border-radius: 0; box-shadow: none; }
 .faq > details + details { border-top: 1px solid var(--line); }
+.faq > details > summary { transition: background-color .22s ease; }
+.faq > details[open]:not(.is-closing) > summary { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+.faq > details > summary:focus-visible { outline-offset: -3px; border-radius: 16px; }
 details { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--glass-rim), 0 4px 16px -8px light-dark(#0b183014, #00000059); }
 summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.3rem; font-weight: 600; }
 summary::-webkit-details-marker { display: none; }
@@ -453,7 +456,7 @@ footer .footer-grid { display: grid; grid-template-columns: minmax(14rem, 1.8fr)
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .button, .copy, .copy-mini, .nav li a, .doc-rail a, .footer-col a, .menu path, .menu::after, .menu ul, body::after, .card, .latest-pill, .keys dl > div { transition: none; }
+  .button, .copy, .copy-mini, .nav li a, .doc-rail a, .footer-col a, .menu path, .menu::after, .menu ul, body::after, .card, .latest-pill, .keys dl > div, .faq > details > summary { transition: none; }
   .button:hover, .button:active, .copy:active, .latest-pill:hover, :is(.grid, .steps) .card:hover { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
