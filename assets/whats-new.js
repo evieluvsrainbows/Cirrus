@@ -314,6 +314,28 @@ const kinds = filter.querySelector("fieldset");
 const options = [...kinds.querySelectorAll("label")];
 let drag, dragEnded = -Infinity;
 
+// Subtle haptic tick: Vibration API on Android Chrome, hidden <input switch> fallback on iOS 17.4+ Safari.
+const canVibrate = typeof navigator.vibrate === "function";
+let hapticLabel;
+if (!canVibrate && matchMedia("(pointer: coarse)").matches) {
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.setAttribute("switch", "");
+  input.tabIndex = -1;
+  input.setAttribute("aria-hidden", "true");
+  hapticLabel = document.createElement("label");
+  hapticLabel.className = "unseen";
+  hapticLabel.setAttribute("aria-hidden", "true");
+  hapticLabel.append(input);
+  document.body.append(hapticLabel);
+}
+function haptic(ms = 8, fromTap = false) {
+  try {
+    if (canVibrate) navigator.vibrate(ms);
+    else if (fromTap && hapticLabel) hapticLabel.click();
+  } catch { /* ignore unsupported haptic errors */ }
+}
+
 const chosen = () => options.findIndex((option) => option.control.checked);
 const across = (event, left = kinds.getBoundingClientRect().left) => event.clientX - left;
 let dragFrame = 0, pendingX = 0, catchTimer;
@@ -344,7 +366,11 @@ function follow(x) {
   const from = spots[next - 1], to = spots[next];
   const progress = (center - from.center) / (to.center - from.center);
   place({ center, width: from.width + (to.width - from.width) * progress });
-  drag.over = progress < .5 ? next - 1 : next;
+  const over = progress < .5 ? next - 1 : next;
+  if (over !== drag.over) {
+    if (drag.over !== undefined) haptic(6);
+    drag.over = over;
+  }
   options.forEach((option, i) => option.classList.toggle("over", i === drag.over));
 }
 
@@ -436,6 +462,7 @@ filter.addEventListener("submit", (event) => {
 filter.addEventListener("input", (event) => {
   const isTyping = event.target === filter.elements.find;
   if (!isTyping) {
+    haptic(8, true);
     // Kick off the thumb slide immediately before DOM filtering runs on the next frame.
     settle();
     cancelAnimationFrame(applyFrame);
