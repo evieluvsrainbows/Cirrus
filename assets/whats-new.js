@@ -314,25 +314,12 @@ const kinds = filter.querySelector("fieldset");
 const options = [...kinds.querySelectorAll("label")];
 let drag, dragEnded = -Infinity;
 
-// Subtle haptic tick: Vibration API on Android Chrome, hidden <input switch> fallback on iOS 17.4+ Safari.
+// Subtle haptic tick on browsers supporting the Vibration API (e.g. Android Chrome).
 const canVibrate = typeof navigator.vibrate === "function";
-let hapticLabel;
-if (!canVibrate && matchMedia("(pointer: coarse)").matches) {
-  const input = document.createElement("input");
-  input.type = "checkbox";
-  input.setAttribute("switch", "");
-  input.tabIndex = -1;
-  input.setAttribute("aria-hidden", "true");
-  hapticLabel = document.createElement("label");
-  hapticLabel.className = "unseen";
-  hapticLabel.setAttribute("aria-hidden", "true");
-  hapticLabel.append(input);
-  document.body.append(hapticLabel);
-}
-function haptic(ms = 8, fromTap = false) {
+function haptic(ms = 8) {
+  if (!canVibrate) return;
   try {
-    if (canVibrate) navigator.vibrate(ms);
-    else if (fromTap && hapticLabel) hapticLabel.click();
+    navigator.vibrate(ms);
   } catch { /* ignore unsupported haptic errors */ }
 }
 
@@ -462,7 +449,7 @@ filter.addEventListener("submit", (event) => {
 filter.addEventListener("input", (event) => {
   const isTyping = event.target === filter.elements.find;
   if (!isTyping) {
-    haptic(8, true);
+    haptic(8);
     // Kick off the thumb slide immediately before DOM filtering runs on the next frame.
     settle();
     cancelAnimationFrame(applyFrame);
