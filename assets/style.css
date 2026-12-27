@@ -125,12 +125,13 @@ p { margin: 0; text-wrap: pretty; }
       @keyframes sky-search-dim { from { background-color: color-mix(in srgb, var(--sky-top), light-dark(#0b1830, #03060f) var(--search-dim)); } }
     }
   }
-  /* Dim the whole page behind open dialogs rather than a fixed ::backdrop, so Safari doesn't paint solid bars. */
+  /* Dim the whole page behind open menus and non-modal dialogs so Safari keeps its floating bars transparent. */
   body { position: relative; }
-  body::after { content: ""; position: absolute; inset: 0; z-index: 9; background: var(--scrim); pointer-events: none; opacity: 0; visibility: hidden; }
+  body::after { content: ""; position: absolute; inset: 0; z-index: 9; background: var(--scrim); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility .22s allow-discrete; }
   body:has(dialog.lightbox[open]:not(.is-closing))::after { background: light-dark(#0b1830b8, #03060fd6); opacity: 1; visibility: visible; }
   body:has(dialog.search-help[open]:not(.is-closing))::after { background: light-dark(#0b183044, #03060f88); opacity: 1; visibility: visible; }
-  dialog.lightbox::backdrop, dialog.search-help::backdrop { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  html:has(:is(dialog.lightbox, dialog.search-help)[open]:not(.is-closing)) { cursor: pointer; }
+  body:has(:is(dialog.lightbox, dialog.search-help)[open]:not(.is-closing)) :is(main, footer, .rail, .doc-rail, .intro, .nav) { pointer-events: none; user-select: none; -webkit-user-select: none; }
 }
 
 /* Buttons */
@@ -195,13 +196,20 @@ section.block { padding-block: clamp(3.5rem, 8vw, 6.5rem) 0; }
   .zoom-trigger:hover .zoom-hint { opacity: 1; transform: scale(1); }
 }
 .zoom-trigger:focus-visible .zoom-hint { opacity: 1; transform: scale(1); }
-dialog.lightbox { box-sizing: border-box; inset: 0; max-width: none; max-height: none; width: 100%; height: 100%; margin: 0; padding: max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-top)) max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-right)) max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-bottom)) max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-left)); border: 0; background: transparent; color: var(--ink); overflow: auto; }
+/* Non-modal dialogs use a full-page body::after scrim (not ::backdrop) so iOS Safari keeps its floating bars transparent. */
+body { position: relative; }
+body::after { content: ""; position: absolute; inset: 0; z-index: 9; background: var(--scrim); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility .22s allow-discrete; }
+body:has(dialog.lightbox[open]:not(.is-closing))::after { background: light-dark(#0b1830b8, #03060fd6); opacity: 1; visibility: visible; }
+body:has(dialog.search-help[open]:not(.is-closing))::after { background: light-dark(#0b183044, #03060f88); opacity: 1; visibility: visible; }
+body:has(:is(dialog.lightbox, dialog.search-help)[open]:not(.is-closing)) :is(main, footer, .rail, .doc-rail, .intro, .nav) { pointer-events: none; user-select: none; -webkit-user-select: none; }
+@media (prefers-reduced-motion: reduce) { body::after { transition: none; } }
+dialog.lightbox { box-sizing: border-box; position: fixed; inset: calc(env(safe-area-inset-top) + 1rem) max(1rem, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 1rem) max(1rem, env(safe-area-inset-left)); z-index: 50; max-width: none; max-height: none; width: auto; height: auto; margin: 0; padding: clamp(.5rem, 2vw, 1.5rem); border: 0; background: transparent; color: var(--ink); overflow: auto; }
 dialog.lightbox[open] { display: grid; place-items: center; }
-dialog.lightbox::backdrop { background: light-dark(#0b1830b8, #03060fd6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+dialog.lightbox::backdrop { display: none; }
 .lightbox-frame { position: relative; display: grid; justify-items: center; gap: .9rem; max-width: min(94vw, 68rem); margin: auto; }
-.lightbox-frame img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 8rem); object-fit: contain; filter: drop-shadow(0 24px 48px #00000059); }
+.lightbox-frame img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 8rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); object-fit: contain; filter: drop-shadow(0 24px 48px #00000059); }
 .lightbox-caption { max-width: 46rem; margin: 0; text-align: center; font-size: .92rem; line-height: 1.45; color: #eef4ffeb; text-wrap: pretty; }
-.lightbox-close { position: absolute; top: max(1rem, env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right)); z-index: 2; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%; border: 1px solid #ffffff33; background: #121a2ccc; color: #eef4ff; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); cursor: pointer; transition: background-color .15s, transform .15s; }
+.lightbox-close { position: fixed; top: calc(env(safe-area-inset-top) + 1rem); right: max(1rem, env(safe-area-inset-right)); z-index: 51; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%; border: 1px solid #ffffff33; background: #121a2ccc; color: #eef4ff; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); cursor: pointer; transition: background-color .15s, transform .15s; }
 .lightbox-close svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 @media (hover: hover) { .lightbox-close:hover { background: #1c2842e6; transform: scale(1.04); } }
 .lightbox-close:active { transform: scale(.96); }

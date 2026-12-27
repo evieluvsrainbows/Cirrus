@@ -574,9 +574,11 @@ const searchHelpBtn = document.querySelector(".search-help-btn");
 const searchHelp = document.getElementById("search-help");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let searchHelpTimer;
+let restoreSearchHelpFocus = true;
 
-function closeSearchHelp() {
+function closeSearchHelp(restoreFocus = true) {
   if (!searchHelp?.open) return;
+  restoreSearchHelpFocus = restoreFocus;
   if (reducedMotion.matches) {
     clearTimeout(searchHelpTimer);
     searchHelp.classList.remove("is-closing");
@@ -597,8 +599,11 @@ function toggleSearchHelp(force) {
   if (shouldOpen && !searchHelp.open) {
     clearTimeout(searchHelpTimer);
     searchHelp.classList.remove("is-closing");
-    searchHelp.showModal();
+    searchHelp.setAttribute("aria-modal", "true");
+    // Use non-modal show() so iOS Safari keeps floating status/toolbars transparent.
+    searchHelp.show();
     searchHelpBtn?.setAttribute("aria-expanded", "true");
+    searchHelp.querySelector(".search-help-close")?.focus({ preventScroll: true });
   } else if (!shouldOpen && searchHelp.open) {
     closeSearchHelp();
   }
@@ -618,7 +623,7 @@ if (searchHelp && searchHelpBtn) {
     }
     const example = event.target.closest("[data-example]");
     if (!example) return;
-    closeSearchHelp();
+    closeSearchHelp(false);
     filter.elements.find.value = example.dataset.example;
     filter.elements.kind.value = "all";
     apply({ immediateStatus: true });
@@ -627,7 +632,24 @@ if (searchHelp && searchHelpBtn) {
   searchHelp.addEventListener("close", () => {
     clearTimeout(searchHelpTimer);
     searchHelp.classList.remove("is-closing");
+    searchHelp.removeAttribute("aria-modal");
     searchHelpBtn.setAttribute("aria-expanded", "false");
+    if (restoreSearchHelpFocus) searchHelpBtn.focus({ preventScroll: true });
+    restoreSearchHelpFocus = true;
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && searchHelp.open) {
+      event.preventDefault();
+      closeSearchHelp();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!searchHelp.open || searchHelp.classList.contains("is-closing")) return;
+    if (searchHelp.contains(event.target) || event.target.closest?.(".search-help-btn")) return;
+    event.preventDefault();
+    closeSearchHelp();
   });
 
   // Hold the page still behind the open dialog while letting the card itself scroll.

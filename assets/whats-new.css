@@ -256,9 +256,9 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
 .filtering main { min-height: 100dvh; }
 ::highlight(found) { background-color: light-dark(#ffe08a, #7a5a00); color: light-dark(#0b1830, #ffffff); }
 
-/* Search tips dialog */
-dialog.search-help { box-sizing: border-box; width: min(calc(100vw - 2 * var(--gutter)), 29rem); max-width: none; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin: auto; padding: 0; border: 0; background: transparent; color: var(--ink); overflow: visible; }
-dialog.search-help::backdrop { background: light-dark(#0b183044, #03060f88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+/* Search tips dialog (non-modal so iOS Safari keeps floating bars transparent) */
+dialog.search-help { box-sizing: border-box; position: fixed; top: calc(env(safe-area-inset-top) + 1rem); bottom: calc(env(safe-area-inset-bottom) + 1rem); left: 0; right: 0; z-index: 50; width: min(calc(100vw - 2 * var(--gutter)), 29rem); max-width: none; height: fit-content; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin: auto; padding: 0; border: 0; background: transparent; color: var(--ink); overflow: visible; }
+dialog.search-help::backdrop { display: none; }
 .search-help-card { display: grid; gap: .85rem; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; padding: 1.15rem 1.25rem 1.1rem; background: color-mix(in srgb, var(--solid) 88%, transparent); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--glass-rim), var(--shadow); backdrop-filter: blur(24px) saturate(165%); -webkit-backdrop-filter: blur(24px) saturate(165%); }
 .search-help-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
 .search-help-head h2 { font-size: 1.12rem; font-weight: 650; letter-spacing: -.015em; }
