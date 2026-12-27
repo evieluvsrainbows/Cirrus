@@ -97,12 +97,14 @@ mark();
 // 2. Search & Kind Filtering
 // =============================================================================
 //
-// Matching semantics:
-//   - Every whitespace-separated word in the search query must appear (AND logic).
+//   - Every positive term (word or quoted `"exact phrase"`) must match (AND logic).
+//   - Negated terms (`-word` or `-"phrase"`) exclude matching items/topics.
+//   - Matching is case-, quote-, diacritic-, and Mac-shortcut-insensitive
+//     (e.g. `cmd+c`, `⌘c`, and `command-c` all match `Command-C`).
+//   - Release metadata (version name, build number, date, summary) is indexed too.
 //   - A topic whose `<h4>` heading or intro `<p>` text matches by itself is shown
-//     in full (including all of its `<li>` items).
-//   - Individual `<li>` items match against the combined topic heading + item text.
-//   - Typographic curly quotes are folded to ASCII quotes for painless matching.
+//     in full (unless excluded by a negated term).
+//   - Individual `<li>` items match against combined topic heading + item text.
 
 /** @type {HTMLFormElement} */
 const filter = document.querySelector(".filter");
@@ -110,8 +112,14 @@ const filter = document.querySelector(".filter");
 /** @type {HTMLElement} Polite `role="status"` element announcing filter results. */
 const summary = document.querySelector(".results p");
 
+/** @type {HTMLButtonElement | null} One-tap recovery button shown when another kind has matches. */
+const searchAll = document.querySelector(".results .search-all");
+
 /** @type {HTMLButtonElement} "Show everything" reset button shown while filtering. */
-const everything = document.querySelector(".results button");
+const everything = document.querySelector(".results button:not(.search-all)");
+
+/** @type {HTMLElement | null} Suggested search chips shown when a query returns zero matches. */
+const quickChips = document.querySelector(".quick-chips");
 
 /** Allowed values for the `?kind=` URL query parameter. */
 const validKinds = new Set(["all", "new", "better", "fixed", "try"]);
@@ -135,13 +143,65 @@ const kindNames = {
 const plural = (n, [one, many]) => `${n} ${n === 1 ? one : many}`;
 
 /**
- * Normalizes typographic quotes and letter casing for case- and quote-insensitive
- * substring matching.
+ * Normalizes typographic quotes, diacritics, and letter casing for matching.
  *
  * @param {string} text - Raw text to normalize.
  * @returns {string}
  */
-const plain = (text) => text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').toLowerCase();
+const plain = (text) => text
+  .replace(/[\u2018\u2019]/g, "'")
+  .replace(/[\u201c\u201d]/g, '"')
+  .normalize("NFD")
+  .replace(/\p{Diacritic}/gu, "")
+  .toLowerCase();
+
+/**
+ * Normalizes text for search indexing and query matching by also folding Mac
+ * shortcut symbols/aliases (`⌘`/`cmd` → `command`, `⇧` → `shift`, etc.) and
+ * replacing separator punctuation (`-`, `+`) with spaces.
+ *
+ * @param {string} text - Raw text or query term.
+ * @returns {string}
+ */
+const searchable = (text) => plain(text)
+  .replace(/⌘/g, " command ")
+  .replace(/⇧/g, " shift ")
+  .replace(/⌥/g, " option ")
+  .replace(/⌃/g, " control ")
+  .replace(/\bcmd\b/g, "command")
+  .replace(/\bopt\b/g, "option")
+  .replace(/\bctrl\b/g, "control")
+  .replace(/[-+]/g, " ")
+  .replace(/\s+/g, " ")
+  .trim();
+
+/**
+ * Parses a raw search string into positive terms, negated terms, and highlight terms.
+ * Supports `"quoted phrases"` and `-negation` (`-word`, `-"phrase"`).
+ *
+ * @param {string} raw - Raw trimmed search input value.
+ * @returns {{ include: string[], exclude: string[], highlight: string[] }}
+ */
+function parseQuery(raw) {
+  const include = [], exclude = [], highlight = [];
+  const tokenPattern = /(-?)"([^"]+)"|(-?\S+)/g;
+  let match;
+  while ((match = tokenPattern.exec(raw))) {
+    const isNegated = (match[1] || "").startsWith("-") || (!match[2] && match[3].startsWith("-"));
+    const body = match[2] ?? (isNegated ? match[3].slice(1) : match[3]);
+    const term = searchable(body);
+    if (!term) continue;
+    if (isNegated) {
+      exclude.push(term);
+    } else {
+      include.push(term);
+      // Keep plain normalized terms for highlighting; allow 1-char symbols/quoted chars.
+      const hi = plain(body).trim();
+      if (hi && (hi.length >= 2 || Boolean(match[2]) || /[^\w\s]/.test(hi))) highlight.push(hi);
+    }
+  }
+  return { include, exclude, highlight };
+}
 
 /**
  * Normalizes a string with `plain()` while recording a UTF-16 index map back to
@@ -177,17 +237,45 @@ function normalizeWithOffsets(raw) {
  */
 const groups = releases.map((release) => ({
   release,
+  meta: searchable([
+    release.querySelector("h2 a")?.textContent,
+    release.querySelector("header .meta")?.textContent,
+    release.querySelector(".summary")?.textContent,
+  ].filter(Boolean).join(" ")),
   groups: [...release.querySelectorAll(".group")].map((group) => ({
     group,
     count: group.querySelector(".count"),
     total: group.querySelector(".count")?.textContent,
     topics: [...group.querySelectorAll(".topic")].map((topic) => ({
       topic,
-      about: plain([...topic.querySelectorAll("h4, p")].map((e) => e.textContent).join(" ")),
-      items: [...topic.querySelectorAll("li")].map((item) => ({ item, text: plain(`${topic.querySelector("h4")?.textContent ?? ""} ${item.textContent}`) })),
+      about: searchable([...topic.querySelectorAll("h4, p")].map((e) => e.textContent).join(" ")),
+      items: [...topic.querySelectorAll("li")].map((item) => ({ item, text: searchable(`${topic.querySelector("h4")?.textContent ?? ""} ${item.textContent}`) })),
     })),
   })),
 }));
+
+/** Index of the currently focused match for `Enter` / `Shift+Enter` stepping. */
+let matchCursor = -1;
+
+/** Clears the `.current-match` highlight from the previously stepped match. */
+function clearMatchFocus() {
+  document.querySelector(".current-match")?.classList.remove("current-match");
+}
+
+/**
+ * Steps forward or backward through visible matching items inside open groups.
+ *
+ * @param {1 | -1} direction - `1` for next match, `-1` for previous match.
+ */
+function jumpToMatch(direction = 1) {
+  const candidates = [...document.querySelectorAll(".release:not([hidden]) .group[open] .topic:not([hidden]) li:not([hidden])")];
+  if (!candidates.length) return;
+  clearMatchFocus();
+  matchCursor = (matchCursor + direction + candidates.length) % candidates.length;
+  const target = candidates[matchCursor];
+  target.classList.add("current-match");
+  target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
+}
 
 /** @type {Map<HTMLDetailsElement, boolean> | undefined} Snapshot of open states prior to filtering. */
 let before;
@@ -281,29 +369,37 @@ let applyFrame = 0;
  * @param {{ updateUrl?: boolean, immediateStatus?: boolean }} [options]
  */
 function apply({ updateUrl = true, immediateStatus = true } = {}) {
-  // Cancel any deferred frame scheduled by a preceding pill tap so it can't overwrite this run.
+  // Cancel any pending debounced keystroke or deferred pill-tap frame so neither can overwrite this run.
+  clearTimeout(typeTimer);
   cancelAnimationFrame(applyFrame);
   applyFrame = 0;
 
   const query = filter.elements.find.value.trim();
   const kind = filter.elements.kind.value;
-  const words = plain(query).split(/\s+/).filter(Boolean);
-  activeWords = words;
-  const matches = (text) => words.every((word) => text.includes(word));
-  const active = words.length > 0 || kind !== "all";
+  const { include, exclude, highlight } = parseQuery(query);
+  const hasQuery = include.length > 0 || exclude.length > 0;
+  activeWords = highlight;
+  matchCursor = -1;
+  clearMatchFocus();
+
+  const matches = (text) => include.every((term) => text.includes(term)) && exclude.every((term) => !text.includes(term));
+  const active = hasQuery || kind !== "all";
   const starting = active && !before;
   if (active) before ??= new Map(groups.flatMap((r) => r.groups.map(({ group }) => [group, group.open])));
   document.documentElement.classList.toggle("filtering", active);
 
   let foundChanges = 0, foundTry = 0;
-  for (const { release, groups: inRelease } of groups) {
+  const kindCounts = { all: 0, new: 0, better: 0, fixed: 0, try: 0 };
+
+  for (const { release, meta, groups: inRelease } of groups) {
+    const metaMatch = include.length > 0 && matches(meta);
     let any = false;
     for (const { group, count, total, topics } of inRelease) {
       let shown = 0, inGroup = 0;
       const groupKind = group.dataset.kind;
       const wanted = kind === "all" || groupKind === kind;
       for (const { topic, about, items } of topics) {
-        const whole = matches(about);
+        const whole = metaMatch || matches(about);
         let inTopic = 0;
         for (const { item, text } of items) {
           item.hidden = !(whole || matches(text));
@@ -313,11 +409,15 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
         if (!topic.hidden) shown++;
         inGroup += inTopic;
       }
+      if (shown) {
+        kindCounts[groupKind] += inGroup || shown;
+        kindCounts.all += inGroup || shown;
+      }
       const wasHidden = group.hidden;
       group.hidden = !(wanted && shown);
       if (count) {
-        if (words.length && inGroup === 0 && shown > 0) count.textContent = plural(shown, ["matching note", "matching notes"]);
-        else count.textContent = words.length ? `${inGroup} of ${total}` : total;
+        if (hasQuery && inGroup === 0 && shown > 0) count.textContent = plural(shown, ["matching note", "matching notes"]);
+        else count.textContent = hasQuery ? `${inGroup} of ${total}` : total;
       }
       if (group.hidden) continue;
       any = true;
@@ -336,11 +436,29 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
     before = undefined;
   }
 
+  // Update per-kind match badges and dim empty tabs while a search query is active.
+  for (const option of options) {
+    const val = option.control.value;
+    const n = kindCounts[val] ?? 0;
+    option.classList.toggle("is-empty", hasQuery && n === 0);
+    if (hasQuery) option.setAttribute("data-count", String(n));
+    else option.removeAttribute("data-count");
+  }
+
+  // Offer one-tap recovery when the selected kind has no matches but other kinds do.
+  const currentEmpty = (kind === "try" ? foundTry : foundChanges) === 0;
+  if (searchAll) {
+    const canRecover = hasQuery && kind !== "all" && currentEmpty && kindCounts.all > 0;
+    searchAll.hidden = !canRecover;
+    if (canRecover) searchAll.textContent = `Search all kinds (${kindCounts.all})`;
+  }
+  if (quickChips) quickChips.hidden = !(hasQuery && kindCounts.all === 0);
+
   settle();
   setStatus(statusText(active, query, kind, foundChanges, foundTry), immediateStatus);
   everything.hidden = !active;
   if (updateUrl) syncUrl(query, kind);
-  paint(words);
+  paint(highlight);
   syncToggleAll();
   queue();
 }
@@ -361,24 +479,35 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
 function paint(words) {
   if (!CSS.highlights) return;
   CSS.highlights.delete("found");
-  const highlightable = words.filter((word) => word.length >= 2);
-  if (!highlightable.length) return;
+  if (!words.length) return;
   const marks = new Highlight();
   for (const element of document.querySelectorAll(".release:not([hidden]) .group[open] .topic:not([hidden]) :is(h4, p, li:not([hidden]))")) {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
       const { text, offsets } = normalizeWithOffsets(node.data);
-      for (const word of highlightable) {
+      const spans = [];
+      for (const word of words) {
         for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + word.length)) {
           const start = offsets ? offsets[at] : at;
           const end = offsets ? offsets[Math.min(at + word.length, offsets.length - 1)] : at + word.length;
-          if (end <= start || end > node.data.length) continue;
-          const range = new Range();
-          range.setStart(node, start);
-          range.setEnd(node, end);
-          marks.add(range);
+          if (end > start && end <= node.data.length) spans.push([start, end]);
         }
+      }
+      if (!spans.length) continue;
+      // Sort and merge overlapping/adjacent intervals to prevent double-opacity tinting.
+      spans.sort((a, b) => a[0] - b[0]);
+      const merged = [spans[0]];
+      for (let i = 1; i < spans.length; i++) {
+        const last = merged.at(-1);
+        if (spans[i][0] <= last[1]) last[1] = Math.max(last[1], spans[i][1]);
+        else merged.push(spans[i]);
+      }
+      for (const [start, end] of merged) {
+        const range = new Range();
+        range.setStart(node, start);
+        range.setEnd(node, end);
+        marks.add(range);
       }
     }
   }
@@ -508,11 +637,15 @@ document.addEventListener("keydown", (event) => {
 });
 
 // Press `Escape` inside a non-empty search box to clear the query immediately.
+// Press `Enter` / `Shift+Enter` on desktop to step through matching items.
 filter.elements.find.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && filter.elements.find.value) {
     event.preventDefault();
     filter.elements.find.value = "";
     apply({ immediateStatus: true });
+  } else if (event.key === "Enter" && matchMedia("(hover: hover)").matches && filter.elements.find.value.trim()) {
+    event.preventDefault();
+    jumpToMatch(event.shiftKey ? -1 : 1);
   }
 });
 
@@ -748,8 +881,12 @@ filter.addEventListener("submit", (event) => {
   filter.elements.find.blur();
 });
 
+/** Debounce timer for text typing so rapid keystrokes stay smooth on mobile. */
+let typeTimer;
+
 filter.addEventListener("input", (event) => {
   const isTyping = event.target === filter.elements.find;
+  clearTimeout(typeTimer);
   if (!isTyping) {
     haptic(8);
     // Start the thumb slide immediately before DOM filtering runs on the next frame.
@@ -759,20 +896,43 @@ filter.addEventListener("input", (event) => {
       applyFrame = 0;
       apply({ immediateStatus: true });
     });
+  } else if (!filter.elements.find.value.trim()) {
+    apply({ immediateStatus: true });
   } else {
-    apply({ immediateStatus: false });
+    typeTimer = setTimeout(() => apply({ immediateStatus: false }), 80);
   }
   // On desktop, jump back up to the top of the filtered results if scrolled past them.
   const main = document.getElementById("main");
   if (matchMedia("(min-width: 56.0625rem)").matches && main.getBoundingClientRect().top < 0) main.scrollIntoView({ behavior: "instant" });
 });
 
+if (searchAll) {
+  searchAll.addEventListener("click", () => {
+    filter.elements.kind.value = "all";
+    apply({ immediateStatus: true });
+  });
+}
+
+if (quickChips) {
+  quickChips.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-suggest]");
+    if (!chip) return;
+    filter.elements.find.value = chip.dataset.suggest;
+    filter.elements.kind.value = "all";
+    apply({ immediateStatus: true });
+  });
+}
+
 everything.addEventListener("click", () => {
   clear();
   // Return focus to the filter bar after the button hides. Avoid focusing the text
   // input on touchscreens so the software keyboard doesn't pop open unexpectedly.
-  const next = matchMedia("(hover: none)").matches ? filter.elements.kind[0] : filter.elements.find;
+  const isTouch = matchMedia("(hover: none)").matches;
+  const next = isTouch ? filter.elements.kind[0] : filter.elements.find;
   next.focus({ preventScroll: true });
+  if (isTouch && rail && rail.getBoundingClientRect().bottom < 0) {
+    rail.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+  }
 });
 
 // If the user clicks an in-page link to a release that is currently filtered out, clear filters first.

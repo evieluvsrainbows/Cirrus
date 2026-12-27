@@ -485,6 +485,7 @@ def page(releases, allow_network=True):
             <span class="unseen">Search the release notes</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
             <input type="search" name="find" placeholder="Search changes" enterkeyhint="search" spellcheck="false" aria-keyshortcuts="/">
+            <kbd class="search-hint" aria-hidden="true">/</kbd>
           </label>
           <fieldset>
             <legend class="unseen">Kind of change</legend>
@@ -502,7 +503,17 @@ def page(releases, allow_network=True):
     <main id="main">
       <div class="results">
         <p role="status"></p>
-        <button class="button quiet small" type="button" hidden>Show everything</button>
+        <div class="result-actions">
+          <button class="button quiet small search-all" type="button" hidden>Search all kinds</button>
+          <button class="button quiet small" type="button" hidden>Show everything</button>
+        </div>
+        <div class="quick-chips" role="group" aria-label="Suggested searches" hidden>
+          <button type="button" data-suggest="Notifications">Notifications</button>
+          <button type="button" data-suggest="VoiceOver">VoiceOver</button>
+          <button type="button" data-suggest="GIFs">GIFs</button>
+          <button type="button" data-suggest="Performance">Performance</button>
+          <button type="button" data-suggest="Command-">Shortcuts</button>
+        </div>
       </div>
 {body}
     </main>
