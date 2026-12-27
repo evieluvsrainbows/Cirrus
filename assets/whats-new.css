@@ -233,7 +233,7 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
   .versions small { display: none; }
   .versions a { padding-inline: .95rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--glass-rim), 0 2px 8px -4px light-dark(#0b18301a, #00000066); }
   .jump-top:not([hidden]) { display: inline-flex; }
-  .jump-top { position: fixed; left: 50%; bottom: max(.75rem, env(safe-area-inset-bottom)); z-index: 8; translate: -50% 0; background: color-mix(in srgb, var(--solid) 86%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .jump-top { position: fixed; left: 50%; bottom: max(.75rem, env(safe-area-inset-bottom, 0px)); z-index: 8; translate: -50% 0; background: color-mix(in srgb, var(--solid) 86%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 }
 @media (pointer: coarse) {
   .versions a { padding-block: .6rem; }
@@ -259,12 +259,21 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
   @starting-style {
     .jump-top:not([hidden]) { opacity: 0; translate: -50% 14px; }
   }
-  /* Scoped View Transitions: fade old #main out before new #main fades in (no overlapping ghosting). */
+  /* Scoped View Transitions: isolate persistent bars from root and use normal blend mode. */
+  .nav { view-transition-name: wn-top-bar; }
+  .rail { view-transition-name: wn-rail; }
+  .jump-top:not([hidden]) { view-transition-name: wn-bottom-bar; }
   #main { view-transition-name: wn-main; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-  ::view-transition-group(wn-main) { animation: none; }
-  ::view-transition-old(wn-main) { animation: vt-out .09s ease-in both; }
-  ::view-transition-new(wn-main) { animation: vt-in .18s .08s cubic-bezier(.22, 1, .36, 1) both; }
+  ::view-transition-group(wn-top-bar),
+  ::view-transition-group(wn-bottom-bar) { z-index: 100; animation: none; }
+  ::view-transition-group(wn-rail) { z-index: 50; animation: none; }
+  ::view-transition-group(wn-main) { z-index: 1; animation: none; }
+  ::view-transition-old(root), ::view-transition-new(root),
+  ::view-transition-old(wn-top-bar), ::view-transition-new(wn-top-bar),
+  ::view-transition-old(wn-bottom-bar), ::view-transition-new(wn-bottom-bar),
+  ::view-transition-old(wn-rail), ::view-transition-new(wn-rail) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-old(wn-main) { animation: vt-out .09s ease-in both; mix-blend-mode: normal; }
+  ::view-transition-new(wn-main) { animation: vt-in .18s .08s cubic-bezier(.22, 1, .36, 1) both; mix-blend-mode: normal; }
   @keyframes vt-out { to { opacity: 0; } }
   @keyframes vt-in { from { opacity: 0; translate: 0 6px; } }
 }
