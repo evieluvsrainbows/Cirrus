@@ -280,7 +280,9 @@ dialog.lightbox::backdrop { display: none; }
 .doc-body .steps h3 { font-size: 1.08rem; line-height: 1.3; }
 .doc-body .steps p { margin-top: .3rem; }
 .shortcut-search-card { padding: .85rem 1rem; margin-bottom: 1.75rem; }
-.shortcut-search-card .shortcut-filter { max-width: none; }
+.shortcut-search-card :is(.shortcut-filter, .help-filter) { max-width: none; }
+.help-empty { padding: 1.5rem 0; color: var(--muted); }
+@media (scripting: none) { .help-search-card { display: none; } }
 .keys-standalone { display: grid; gap: 2.25rem; padding: 0; margin-top: 2.25rem; }
 .keys-standalone section { scroll-margin-top: 5.5rem; }
 .keys-standalone section > h2 { font-size: clamp(1.45rem, 3vw, 1.85rem); margin-bottom: .5rem; }
@@ -288,6 +290,7 @@ dialog.lightbox::backdrop { display: none; }
 .keys-standalone section + section { padding-top: 2rem; border-top: 1px solid var(--line); }
 .keys-standalone dl > div { padding: .6rem .5rem; }
 .doc-body section code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; border-radius: 5px; }
+.doc-body p kbd { min-width: 1.4rem; padding: .05rem .35rem; margin-left: .12rem; font-size: .78rem; line-height: 1.35; vertical-align: .04em; border-radius: 6px; }
 .doc-body .code code { background: none; padding: 0; font: .82rem/1.8 var(--mono); }
 .doc-body .note { margin-top: 1rem; padding: .95rem 1.15rem; border-radius: 18px; background: color-mix(in srgb, var(--sky-top) 22%, var(--surface)); border: 1px solid var(--line); box-shadow: var(--glass-rim); font-size: .95rem; }
 .doc-body .note strong { color: var(--ink); }
@@ -328,10 +331,10 @@ section.tinted { padding-bottom: clamp(3.5rem, 8vw, 6.5rem); }
 .keys dl > div { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .55rem .45rem; margin-inline: -.45rem; border-radius: 8px; border-top: 1px solid var(--line); font-size: .94rem; transition: background-color .15s; }
 @media (hover: hover) { .keys dl > div:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); } }
 .shortcut-search-wrap { padding: .55rem 1.3rem .75rem; }
-.shortcut-filter { width: 100%; max-width: 18rem; min-height: 2.35rem; padding: .3rem .9rem; font: inherit; font-size: .9rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--glass-rim); appearance: none; -webkit-appearance: none; }
-.shortcut-filter:focus-visible { outline-offset: 1px; border-radius: 999px; }
-@media (max-width: 40rem) { .shortcut-filter { max-width: none; min-height: 2.65rem; font-size: 1rem; } }
-.shortcut-filter::placeholder { color: var(--muted); opacity: 1; }
+.shortcut-filter, .help-filter { width: 100%; max-width: 18rem; min-height: 2.35rem; padding: .3rem .9rem; font: inherit; font-size: .9rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--glass-rim); appearance: none; -webkit-appearance: none; }
+:is(.shortcut-filter, .help-filter):focus-visible { outline-offset: 1px; border-radius: 999px; }
+@media (max-width: 40rem) { .shortcut-filter, .help-filter { max-width: none; min-height: 2.65rem; font-size: 1rem; } }
+:is(.shortcut-filter, .help-filter)::placeholder { color: var(--muted); opacity: 1; }
 @media (scripting: none) { .shortcut-search-wrap { display: none; } }
 .keys dt { color: var(--muted); }
 .keys dd { margin: 0; white-space: nowrap; }
@@ -369,8 +372,9 @@ h4 { margin: 0; font-size: 1.05rem; line-height: 1.2; letter-spacing: -.01em; }
 .faq > details { min-width: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .faq > details + details { border-top: 1px solid var(--line); }
 .faq > details > summary { transition: background-color .22s ease; }
-.faq > details[open]:not(.is-closing) > summary { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+.faq > details[open]:not(.is-closing) > summary { background: color-mix(in srgb, var(--accent) 4%, transparent); box-shadow: inset 0 -1px 0 var(--line); }
 .faq > details > summary:focus-visible { outline-offset: -3px; border-radius: 16px; }
+.faq .inside { padding-top: .95rem; }
 details { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--glass-rim), 0 4px 16px -8px light-dark(#0b183014, #00000059); }
 summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.3rem; font-weight: 600; }
 summary::-webkit-details-marker { display: none; }

@@ -25,8 +25,8 @@
   {"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Help & Troubleshooting — Cirrus", "description": "Help for Cirrus, the native Bluesky client for Mac: installing non-notarized builds, verifying checksums, Keychain prompts, App Passwords, drafts, and troubleshooting.", "url": "https://evieluvsrainbows.github.io/cirrus/help/", "isPartOf": {"@type": "WebSite", "name": "Cirrus", "url": "https://evieluvsrainbows.github.io/cirrus/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cirrus", "item": "https://evieluvsrainbows.github.io/cirrus/"}, {"@type": "ListItem", "position": 2, "name": "Help", "item": "https://evieluvsrainbows.github.io/cirrus/help/"}]}]}
   </script>
   <link rel="alternate" type="application/atom+xml" title="Cirrus releases" href="../whats-new/feed.xml">
-  <link rel="stylesheet" href="../assets/style.css?v=26ff71a9">
-  <script type="module" src="../assets/site.js?v=6639fd92" defer></script>
+  <link rel="stylesheet" href="../assets/style.css?v=b0f3193c">
+  <script type="module" src="../assets/site.js?v=34284b8c" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to help</a>
@@ -79,31 +79,31 @@
     </nav>
 
     <main id="main" class="doc-body">
+      <div class="card shortcut-search-card help-search-card">
+        <label class="unseen" for="help-filter">Filter help topics</label>
+        <input id="help-filter" class="help-filter" type="search" placeholder="Search help (e.g. Keychain, GIF, draft, uninstall)…" autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="card glance">
+        <h2>Common questions</h2>
+        <ul>
+          <li><a href="../install/">Install Cirrus &amp; bypass Gatekeeper</a> — step-by-step setup and Terminal option.</li>
+          <li><a href="#signing-in">Keychain prompts &amp; App Passwords</a> — why macOS asks again after updates.</li>
+          <li><a href="../install/#verify">Verify your download (SHA-256)</a> — confirm the zip matches the release checksum.</li>
+          <li><a href="#feedback">Report a bug or request a feature</a> — what to include so it’s easy to fix.</li>
+        </ul>
+      </div>
+
       <section id="install">
         <h2>Installing Cirrus</h2>
-        <p>Cirrus needs a Mac with <strong>Apple silicon</strong> (M1 or later) running <strong>macOS 15 Sequoia or later</strong>. Intel Macs aren’t supported.</p>
-        <p>Because alpha builds aren’t notarized by Apple yet, macOS will block Cirrus the first time you open it. That’s expected (see the full <a href="../install/">Install guide</a> for step-by-step details):</p>
-        <ul>
-          <li>Download the latest zip from <a href="https://github.com/evieluvsrainbows/cirrus/releases/latest">GitHub Releases</a>, unzip it, and drag <strong>Cirrus</strong> into <strong>Applications</strong>.</li>
-          <li>Try to open Cirrus. When macOS stops you, choose <strong>Done</strong> (not Move to Trash).</li>
-          <li>Open <strong>System Settings &gt; Privacy &amp; Security</strong>, scroll down, and choose <strong>Open Anyway</strong>.</li>
-        </ul>
-        <div class="faq">
-          <details>
-            <summary>Use Terminal to clear the quarantine flag instead</summary>
-            <div class="inside">
-              <p>Once Cirrus is in your Applications folder, run this command and open it normally:</p>
-              <div class="code-row"><div class="code-label"><span>Terminal</span><button class="copy-mini" type="button" data-copy="help-quarantine" data-copy-label="Quarantine removal command" hidden>Copy</button></div><div class="code"><code id="help-quarantine" tabindex="0">xattr -dr com.apple.quarantine /Applications/Cirrus.app</code></div></div>
-            </div>
-          </details>
-          <details>
-            <summary>Verify your download with SHA-256</summary>
-            <div class="inside">
-              <p>Every release on <a href="../whats-new/">What’s New</a> includes a <strong>Verify this download (SHA-256)</strong> section with the exact checksum and a one-line verification command for that build.</p>
-              <p>If you downloaded both the zip and its <code>.sha256</code> file into the same folder, you can also run:</p>
-              <div class="code-row"><div class="code-label"><span>Terminal</span><button class="copy-mini" type="button" data-copy="help-checksum" data-copy-label="Verification command" hidden>Copy</button></div><div class="code"><code id="help-checksum" tabindex="0">shasum -a 256 -c Cirrus-*.zip.sha256</code></div></div>
-            </div>
-          </details>
+        <p>Cirrus needs a Mac with <strong>Apple silicon</strong> (M1 or later) running <strong>macOS 15 Sequoia or later</strong>. Because alpha builds aren’t notarized by Apple yet, macOS will block Cirrus the first time you open it—that’s expected.</p>
+        <ol class="steps">
+          <li class="card"><h3>Move to Applications</h3><p><a href="https://github.com/evieluvsrainbows/cirrus/releases/latest">Download the latest zip</a>, unzip it, and drag <strong>Cirrus</strong> into <strong>Applications</strong>.</p></li>
+          <li class="card"><h3>Try to open it</h3><p>When macOS stops you, choose <strong>Done</strong> — not Move to Trash.</p></li>
+          <li class="card"><h3>Choose Open Anyway</h3><p>Open <strong>System Settings &gt; Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong>.</p></li>
+        </ol>
+        <div class="actions">
+          <a class="button quiet" href="../install/">Full Install &amp; verification guide</a>
         </div>
       </section>
 
@@ -135,11 +135,11 @@
 
       <section id="updating">
         <h2>Updating</h2>
-        <p>Cirrus doesn’t update itself yet. To update, download the latest release from <a href="https://github.com/evieluvsrainbows/cirrus/releases">GitHub Releases</a>, unzip it, and drag the new <strong>Cirrus</strong> app into <strong>Applications</strong>, replacing the older copy.</p>
+        <p>Cirrus doesn’t update itself yet. Download the latest release from <a href="https://github.com/evieluvsrainbows/cirrus/releases">GitHub Releases</a>, unzip it, and replace <strong>Cirrus</strong> in <strong>Applications</strong>.</p>
         <ul>
-          <li><strong>Alphas, betas, and release candidates</strong> are the recommended builds to try and are listed on <a href="../whats-new/">What’s New</a>.</li>
-          <li><strong>Nightlies</strong> are newer but more likely to break—they’re left off What’s New on purpose.</li>
-          <li>You can subscribe to the <a href="../whats-new/feed.xml">Atom feed</a> in a feed reader like NetNewsWire to hear when new releases drop.</li>
+          <li><strong>Recommended builds:</strong> Stick with alphas, betas, and release candidates on <a href="../whats-new/">What’s New</a>.</li>
+          <li><strong>Nightlies:</strong> Newer, but more likely to break—left off What’s New on purpose.</li>
+          <li><strong>Stay notified:</strong> Subscribe to the <a href="../whats-new/feed.xml">Atom feed</a> in a reader like NetNewsWire.</li>
         </ul>
       </section>
 
@@ -204,14 +204,15 @@
         <h2>Moderation, confirmations &amp; reporting</h2>
         <p>Cirrus follows the moderation settings and labelers already configured on your Bluesky account. To change content filters or subscribe to new labelers, use Bluesky directly.</p>
         <ul>
-          <li><strong>Confirmation prompts:</strong> Cirrus asks before you unfollow someone (you can turn this off in <strong>Settings &gt; General</strong>) and offers optional <strong>Confirm Before Liking</strong> and <strong>Confirm Before Reposting</strong> switches. Undoing a like or repost never asks.</li>
+          <li><strong>Confirmation prompts:</strong> Cirrus asks before you unfollow someone (configurable in <strong>Settings &gt; General</strong>) and offers optional switches to confirm before liking or reposting. Undoing a like or repost never asks.</li>
           <li><strong>Reporting:</strong> Choose <strong>Report Post…</strong> or <strong>Report Account…</strong> from a post’s menu, the Profile menu, or a profile’s <strong>•••</strong> button. Reports go to Bluesky’s moderation service or a labeler you subscribe to, and that service can see the report came from you. Afterward, Cirrus offers to mute or block the account.</li>
-          <li><strong>Blocks are public:</strong> Cirrus asks you to confirm before blocking someone because blocks on Bluesky are visible to everyone.</li>
         </ul>
+        <p class="note"><strong>Blocks are public:</strong> Cirrus asks you to confirm before blocking someone because blocks on Bluesky are visible to everyone.</p>
       </section>
 
       <section id="troubleshooting">
         <h2>Troubleshooting</h2>
+        <p>Quick answers for common hiccups while Cirrus is in early alpha.</p>
         <div class="faq">
           <details>
             <summary>I hit a rate limit (“too many requests”)</summary>
