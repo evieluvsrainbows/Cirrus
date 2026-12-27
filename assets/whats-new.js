@@ -317,13 +317,15 @@ function readUrl() {
   matchMode = match === "preserve" ? "preserve" : "open";
 }
 
+let appliedSortOrder = "newest";
 function applySortOrder() {
-  if (!mainEl) return;
-  const oldest = sortMode === "oldest";
-  mainEl.classList.toggle("sort-oldest", oldest);
-  const total = releases.length;
-  for (let i = 0; i < total; i++) {
-    releases[i].style.order = oldest ? String(total - i) : "";
+  if (!mainEl || appliedSortOrder === sortMode) return;
+  appliedSortOrder = sortMode;
+  const ordered = sortMode === "oldest" ? [...releases].reverse() : releases;
+  const anchor = mainEl.querySelector(".show-older-wrap");
+  for (const el of ordered) {
+    if (anchor) mainEl.insertBefore(el, anchor);
+    else mainEl.appendChild(el);
   }
 }
 

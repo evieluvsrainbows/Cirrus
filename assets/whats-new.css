@@ -148,11 +148,7 @@
 @media (forced-colors: active) { .versions a[aria-current="true"] { outline: 1px solid; outline-offset: -1px; } }
 
 /* Releases. What's inside follows the width of this column, not the window. */
-#main { container-type: inline-size; display: flex; flex-direction: column; }
-#main > .results { order: -1; }
-#main > .show-older-wrap { order: 9999; }
-#main.sort-oldest .release:not([hidden]) ~ .release { margin-top: var(--gap); padding-top: var(--gap); border-top: 1px solid var(--line); }
-.filtering #main.sort-oldest .release:not([hidden]) ~ .release { margin-top: 2.25rem; padding-top: 0; border-top: 0; }
+#main { container-type: inline-size; }
 .release { overflow-wrap: break-word; --gap: clamp(3rem, 7vw, 4.5rem); }
 .release:not(.latest) { content-visibility: auto; contain-intrinsic-size: auto 450px; }
 /* Links to a release land on its name, not on the space above it. */
@@ -263,7 +259,7 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
 /* Search tips dialog */
 dialog.search-help { box-sizing: border-box; width: min(calc(100vw - 2 * var(--gutter)), 29rem); max-width: none; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin: auto; padding: 0; border: 0; background: transparent; color: var(--ink); overflow: visible; }
 dialog.search-help::backdrop { background: light-dark(#0b183044, #03060f88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.search-help-card { display: grid; gap: 1.05rem; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem 1.35rem 1.2rem; background: color-mix(in srgb, var(--solid) 88%, transparent); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--glass-rim), var(--shadow); backdrop-filter: blur(24px) saturate(165%); -webkit-backdrop-filter: blur(24px) saturate(165%); }
+.search-help-card { display: grid; gap: .85rem; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; padding: 1.15rem 1.25rem 1.1rem; background: color-mix(in srgb, var(--solid) 88%, transparent); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--glass-rim), var(--shadow); backdrop-filter: blur(24px) saturate(165%); -webkit-backdrop-filter: blur(24px) saturate(165%); }
 .search-help-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
 .search-help-head h2 { font-size: 1.12rem; font-weight: 650; letter-spacing: -.015em; }
 .search-help-close { display: inline-grid; place-items: center; width: 1.85rem; height: 1.85rem; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--muted); cursor: pointer; touch-action: manipulation; transition: color .15s, background-color .15s, transform .15s; }
@@ -273,8 +269,8 @@ dialog.search-help::backdrop { background: light-dark(#0b183044, #03060f88); bac
 .search-help-close:focus-visible { border-radius: 50%; outline-offset: 2px; }
 .search-help-section { display: grid; gap: .55rem; }
 .search-help-section h3 { font-size: .72rem; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.search-help-list, .search-help-keys { display: grid; gap: .5rem; margin: 0; }
-.search-help-list > div { display: grid; gap: .2rem; padding-top: .5rem; border-top: 1px solid var(--line); }
+.search-help-list, .search-help-keys { display: grid; gap: .38rem; margin: 0; }
+.search-help-list > div { display: grid; gap: .15rem; padding-top: .38rem; border-top: 1px solid var(--line); }
 .search-help-list > div:first-child { padding-top: 0; border-top: 0; }
 .search-help-list dt, .search-help-list dd, .search-help-keys dt, .search-help-keys dd { margin: 0; }
 .search-help-list dd { font-size: .88rem; color: var(--muted); line-height: 1.4; }
