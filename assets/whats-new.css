@@ -119,8 +119,8 @@
 }
 .filter fieldset.slides:has(input:focus-visible)::before { outline: 3px solid var(--accent); outline-offset: 1px; }
 
-.filter-extra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem .5rem; margin-top: .2rem; }
-.since-select { position: relative; flex: 1 1 8.5rem; min-width: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.filter-extra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: .45rem .5rem; margin-top: .2rem; }
+.since-select { position: relative; grid-column: 1 / -1; min-width: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .since-select select { width: 100%; min-height: 2.15rem; padding: .28rem 1.85rem .28rem .8rem; font: inherit; font-size: .8rem; font-weight: 500; color: var(--ink); background-color: var(--surface); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236c7d99' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.25 8 9.75l3.5-3.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .6rem center; background-size: .85rem; border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--glass-rim); appearance: none; -webkit-appearance: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; text-overflow: ellipsis; transition: border-color .15s, box-shadow .15s; }
 @media (hover: hover) { .since-select select:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); } }
 .since-select select:focus-visible { outline-offset: 1px; border-radius: 999px; }
@@ -293,6 +293,8 @@ dialog.search-help::backdrop { display: none; }
   .changelog { grid-template-columns: minmax(0, 1fr); }
   .rail { position: relative; top: auto; z-index: 5; display: block; max-height: none; margin-bottom: 1.75rem; scroll-margin-top: calc(var(--nav) + var(--float, 0px) + 1rem); }
   .filter fieldset { grid-auto-columns: auto; }
+  .filter-extra { display: flex; flex-wrap: wrap; }
+  .since-select { flex: 1 1 8.5rem; }
   .find input, .search-help-btn { min-height: 2.9rem; font-size: 1rem; }
   .search-help-btn { width: 2.9rem; height: 2.9rem; }
   .filter fieldset span { min-height: 2.25rem; padding-inline: .5rem; font-size: .88rem; }
