@@ -112,17 +112,16 @@ footer .footer-grid { display: grid; grid-template-columns: minmax(14rem, 1.8fr)
 }
 @media (prefers-reduced-motion: no-preference) {
   :root { interpolate-size: allow-keywords; }
-  details::details-content { block-size: 0; overflow: clip; transition: block-size .25s ease, content-visibility .25s allow-discrete; }
-  details[open]::details-content { block-size: auto; }
-  .menu::details-content { transition: none; }
-  .menu[open] ul { transition: opacity .2s ease, translate .25s ease; }
-  body:has(.menu[open])::after { transition: opacity .2s ease; }
+  details:not(.menu)::details-content { block-size: 0; opacity: 0; overflow: clip; transition: block-size .25s ease, opacity .2s ease, content-visibility .25s allow-discrete; }
+  details:not(.menu)[open]::details-content { block-size: auto; opacity: 1; }
+  .menu::details-content { block-size: auto; overflow: visible; transition: content-visibility .22s allow-discrete; }
+  .menu ul { opacity: 0; translate: 0 -.6rem; pointer-events: none; transition: opacity .2s ease, translate .24s var(--ease-out); }
+  .menu[open] ul { opacity: 1; translate: 0 0; pointer-events: auto; }
+  body::after { transition: opacity .2s ease, visibility .2s allow-discrete; }
   @starting-style {
     .menu[open] ul { opacity: 0; translate: 0 -.6rem; }
     body:has(.menu[open])::after { opacity: 0; }
   }
-  details[open] :is(.inside, .notes) { animation: content-in .26s ease both; }
-  @keyframes content-in { from { opacity: 0; } }
   /* Consistent subtle entrance across documentation and changelog pages. */
   .doc .intro, .changelog .intro { animation: page-rise .5s var(--ease-out) both; }
   .doc-rail, .changelog .rail { animation: page-rise .55s .06s var(--ease-out) both; }
@@ -139,7 +138,7 @@ footer .footer-grid { display: grid; grid-template-columns: minmax(14rem, 1.8fr)
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .button, .copy, .copy-mini, .nav li a, .doc-rail a, .footer-col a, .menu path, .menu::after, .card, .latest-pill, .keys dl > div { transition: none; }
+  .button, .copy, .copy-mini, .nav li a, .doc-rail a, .footer-col a, .menu path, .menu::after, .menu ul, body::after, .card, .latest-pill, .keys dl > div { transition: none; }
   .button:hover, .button:active, .copy:active, .latest-pill:hover, :is(.grid, .steps) .card:hover { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -151,8 +150,9 @@ footer .footer-grid { display: grid; grid-template-columns: minmax(14rem, 1.8fr)
 @media (max-width: 56rem) {
   /* Dims the page behind the menu. It covers the whole page rather than being fixed to the screen: Safari paints solid
      bands behind its floating bars for a fixed layer, and leaves them there after it's gone. */
-  body:has(.menu[open]) { position: relative; }
-  body:has(.menu[open])::after { content: ""; position: absolute; inset: 0; z-index: 9; background: var(--scrim); pointer-events: none; }
+  body { position: relative; }
+  body::after { content: ""; position: absolute; inset: 0; z-index: 9; background: var(--scrim); pointer-events: none; opacity: 0; visibility: hidden; }
+  body:has(.menu[open])::after { opacity: 1; visibility: visible; }
   /* While the menu is open, taps on the page only close it (site.js). The pointer cursor is what makes iPhones report them. */
   html:has(.menu[open]) { cursor: pointer; }
   body:has(.menu[open]) :is(main, footer, .rail, .doc-rail, .intro) { pointer-events: none; user-select: none; -webkit-user-select: none; }

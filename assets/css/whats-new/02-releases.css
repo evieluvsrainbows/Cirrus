@@ -65,7 +65,7 @@
 .group.fixed { --tone: light-dark(#9a5300, #ffbe66); }
 .group.try { --tone: var(--muted); }
 .group:not([hidden]) ~ .group { border-top: 1px solid var(--line); }
-.group summary { justify-content: flex-start; gap: .75rem; padding: 1rem clamp(1rem, 3cqi, 1.5rem); }
+.group summary { justify-content: flex-start; gap: .75rem; padding: 1rem clamp(1rem, 3cqi, 1.5rem); transition: background-color .22s ease; }
 .group[open] summary { background: color-mix(in srgb, var(--tone) 5%, transparent); }
 @media (hover: hover) { .group summary:hover { border-radius: 0; } }
 .group summary:focus-visible { outline-offset: -3px; border-radius: 16px; }
@@ -195,7 +195,7 @@ dialog.search-help::backdrop { background: light-dark(#0b183044, #03060f88); bac
   @keyframes wn-swap { from { opacity: .01; translate: 0 6px; } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .filter fieldset.slides::before, .filter fieldset.catching::before, .filter fieldset.dragging::before, .filter fieldset span, .group summary::after, .group[open] summary::after, .versions a, .find input, .search-help-btn, .search-help-close, .search-example, .since-select select, .hotfix-toggle, .copy-link, .copy-md, .copy-link svg, .copy-md svg, .copy-mini, .quick-chips button, .jump-top { transition: none; }
+  .filter fieldset.slides::before, .filter fieldset.catching::before, .filter fieldset.dragging::before, .filter fieldset span, .group summary, .group summary::after, .group[open] summary::after, .versions a, .find input, .search-help-btn, .search-help-close, .search-example, .since-select select, .hotfix-toggle, .copy-link, .copy-md, .copy-link svg, .copy-md svg, .copy-mini, .quick-chips button, .jump-top { transition: none; }
   .filter fieldset.held::before { --thumb-scale: 1; }
   .quick-chips button:active { transform: none; }
 }
