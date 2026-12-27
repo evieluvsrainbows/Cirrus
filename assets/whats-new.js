@@ -1,12 +1,58 @@
-// Marks the release being read in the version list. The page works without it.
+/**
+ * @file Interactive enhancements for Cirrus's What's New page (`/whats-new/`).
+ *
+ * The page is fully readable and navigable without JavaScript; this script
+ * progressively enhances it with:
+ *   1. Scroll-spy highlighting for the active release in the version list.
+ *   2. Instant multi-word text search and change-kind filtering with shareable
+ *      URL query parameters (`?q=...&kind=...`).
+ *   3. Non-destructive match highlighting via the CSS Custom Highlight API.
+ *   4. Expand all / Collapse all controls synced with manual `<details>` toggles.
+ *   5. Per-release "Copy link" buttons and a mobile "↑ Filter & versions" pill.
+ *   6. Opt-in Chromium SVG refraction lens detection (`.has-glass-lens`).
+ *   7. Keyboard shortcuts (`/` to focus search, `Escape` to clear it).
+ *   8. A draggable, rAF-throttled Liquid Glass segmented control with optional
+ *      Vibration API haptics on supporting browsers.
+ *
+ * Expected DOM contract:
+ *   - `.versions a`              Version navigation links targeting `#<release-id>`.
+ *   - `.release`                 Release `<article>` elements with `.group` `<details>`.
+ *   - `.filter`                  Search `<form>` containing `input[name="find"]`
+ *                                and radio `fieldset` (`input[name="kind"]`).
+ *   - `.results p`, `.results button`  Live status region and "Show everything" button.
+ *   - Optional: `.toggle-all`, `.copy-link[data-copy-url]`, `.jump-top`, `.rail`.
+ *
+ * External dependency:
+ *   - Uses the global `announce(message)` helper from `site.js` when present
+ *     for polite screen-reader feedback on copy actions.
+ */
+
+// =============================================================================
+// 1. Version Scroll-Spy & TOC Reveal
+// =============================================================================
+
+/** @type {Map<string, HTMLAnchorElement>} Maps release element IDs to their TOC link. */
 const links = new Map([...document.querySelectorAll(".versions a")].map((a) => [a.hash.slice(1), a]));
+
+/** @type {HTMLElement[]} All release `<article>` elements in document order (newest first). */
 const releases = [...document.querySelectorAll(".release")];
+
+/** Guards against scheduling more than one `mark()` pass per animation frame. */
 let queued = false;
 
+/**
+ * Updates `aria-current="true"` on the version list link corresponding to the
+ * release currently being read.
+ *
+ * Selection rule:
+ *   - If scrolled to the very bottom (within 2 px tolerance), highlight the last
+ *     visible release so short trailing releases can still become active.
+ *   - Otherwise, highlight the last visible release whose top edge has crossed
+ *     the upper third of the viewport, falling back to the first visible release.
+ */
 function mark() {
   queued = false;
   const shown = releases.filter((r) => !r.hidden);
-  // The last release whose top has passed the upper third of the window.
   const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
   const current = atEnd ? shown.at(-1) : shown.findLast((r) => r.getBoundingClientRect().top < innerHeight / 3) ?? shown[0];
   for (const [id, link] of links) {
@@ -18,7 +64,13 @@ function mark() {
   }
 }
 
-// Keeps the current version in view when the list scrolls: sideways on small screens, down on short ones.
+/**
+ * Scrolls the `.versions` container minimally so the active link stays visible:
+ * horizontally on narrow viewports (pill strip) and vertically on short desktop
+ * viewports (sticky sidebar rail).
+ *
+ * @param {HTMLAnchorElement} link - The newly active TOC anchor.
+ */
 function reveal(link) {
   const list = link.closest(".versions");
   const box = list.getBoundingClientRect(), item = link.getBoundingClientRect();
@@ -27,6 +79,9 @@ function reveal(link) {
   else if (item.bottom > box.bottom) list.scrollTop += item.bottom - box.bottom + 4;
 }
 
+/**
+ * Schedules a single `mark()` call on the next animation frame.
+ */
 function queue() {
   if (!queued) requestAnimationFrame(mark);
   queued = true;
@@ -34,16 +89,34 @@ function queue() {
 
 addEventListener("scroll", queue, { passive: true });
 addEventListener("resize", queue);
-// Opening or closing a group moves the releases below it.
+// Opening or closing a `<details>` group shifts the vertical offsets of releases below it.
 new ResizeObserver(queue).observe(document.body);
 mark();
 
-// Search and filter. Every word has to appear in a change or its topic's heading. A topic whose heading or paragraphs
-// match by themselves is shown whole.
+// =============================================================================
+// 2. Search & Kind Filtering
+// =============================================================================
+//
+// Matching semantics:
+//   - Every whitespace-separated word in the search query must appear (AND logic).
+//   - A topic whose `<h4>` heading or intro `<p>` text matches by itself is shown
+//     in full (including all of its `<li>` items).
+//   - Individual `<li>` items match against the combined topic heading + item text.
+//   - Typographic curly quotes are folded to ASCII quotes for painless matching.
+
+/** @type {HTMLFormElement} */
 const filter = document.querySelector(".filter");
+
+/** @type {HTMLElement} Polite `role="status"` element announcing filter results. */
 const summary = document.querySelector(".results p");
+
+/** @type {HTMLButtonElement} "Show everything" reset button shown while filtering. */
 const everything = document.querySelector(".results button");
+
+/** Allowed values for the `?kind=` URL query parameter. */
 const validKinds = new Set(["all", "new", "better", "fixed", "try"]);
+
+/** Singular/plural display labels for each filter kind. */
 const kindNames = {
   new: ["new feature", "new features"],
   better: ["improvement", "improvements"],
@@ -51,11 +124,36 @@ const kindNames = {
   all: ["change", "changes"],
   try: ["thing to try", "things to try"],
 };
+
+/**
+ * Formats a count with its singular or plural noun.
+ *
+ * @param {number} n - Item count.
+ * @param {[string, string]} forms - Tuple of `[singular, plural]`.
+ * @returns {string}
+ */
 const plural = (n, [one, many]) => `${n} ${n === 1 ? one : many}`;
-// Normalizes curly quotes and casing for matching.
+
+/**
+ * Normalizes typographic quotes and letter casing for case- and quote-insensitive
+ * substring matching.
+ *
+ * @param {string} text - Raw text to normalize.
+ * @returns {string}
+ */
 const plain = (text) => text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').toLowerCase();
-// Builds a normalized string plus a map back to original UTF-16 indices so characters whose
-// lowercased form changes length (e.g. U+0130) don't skew or break highlight ranges.
+
+/**
+ * Normalizes a string with `plain()` while recording a UTF-16 index map back to
+ * the original string when lowercasing changes string length (for example,
+ * `U+0130` "İ" expands to two UTF-16 code units).
+ *
+ * Fast path: when normalized length equals raw length, returns `offsets: null`
+ * so callers can index directly into the text node without extra allocation.
+ *
+ * @param {string} raw - Original text node content.
+ * @returns {{ text: string, offsets: number[] | null }}
+ */
 function normalizeWithOffsets(raw) {
   const quick = plain(raw);
   if (quick.length === raw.length) return { text: quick, offsets: null };
@@ -72,6 +170,11 @@ function normalizeWithOffsets(raw) {
   offsets.push(raw.length);
   return { text, offsets };
 }
+
+/**
+ * Pre-indexed view of releases → groups → topics → list items so repeated
+ * keystrokes avoid re-querying the DOM or recomputing normalized strings.
+ */
 const groups = releases.map((release) => ({
   release,
   groups: [...release.querySelectorAll(".group")].map((group) => ({
@@ -85,10 +188,20 @@ const groups = releases.map((release) => ({
     })),
   })),
 }));
-// Which groups were open before filtering began.
+
+/** @type {Map<HTMLDetailsElement, boolean> | undefined} Snapshot of open states prior to filtering. */
 let before;
+
+/** @type {string[]} Normalized words of the active search query (used for re-highlighting on toggle). */
 let activeWords = [];
 
+/**
+ * Mirrors the current search query and kind filter into the URL query string
+ * via `history.replaceState` without creating extra browser history entries.
+ *
+ * @param {string} query - Trimmed search query.
+ * @param {string} kind - Selected radio value (`all`, `new`, `better`, `fixed`, `try`).
+ */
 function syncUrl(query, kind) {
   const url = new URL(location.href);
   if (query) url.searchParams.set("q", query);
@@ -98,6 +211,10 @@ function syncUrl(query, kind) {
   if (url.href !== location.href) history.replaceState(null, "", url);
 }
 
+/**
+ * Reads `?q=` and `?kind=` from `location.search` and writes them back into the
+ * form controls, resetting controls to defaults when params are absent or invalid.
+ */
 function readUrl() {
   const params = new URLSearchParams(location.search);
   const q = params.get("q");
@@ -106,6 +223,16 @@ function readUrl() {
   filter.elements.kind.value = k && validKinds.has(k) ? k : "all";
 }
 
+/**
+ * Builds the human-readable summary sentence for the current filter result.
+ *
+ * @param {boolean} active - Whether any text query or non-`all` kind filter is active.
+ * @param {string} query - Raw trimmed search query for display.
+ * @param {string} kind - Selected kind filter.
+ * @param {number} foundChanges - Visible change count across `new`, `better`, and `fixed`.
+ * @param {number} foundTry - Visible item count in `try` ("What to try") groups.
+ * @returns {string} Empty string when no filter is active.
+ */
 function statusText(active, query, kind, foundChanges, foundTry) {
   if (!active) return "";
   const suffix = query ? ` matching “${query}”` : "";
@@ -117,7 +244,16 @@ function statusText(active, query, kind, foundChanges, foundTry) {
   return `No changes${suffix}`;
 }
 
+/** Pending timer ID for debounced `role="status"` announcements while typing. */
 let statusTimer;
+
+/**
+ * Updates the polite live region immediately (clicks, clears, URL restore) or
+ * after a 250 ms debounce (typing) to avoid chattering on every keystroke.
+ *
+ * @param {string} text - Status sentence to display and announce.
+ * @param {boolean} [immediate=true] - Skip debouncing when `true`.
+ */
 function setStatus(text, immediate = true) {
   clearTimeout(statusTimer);
   if (immediate || !text) {
@@ -129,10 +265,26 @@ function setStatus(text, immediate = true) {
   }, 250);
 }
 
+/** Pending `requestAnimationFrame` ID when pill taps defer `apply()` by one frame. */
 let applyFrame = 0;
+
+/**
+ * Filters releases, groups, topics, and list items to match the current form state.
+ * Also manages:
+ *   - Snapshotting/restoring each group's pre-filter `open` state.
+ *   - Auto-expanding matching groups only when entering filter mode or when a
+ *     previously hidden group becomes visible (preserving manual collapses).
+ *   - Hiding TOC links for releases with no matches.
+ *   - Updating group counts (handling paragraph-only matches gracefully).
+ *   - Triggering URL sync, match highlights, Expand/Collapse label, and scroll-spy.
+ *
+ * @param {{ updateUrl?: boolean, immediateStatus?: boolean }} [options]
+ */
 function apply({ updateUrl = true, immediateStatus = true } = {}) {
+  // Cancel any deferred frame scheduled by a preceding pill tap so it can't overwrite this run.
   cancelAnimationFrame(applyFrame);
   applyFrame = 0;
+
   const query = filter.elements.find.value.trim();
   const kind = filter.elements.kind.value;
   const words = plain(query).split(/\s+/).filter(Boolean);
@@ -171,7 +323,8 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
       any = true;
       if (groupKind === "try") foundTry += inGroup;
       else foundChanges += inGroup;
-      // Only as it appears, so that a group closed by hand stays closed while the search changes.
+      // Open only on first activation or when a previously hidden group appears,
+      // so manually collapsed groups stay closed while refining a search.
       if (starting || (active && wasHidden)) group.open = true;
     }
     release.hidden = active && !any;
@@ -192,8 +345,19 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
   queue();
 }
 
-// Marks the words that were searched for, in browsers that can do it without changing the page.
-// Skips single-character terms and closed groups to keep typing responsive as release history grows.
+// =============================================================================
+// 3. Match Highlighting (CSS Custom Highlight API)
+// =============================================================================
+
+/**
+ * Highlights matching search terms using `CSS.highlights` without mutating DOM
+ * nodes (keeping screen-reader text and native selection intact).
+ *
+ * Skips single-character terms and collapsed `<details>` groups to keep typing
+ * responsive as release history grows.
+ *
+ * @param {string[]} words - Normalized query words from `apply()`.
+ */
 function paint(words) {
   if (!CSS.highlights) return;
   CSS.highlights.delete("found");
@@ -221,18 +385,35 @@ function paint(words) {
   CSS.highlights.set("found", marks);
 }
 
-// Re-apply highlights when a user manually reopens a collapsed group while filtering, and keep Expand/Collapse in sync.
+// Re-apply highlights when a collapsed group is reopened manually while filtering,
+// and keep the Expand all / Collapse all label synchronized.
+// Capture phase is required because `<details>` `toggle` events do not bubble.
 document.getElementById("main")?.addEventListener("toggle", (event) => {
   if (!event.target.classList.contains("group")) return;
   if (activeWords.length && event.target.open) paint(activeWords);
   syncToggleAll();
 }, true);
 
-// Expand all / Collapse all toggle for visible change groups.
+// =============================================================================
+// 4. Group Expand / Collapse Controls
+// =============================================================================
+
+/** @type {HTMLButtonElement | null} */
 const toggleAll = document.querySelector(".toggle-all");
+
+/**
+ * Returns all currently visible change-group `<details>` elements.
+ *
+ * @returns {HTMLDetailsElement[]}
+ */
 function visibleGroups() {
   return [...document.querySelectorAll(".release:not([hidden]) .group:not([hidden])")];
 }
+
+/**
+ * Synchronizes the `.toggle-all` button's visibility, label, and `aria-pressed`
+ * state with whether all visible groups are currently expanded.
+ */
 function syncToggleAll() {
   if (!toggleAll) return;
   const shown = visibleGroups();
@@ -242,6 +423,7 @@ function syncToggleAll() {
   toggleAll.textContent = allOpen ? "Collapse all" : "Expand all";
   toggleAll.setAttribute("aria-pressed", String(allOpen));
 }
+
 if (toggleAll) {
   toggleAll.addEventListener("click", () => {
     const shown = visibleGroups();
@@ -253,8 +435,12 @@ if (toggleAll) {
   syncToggleAll();
 }
 
-// Per-release Copy link buttons.
+// =============================================================================
+// 5. Per-Release Copy Link Buttons
+// =============================================================================
+
 for (const button of document.querySelectorAll(".copy-link")) {
+  // Remain hidden when the Clipboard API is unavailable (e.g. insecure contexts).
   if (!navigator.clipboard) continue;
   let reset;
   button.hidden = false;
@@ -271,11 +457,19 @@ for (const button of document.querySelectorAll(".copy-link")) {
   });
 }
 
-// Mobile floating jump-back button to return to search, filters, and version pills.
+// =============================================================================
+// 6. Mobile Jump-Back Button
+// =============================================================================
+
+/** @type {HTMLButtonElement | null} */
 const jumpTop = document.querySelector(".jump-top");
+
+/** @type {HTMLElement | null} */
 const rail = document.querySelector(".rail");
+
 if (jumpTop && rail) {
   const mobileQuery = matchMedia("(max-width: 56rem)");
+  /** Reveals the floating pill only on narrow screens once the filter rail scrolls out of view. */
   const updateJump = () => {
     jumpTop.hidden = !(mobileQuery.matches && rail.getBoundingClientRect().bottom < 0);
   };
@@ -287,12 +481,23 @@ if (jumpTop && rail) {
   updateJump();
 }
 
-// Enable SVG backdrop-filter refraction lens only on Chromium (WebKit/Firefox don't support feDisplacementMap on backdrops).
+// =============================================================================
+// 7. Chromium SVG Refraction Lens Detection
+// =============================================================================
+//
+// Only Chromium reliably supports `backdrop-filter: url(#glass-lens)` with
+// `<feDisplacementMap>`. WebKit/Safari (see WebKit Bug 245510) and Firefox
+// ignore or break on it, so they receive the pure-CSS Liquid Glass fallback.
+// iOS Chrome (`CriOS`) and iOS Firefox (`FxiOS`) use WebKit and are excluded.
 if (window.chrome && /Chrome|Chromium|Edg/.test(navigator.userAgent) && !/CriOS|FxiOS/.test(navigator.userAgent)) {
   document.documentElement.classList.add("has-glass-lens");
 }
 
-// Keyboard shortcut: press "/" to jump to search, Escape inside search to clear it.
+// =============================================================================
+// 8. Keyboard Shortcuts
+// =============================================================================
+
+// Press `/` (outside editable fields) to jump into the search box.
 document.addEventListener("keydown", (event) => {
   if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey) {
     const target = event.target;
@@ -301,6 +506,8 @@ document.addEventListener("keydown", (event) => {
     filter.elements.find.focus();
   }
 });
+
+// Press `Escape` inside a non-empty search box to clear the query immediately.
 filter.elements.find.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && filter.elements.find.value) {
     event.preventDefault();
@@ -309,13 +516,56 @@ filter.elements.find.addEventListener("keydown", (event) => {
   }
 });
 
-// The kinds of change are radio buttons, with a thumb that slides to the chosen one.
-const kinds = filter.querySelector("fieldset");
-const options = [...kinds.querySelectorAll("label")];
-let drag, dragEnded = -Infinity;
+// =============================================================================
+// 9. Draggable Segmented Filter Control
+// =============================================================================
+//
+// The change-kind selector is a row of native radio buttons rendered with a
+// sliding Liquid Glass thumb (`fieldset.slides::before`). Users can tap, use
+// arrow keys, or drag the thumb smoothly across segments.
+//
+// Performance design (especially for 120 Hz Mobile Safari):
+//   - Caches `fieldset.getBoundingClientRect().left` on `pointerdown` so
+//     `pointermove` never triggers forced layout.
+//   - Coalesces `pointermove` updates with `requestAnimationFrame`.
+//   - Disables CSS transitions while dragging (`.dragging`) so the thumb tracks
+//     the finger 1:1 without retargeting jitter; uses a one-time `.catching`
+//     ease-in only when dragging starts outside the thumb.
+//   - Defers DOM filtering (`apply()`) by one frame on tap so the thumb begins
+//     gliding on frame 0.
 
-// Subtle haptic tick on browsers supporting the Vibration API (e.g. Android Chrome).
+/** @type {HTMLFieldSetElement} */
+const kinds = filter.querySelector("fieldset");
+
+/** @type {HTMLLabelElement[]} Radio `<label>` options inside the segmented control. */
+const options = [...kinds.querySelectorAll("label")];
+
+/**
+ * Active pointer drag state, or `undefined` when idle.
+ * @type {{
+ *   id: number,
+ *   left: number,
+ *   start: number,
+ *   offset: number,
+ *   spots: Array<{ center: number, width: number }>,
+ *   moved: boolean,
+ *   onThumb: boolean,
+ *   over?: number,
+ * } | undefined}
+ */
+let drag;
+
+/** Timestamp of the most recent completed drag, used to suppress trailing click events. */
+let dragEnded = -Infinity;
+
+/** Feature check for the Vibration API (supported on Android Chrome, absent on iOS WebKit). */
 const canVibrate = typeof navigator.vibrate === "function";
+
+/**
+ * Fires a subtle haptic tick on browsers supporting the Vibration API.
+ *
+ * @param {number} [ms=8] - Vibration duration in milliseconds.
+ */
 function haptic(ms = 8) {
   if (!canVibrate) return;
   try {
@@ -323,11 +573,32 @@ function haptic(ms = 8) {
   } catch { /* ignore unsupported haptic errors */ }
 }
 
+/** Returns the index of the currently checked segment option. */
 const chosen = () => options.findIndex((option) => option.control.checked);
-const across = (event, left = kinds.getBoundingClientRect().left) => event.clientX - left;
-let dragFrame = 0, pendingX = 0, catchTimer;
 
-// The middle and width of each option, measured from the left of the control.
+/**
+ * Computes the pointer's horizontal offset relative to the fieldset's left edge.
+ *
+ * @param {PointerEvent} event - Pointer event.
+ * @param {number} [left] - Cached left coordinate to avoid layout reads during drag.
+ * @returns {number}
+ */
+const across = (event, left = kinds.getBoundingClientRect().left) => event.clientX - left;
+
+/** Pending rAF handle for coalesced drag updates. */
+let dragFrame = 0;
+
+/** Latest pointer X coordinate waiting to be rendered by `dragFrame`. */
+let pendingX = 0;
+
+/** Timer that removes the one-time `.catching` transition after a drag starts off-thumb. */
+let catchTimer;
+
+/**
+ * Measures the center X and width of every option relative to the fieldset.
+ *
+ * @returns {Array<{ center: number, width: number }>}
+ */
 function measure() {
   const { left } = kinds.getBoundingClientRect();
   return options.map((option) => {
@@ -336,19 +607,30 @@ function measure() {
   });
 }
 
+/**
+ * Moves and resizes the sliding thumb via CSS custom properties.
+ *
+ * @param {{ center: number, width: number }} spot - Target center offset and width in pixels.
+ */
 function place({ center, width }) {
   kinds.style.setProperty("--thumb-x", `${center - width / 2}px`);
   kinds.style.setProperty("--thumb-width", `${width}px`);
 }
 
+/** Snaps the thumb to match the currently checked option. */
 function settle() {
   place(measure()[chosen()]);
 }
 
+/**
+ * Positions the thumb at pointer offset `x`, linearly interpolating its width
+ * between adjacent segment widths, and updates `.over` highlight and haptics.
+ *
+ * @param {number} x - Pointer X offset relative to the fieldset's left edge.
+ */
 function follow(x) {
   const { spots } = drag;
   const center = Math.min(Math.max(x - drag.offset, spots[0].center), spots.at(-1).center);
-  // Between two options, the width is between theirs too.
   const next = Math.max(1, spots.findIndex((spot) => spot.center >= center));
   const from = spots[next - 1], to = spots[next];
   const progress = (center - from.center) / (to.center - from.center);
@@ -361,6 +643,12 @@ function follow(x) {
   options.forEach((option, i) => option.classList.toggle("over", i === drag.over));
 }
 
+/**
+ * Ends the active drag, flushing any pending rAF position first so quick flicks
+ * commit to the right segment.
+ *
+ * @param {boolean} choose - When `true`, commits the hovered option; otherwise cancels.
+ */
 function drop(choose) {
   if (dragFrame) {
     cancelAnimationFrame(dragFrame);
@@ -377,7 +665,8 @@ function drop(choose) {
   if (!choose || over === chosen()) return settle();
   const { control } = options[over];
   control.checked = true;
-  // The arrow keys carry on from here. No focus ring, as with a click (supported in Firefox; ignored elsewhere).
+  // Keep keyboard arrow-key navigation anchored at the newly chosen option.
+  // `focusVisible: false` avoids showing a focus ring after a pointer drag (supported in Firefox).
   if (kinds.contains(document.activeElement)) control.focus({ preventScroll: true, focusVisible: false });
   control.dispatchEvent(new Event("input", { bubbles: true }));
 }
@@ -389,18 +678,19 @@ kinds.addEventListener("pointerdown", (event) => {
   const left = kinds.getBoundingClientRect().left;
   const x = across(event, left), spots = measure(), { center, width } = spots[chosen()];
   const onThumb = Math.abs(x - center) <= width / 2;
-  // Dragged from the thumb, it keeps its place under the finger. From elsewhere, it comes to the finger.
+  // Dragging from the thumb preserves grab offset; dragging from elsewhere glides it to the pointer.
   drag = { id: event.pointerId, left, start: x, offset: onThumb ? x - center : 0, spots, moved: false, onThumb };
   kinds.classList.toggle("held", onThumb);
 });
-// On the window, so that letting go outside the control before a drag begins still counts.
+
+// Listen on `window` so releasing outside the control before crossing the drag threshold still cleans up.
 addEventListener("pointermove", (event) => {
   if (event.pointerId !== drag?.id) return;
-  // The button was let go where the page couldn't see it, such as outside the window or in a menu.
+  // Pointer button was released outside the browser window or inside a native menu.
   if (!event.buttons) return drop(false);
   const x = across(event, drag.left);
   if (!drag.moved) {
-    // Less than this is a tap, which the radio buttons handle.
+    // Below 5 px is treated as a tap and handled natively by the radio inputs.
     if (Math.abs(x - drag.start) < 5) return;
     drag.moved = true;
     kinds.setPointerCapture(event.pointerId);
@@ -420,14 +710,19 @@ addEventListener("pointermove", (event) => {
     });
   }
 });
+
 addEventListener("pointerup", (event) => { if (event.pointerId === drag?.id) drop(true); });
-// Such as when the page starts to scroll instead.
+// Cancel cleanly if the browser takes over the gesture (e.g. vertical scrolling).
 addEventListener("pointercancel", (event) => { if (event.pointerId === drag?.id) drop(false); });
-// A drag can end in a click on the option it began on. Arrow keys click too, but without a count.
+
+// Suppress the synthetic click event fired right after a drag completes.
+// Keyboard arrow-key selections also fire click events, but with `event.detail === 0`.
 kinds.addEventListener("click", (event) => {
   if (event.detail && performance.now() - dragEnded < 300) event.preventDefault();
 }, true);
-// The options are watched too, since their widths can change without the control's.
+
+// Re-measure options whenever the fieldset or any label resizes (viewport changes, font scaling, etc.).
+// First measurement enables `.slides` while `.still` suppresses the initial jump animation.
 const resized = new ResizeObserver(() => {
   if (drag?.moved) return void (drag.spots = measure());
   kinds.classList.add("still");
@@ -437,20 +732,27 @@ const resized = new ResizeObserver(() => {
 });
 for (const element of [kinds, ...options]) resized.observe(element);
 
+// =============================================================================
+// 10. Event Wiring, Hash Navigation & bfcache Restoration
+// =============================================================================
+
+/** Resets the search box and kind filter to defaults and re-applies filtering. */
 function clear() {
   filter.reset();
   apply();
 }
 
+// Dismiss the mobile keyboard when pressing Return/Search in the input.
 filter.addEventListener("submit", (event) => {
   event.preventDefault();
   filter.elements.find.blur();
 });
+
 filter.addEventListener("input", (event) => {
   const isTyping = event.target === filter.elements.find;
   if (!isTyping) {
     haptic(8);
-    // Kick off the thumb slide immediately before DOM filtering runs on the next frame.
+    // Start the thumb slide immediately before DOM filtering runs on the next frame.
     settle();
     cancelAnimationFrame(applyFrame);
     applyFrame = requestAnimationFrame(() => {
@@ -460,28 +762,33 @@ filter.addEventListener("input", (event) => {
   } else {
     apply({ immediateStatus: false });
   }
-  // From far down the page, go back to where the results start.
+  // On desktop, jump back up to the top of the filtered results if scrolled past them.
   const main = document.getElementById("main");
   if (matchMedia("(min-width: 56.0625rem)").matches && main.getBoundingClientRect().top < 0) main.scrollIntoView({ behavior: "instant" });
 });
+
 everything.addEventListener("click", () => {
   clear();
-  // The button is gone now, so focus moves to the filter. Not to the search field on touchscreens, where the keyboard would come up.
+  // Return focus to the filter bar after the button hides. Avoid focusing the text
+  // input on touchscreens so the software keyboard doesn't pop open unexpectedly.
   const next = matchMedia("(hover: none)").matches ? filter.elements.kind[0] : filter.elements.find;
   next.focus({ preventScroll: true });
 });
-// A link to a release that's filtered out shows everything again first.
+
+// If the user clicks an in-page link to a release that is currently filtered out, clear filters first.
 document.addEventListener("click", (event) => {
   const link = event.target.closest?.('a[href^="#"]');
   if (link && document.getElementById(link.hash.slice(1))?.hidden) clear();
 });
+
 addEventListener("hashchange", () => {
   const target = document.getElementById(location.hash.slice(1));
   if (!target?.hidden) return;
   clear();
   target.scrollIntoView();
 });
-// Restore shareable filter params on initial load or when returning via bfcache.
+
+// Restore shareable filter params on initial load and whenever returning via bfcache.
 readUrl();
 if (filter.elements.find.value || filter.elements.kind.value !== "all") apply({ updateUrl: false });
 addEventListener("pageshow", (event) => {
