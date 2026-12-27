@@ -99,6 +99,7 @@
 .since-select select { width: 100%; min-height: 2.15rem; padding: .28rem 1.85rem .28rem .8rem; font: inherit; font-size: .8rem; font-weight: 500; color: var(--ink); background-color: var(--surface); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236c7d99' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.25 8 9.75l3.5-3.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .6rem center; background-size: .85rem; border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--glass-rim); appearance: none; -webkit-appearance: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; text-overflow: ellipsis; transition: border-color .15s, box-shadow .15s; }
 @media (hover: hover) { .since-select select:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); } }
 .since-select select:focus-visible { outline-offset: 1px; border-radius: 999px; }
+.since-select select:not(:has(option[value=""]:checked)) { color: var(--accent); background-color: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 38%, transparent); font-weight: 600; }
 .hotfix-toggle { display: inline-flex; align-items: center; justify-content: center; min-height: 2.15rem; padding: .28rem .75rem; font-size: .8rem; font-weight: 500; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--glass-rim); white-space: nowrap; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: color .15s, background-color .15s, border-color .15s; }
 @media (hover: hover) { .hotfix-toggle:hover { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); } }
 .hotfix-toggle:has(input:checked) { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 38%, transparent); font-weight: 600; }
@@ -179,6 +180,7 @@
 .group.try { --tone: var(--muted); }
 .group:not([hidden]) ~ .group { border-top: 1px solid var(--line); }
 .group summary { justify-content: flex-start; gap: .75rem; padding: 1rem clamp(1rem, 3cqi, 1.5rem); }
+.group[open] summary { background: color-mix(in srgb, var(--tone) 5%, transparent); }
 @media (hover: hover) { .group summary:hover { border-radius: 0; } }
 .group summary:focus-visible { outline-offset: -3px; border-radius: 16px; }
 .group summary::after, .group[open] summary::after { content: ""; flex: none; width: .55rem; height: .55rem; margin: 0 .2rem .25rem auto; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .28s cubic-bezier(.32, .72, 0, 1), translate .28s cubic-bezier(.32, .72, 0, 1); }
