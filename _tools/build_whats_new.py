@@ -367,8 +367,7 @@ def article(release, latest, index, checksum_cache, allow_network=True):
     if notes["try"]:
         groups.append(disclosure("What to try", "try", notes["try"], not notes["changes"], ident, seen_ids))
 
-    if len(groups) > 1:
-        meta.append(f'<button class="release-toggle" type="button" data-release="{ident}" hidden>Expand all</button>')
+    release_toggle_html = f' <button class="release-toggle" type="button" data-release="{ident}" hidden>Expand all</button>' if len(groups) > 1 else ""
 
     release_url = f'{SITE}whats-new/#{ident}'
     parts = [f'<article class="release{" latest" if latest else ""}" id="{ident}" data-index="{index}" data-type="{kind_type}" aria-labelledby="{ident}-h">',
@@ -379,7 +378,7 @@ def article(release, latest, index, checksum_cache, allow_network=True):
              + f'<button class="copy-link" type="button" data-copy-url="{release_url}" aria-label="Copy link to {html.escape(release["name"])}" title="Copy link" hidden><svg class="icon-default" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-link"/></svg><svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check"/></svg></button>'
              + f'<button class="copy-md" type="button" data-copy-md="{ident}" aria-label="Copy Markdown notes for {html.escape(release["name"])}" title="Copy Markdown" hidden><svg class="icon-default" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-md"/></svg><svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check"/></svg></button>'
              + f'</span></h2>',
-             f'<p class="meta">{" · ".join(meta)}</p>',
+             f'<p class="meta">{" · ".join(meta)}{release_toggle_html}</p>',
              '</div>',
              f'<p class="links">{" ".join(links)}</p>',
              '</header>']
