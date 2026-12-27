@@ -283,8 +283,8 @@ dialog.lightbox::backdrop { display: none; }
 .doc-search :is(.shortcut-filter, .help-filter) { max-width: none; min-height: 2.75rem; padding: .4rem 1rem .4rem 2.65rem; font-size: .95rem; box-shadow: var(--glass-rim), inset 0 1px 2px light-dark(#0b18300f, #00000040); }
 .doc-search :is(.shortcut-filter, .help-filter):focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
 .doc-body .quick-card { overflow: clip; padding: 0; }
-.doc-body .quick-card h2 { padding: 1.15rem 1.35rem .5rem; font-size: 1.12rem; }
-.doc-body .quick-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.doc-body .quick-card h2 { padding: 1.15rem 1.35rem .3rem; font-size: 1.12rem; }
+.doc-body .card ul.quick-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .quick-links li + li { border-top: 1px solid var(--line); }
 .quick-links a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 1.35rem; color: var(--ink); text-decoration: none; transition: background-color .15s; }
 .quick-links a span { display: grid; gap: .12rem; min-width: 0; }
