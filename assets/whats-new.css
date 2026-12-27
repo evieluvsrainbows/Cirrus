@@ -133,11 +133,11 @@ code { font: .88em var(--mono); background: var(--line); padding: .1em .35em; bo
   .sky svg { display: none; }
   .changelog { grid-template-columns: minmax(0, 1fr); }
   .rail { position: static; display: block; max-height: none; margin-bottom: 2.25rem; scroll-margin-top: calc(var(--nav) + var(--float, 0px) + 1rem); }
-  .filter fieldset { grid-auto-columns: 1fr; }
+  .filter fieldset { grid-auto-columns: auto; }
   .find input { min-height: 2.9rem; font-size: 1rem; }
-  .filter fieldset span { min-height: 2.25rem; font-size: .88rem; }
+  .filter fieldset span { min-height: 2.25rem; padding-inline: .5rem; font-size: .88rem; }
   .rail-actions { justify-content: flex-end; margin-top: .45rem; }
-  .toggle-all { width: auto; min-height: 2rem; padding: .2rem .5rem; background: none; box-shadow: none; color: var(--accent); font-weight: 500; font-size: .88rem; }
+  .button.quiet.toggle-all { width: auto; min-height: 2.25rem; padding: .25rem .4rem; background: none; box-shadow: none; color: var(--accent); font-weight: 500; font-size: .9rem; }
   /* The versions run off the edge of the screen, to show that there are more. */
   .versions { margin: 1rem calc(-1 * var(--gutter)) 0; overflow: auto hidden; scrollbar-width: none; scroll-padding-inline: var(--gutter); }
   .series { display: contents; }
