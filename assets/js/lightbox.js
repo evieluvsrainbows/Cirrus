@@ -102,6 +102,15 @@ export function initLightbox() {
     if (activePicture && dialog?.open) lightboxImg.src = pickFullSource(activePicture);
   });
 
+  // Hold the page still behind the open lightbox so Safari's toolbar can't move underneath it.
+  const hold = (event) => {
+    if (!dialog?.open || event.ctrlKey) return;
+    if (dialog.contains(event.target) && dialog.scrollHeight > dialog.clientHeight) return;
+    event.preventDefault();
+  };
+  document.addEventListener("touchmove", hold, { passive: false });
+  document.addEventListener("wheel", hold, { passive: false });
+
   for (const picture of stages) {
     const img = picture.querySelector("img");
     if (!img) continue;

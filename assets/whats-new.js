@@ -570,37 +570,73 @@ if (showOlderBtn && releases.length > INITIAL_RELEASE_LIMIT) {
 
 const searchHelpBtn = document.querySelector(".search-help-btn");
 const searchHelp = document.getElementById("search-help");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let searchHelpTimer;
+
+function closeSearchHelp() {
+  if (!searchHelp?.open) return;
+  if (reducedMotion.matches) {
+    clearTimeout(searchHelpTimer);
+    searchHelp.classList.remove("is-closing");
+    searchHelp.close();
+    return;
+  }
+  if (searchHelp.classList.contains("is-closing")) return;
+  searchHelp.classList.add("is-closing");
+  searchHelpTimer = setTimeout(() => {
+    searchHelp.classList.remove("is-closing");
+    searchHelp.close();
+  }, 200);
+}
 
 function toggleSearchHelp(force) {
   if (!searchHelp) return;
   const shouldOpen = force ?? !searchHelp.open;
   if (shouldOpen && !searchHelp.open) {
+    clearTimeout(searchHelpTimer);
+    searchHelp.classList.remove("is-closing");
     searchHelp.showModal();
     searchHelpBtn?.setAttribute("aria-expanded", "true");
   } else if (!shouldOpen && searchHelp.open) {
-    searchHelp.close();
+    closeSearchHelp();
   }
 }
 
 if (searchHelp && searchHelpBtn) {
   searchHelpBtn.addEventListener("click", () => toggleSearchHelp());
-  searchHelp.querySelector(".search-help-close")?.addEventListener("click", () => searchHelp.close());
+  searchHelp.querySelector(".search-help-close")?.addEventListener("click", closeSearchHelp);
+  searchHelp.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeSearchHelp();
+  });
   searchHelp.addEventListener("click", (event) => {
     if (event.target === searchHelp) {
-      searchHelp.close();
+      closeSearchHelp();
       return;
     }
     const example = event.target.closest("[data-example]");
     if (!example) return;
-    searchHelp.close();
+    closeSearchHelp();
     filter.elements.find.value = example.dataset.example;
     filter.elements.kind.value = "all";
     apply({ immediateStatus: true });
     filter.elements.find.focus();
   });
   searchHelp.addEventListener("close", () => {
+    clearTimeout(searchHelpTimer);
+    searchHelp.classList.remove("is-closing");
     searchHelpBtn.setAttribute("aria-expanded", "false");
   });
+
+  // Hold the page still behind the open dialog while letting the card itself scroll.
+  const holdSearchHelp = (event) => {
+    if (!searchHelp.open || event.ctrlKey) return;
+    const card = searchHelp.querySelector(".search-help-card");
+    const inCard = card && card.contains(event.target) && card.scrollHeight > card.clientHeight;
+    if (!inCard) event.preventDefault();
+  };
+  document.addEventListener("touchmove", holdSearchHelp, { passive: false });
+  document.addEventListener("wheel", holdSearchHelp, { passive: false });
 }
 
 document.addEventListener("keydown", (event) => {

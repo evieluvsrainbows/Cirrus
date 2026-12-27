@@ -24,6 +24,7 @@
   --dim: 32%;
   --lightbox-dim: 72%;
   --search-dim: 27%;
+  --search-dim: 27%;
   /* Wide enough to clear the notch on a phone held sideways. */
   --gutter: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
@@ -113,14 +114,23 @@ p { margin: 0; text-wrap: pretty; }
   }
   html:has(.menu[open]:not(.is-closing)) { animation: none; background-color: color-mix(in srgb, var(--bg), light-dark(#0b1830, #000) var(--dim)); }
   html:has(dialog.lightbox[open]:not(.is-closing)) { animation: none; background-color: color-mix(in srgb, var(--bg), light-dark(#0b1830, #03060f) var(--lightbox-dim)); }
+  html:has(dialog.search-help[open]:not(.is-closing)) { animation: none; background-color: color-mix(in srgb, var(--bg), light-dark(#0b1830, #03060f) var(--search-dim)); }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: scroll()) {
       html:has(.menu[open]:not(.is-closing)) { animation: sky-dim linear both; animation-timeline: scroll(root); animation-range: 0 4rem; }
       @keyframes sky-dim { from { background-color: color-mix(in srgb, var(--sky-top), light-dark(#0b1830, #000) var(--dim)); } }
       html:has(dialog.lightbox[open]:not(.is-closing)) { animation: sky-lightbox-dim linear both; animation-timeline: scroll(root); animation-range: 0 4rem; }
       @keyframes sky-lightbox-dim { from { background-color: color-mix(in srgb, var(--sky-top), light-dark(#0b1830, #03060f) var(--lightbox-dim)); } }
+      html:has(dialog.search-help[open]:not(.is-closing)) { animation: sky-search-dim linear both; animation-timeline: scroll(root); animation-range: 0 4rem; }
+      @keyframes sky-search-dim { from { background-color: color-mix(in srgb, var(--sky-top), light-dark(#0b1830, #03060f) var(--search-dim)); } }
     }
   }
+  /* Dim the whole page behind open dialogs rather than a fixed ::backdrop, so Safari doesn't paint solid bars. */
+  body { position: relative; }
+  body::after { content: ""; position: absolute; inset: 0; z-index: 9; background: var(--scrim); pointer-events: none; opacity: 0; visibility: hidden; }
+  body:has(dialog.lightbox[open]:not(.is-closing))::after { background: light-dark(#0b1830b8, #03060fd6); opacity: 1; visibility: visible; }
+  body:has(dialog.search-help[open]:not(.is-closing))::after { background: light-dark(#0b183044, #03060f88); opacity: 1; visibility: visible; }
+  dialog.lightbox::backdrop, dialog.search-help::backdrop { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
 /* Buttons */
@@ -185,7 +195,6 @@ section.block { padding-block: clamp(3.5rem, 8vw, 6.5rem) 0; }
   .zoom-trigger:hover .zoom-hint { opacity: 1; transform: scale(1); }
 }
 .zoom-trigger:focus-visible .zoom-hint { opacity: 1; transform: scale(1); }
-body:has(dialog.lightbox[open]) { overflow: hidden; }
 dialog.lightbox { box-sizing: border-box; inset: 0; max-width: none; max-height: none; width: 100%; height: 100%; margin: 0; padding: max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-top)) max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-right)) max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-bottom)) max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-left)); border: 0; background: transparent; color: var(--ink); overflow: auto; }
 dialog.lightbox[open] { display: grid; place-items: center; }
 dialog.lightbox::backdrop { background: light-dark(#0b1830b8, #03060fd6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
