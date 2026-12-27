@@ -376,11 +376,11 @@ footer .footer-grid { display: grid; grid-template-columns: minmax(14rem, 1.8fr)
 .footer-col a[aria-current="page"] { color: var(--accent); font-weight: 600; }
 @media (hover: hover) { .footer-col a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .18em; } }
 @media (max-width: 56rem) {
-  .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem 1.25rem; }
+  footer .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem 1.25rem; }
   .footer-brand { grid-column: 1 / -1; }
 }
 @media (max-width: 30rem) {
-  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  footer .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 56rem) {
