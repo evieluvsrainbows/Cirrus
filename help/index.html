@@ -93,7 +93,7 @@
             <summary>Use Terminal to clear the quarantine flag instead</summary>
             <div class="inside">
               <p>Once Cirrus is in your Applications folder, run this command and open it normally:</p>
-              <div class="code"><code id="help-quarantine" tabindex="0">xattr -dr com.apple.quarantine /Applications/Cirrus.app</code><button class="copy" type="button" data-copy="help-quarantine" hidden>Copy</button></div>
+              <div class="code-row"><div class="code-label"><span>Terminal</span><button class="copy-mini" type="button" data-copy="help-quarantine" data-copy-label="Quarantine removal command" hidden>Copy</button></div><div class="code"><code id="help-quarantine" tabindex="0">xattr -dr com.apple.quarantine /Applications/Cirrus.app</code></div></div>
             </div>
           </details>
           <details>
@@ -101,7 +101,7 @@
             <div class="inside">
               <p>Every release on <a href="../whats-new/">What’s New</a> includes a <strong>Verify this download (SHA-256)</strong> section with the exact checksum and a one-line verification command for that build.</p>
               <p>If you downloaded both the zip and its <code>.sha256</code> file into the same folder, you can also run:</p>
-              <div class="code"><code id="help-checksum" tabindex="0">shasum -a 256 -c Cirrus-*.zip.sha256</code><button class="copy" type="button" data-copy="help-checksum" hidden>Copy</button></div>
+              <div class="code-row"><div class="code-label"><span>Terminal</span><button class="copy-mini" type="button" data-copy="help-checksum" data-copy-label="Verification command" hidden>Copy</button></div><div class="code"><code id="help-checksum" tabindex="0">shasum -a 256 -c Cirrus-*.zip.sha256</code></div></div>
             </div>
           </details>
         </div>
