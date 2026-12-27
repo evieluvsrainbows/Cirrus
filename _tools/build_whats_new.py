@@ -184,12 +184,20 @@ def render(items):
                      else "<ul>" + "".join(f"<li>{inline(i)}</li>" for i in b[1]) + "</ul>" for b in items)
 
 
-def topics(items):
-    """Render a group's changes, with each heading beside what comes under it."""
+def topics(items, release_ident, kind, seen_ids):
+    """Render a group's changes, with each heading beside what comes under it and linked by anchor ID."""
     found = []
     for block in items:
         if block[0] == "h":
-            found.append((f"<h4>{inline(block[2])}</h4>", []))
+            raw_title = block[2]
+            base = f"{release_ident}-{kind}-{slug(raw_title)}" if kind == "try" else f"{release_ident}-{slug(raw_title)}"
+            ident = base
+            n = 2
+            while ident in seen_ids:
+                ident = f"{base}-{n}"
+                n += 1
+            seen_ids.add(ident)
+            found.append((f'<h4 id="{ident}"><a class="topic-anchor" href="#{ident}">{inline(raw_title)}</a></h4>', []))
         else:
             if not found:
                 found.append(("", []))
@@ -201,12 +209,12 @@ def count(items):
     return sum(len(b[1]) for b in items if b[0] == "ul")
 
 
-def disclosure(title, kind, items, is_open):
+def disclosure(title, kind, items, is_open, release_ident, seen_ids):
     n = count(items)
     total = f'<span class="count">{n} {"item" if n == 1 else "items"}</span>' if n else ""
     return (f'<details class="group {kind}" data-kind="{kind}"{" open" if is_open else ""}>\n'
             f'<summary><svg class="kind" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-{kind}"/></svg><h3>{inline(title)}</h3> {total}</summary>\n'
-            f'<div class="notes">\n{topics(items)}\n</div>\n</details>')
+            f'<div class="notes">\n{topics(items, release_ident, kind, seen_ids)}\n</div>\n</details>')
 
 
 def screenshot(name):
@@ -283,9 +291,54 @@ def verify_box(ident, zip_name, sha_asset, digest):
     )
 
 
-def article(release, latest, allow_network=True):
+def release_type(release, notes):
+    """Classify a release as hotfix, alpha, beta, rc, or stable."""
+    summary_text = " ".join(b[1] for b in notes["summary"] if b[0] == "p")
+    tag = release["tag_name"]
+    if re.search(r"\bhotfix\b", summary_text, re.I) or (re.search(r"-(?:alpha|beta|rc)\.\d+\.\d+", tag) and len(notes["changes"]) == 1):
+        return "hotfix"
+    m = TAG.fullmatch(tag)
+    return m[2] if m and m[2] else "stable"
+
+
+def notes_markdown(release, notes):
+    """Render clean Markdown for copying or exporting a release's notes."""
+    lines = [f"# {release['name']}"]
+    date = datetime.date.fromisoformat(release["published_at"][:10])
+    meta = [f"{date:%B} {date.day}, {date.year}"]
+    if notes["build"]:
+        meta.append(f"Build {notes['build']}")
+    lines.append(" · ".join(meta))
+    for block in notes["summary"]:
+        if block[0] == "p":
+            lines.extend(["", block[1]])
+    for title, items in notes["changes"]:
+        lines.extend(["", f"## {title}"])
+        for block in items:
+            if block[0] == "h":
+                lines.extend(["", f"### {block[2]}"])
+            elif block[0] == "p":
+                lines.extend(["", block[1]])
+            elif block[0] == "ul":
+                lines.append("")
+                lines.extend(f"- {item}" for item in block[1])
+    if notes["try"]:
+        lines.extend(["", "## What to try"])
+        for block in notes["try"]:
+            if block[0] == "h":
+                lines.extend(["", f"### {block[2]}"])
+            elif block[0] == "p":
+                lines.extend(["", block[1]])
+            elif block[0] == "ul":
+                lines.append("")
+                lines.extend(f"- {item}" for item in block[1])
+    return "\n".join(lines).strip() + "\n"
+
+
+def article(release, latest, index, checksum_cache, allow_network=True):
     tag, notes = release["tag_name"], parse(release)
     ident = anchor(tag)
+    kind_type = release_type(release, notes)
     date = datetime.date.fromisoformat(release["published_at"][:10])
     meta = [f'<time datetime="{date}">{date:%B} {date.day}, {date.year}</time>']
     if notes["build"]:
@@ -298,32 +351,43 @@ def article(release, latest, allow_network=True):
         look = "button small download" if latest else "button quiet small download"
         links.insert(0, f'<a class="{look}" href="{html.escape(zip_asset["browser_download_url"])}" aria-describedby="{ident}-h">Download ({size:.1f} MB)</a>')
 
+    badges = []
+    if latest:
+        badges.append('<span class="badge">Latest</span>')
+    if kind_type == "hotfix":
+        badges.append('<span class="badge hotfix">Hotfix</span>')
+    badge_html = (" " + " ".join(badges)) if badges else ""
+
+    seen_ids = set()
+    only_group = len(notes["changes"]) == 1
+    groups = []
+    for title, items in notes["changes"]:
+        kind = KINDS.get(title) or sys.exit(f"{tag}: unknown group {title!r}")
+        groups.append(disclosure(title, kind, items, only_group or (latest and kind == "new"), ident, seen_ids))
+    if notes["try"]:
+        groups.append(disclosure("What to try", "try", notes["try"], not notes["changes"], ident, seen_ids))
+
+    if len(groups) > 1:
+        meta.append(f'<button class="release-toggle" type="button" data-release="{ident}" hidden>Expand all</button>')
+
     release_url = f'{SITE}whats-new/#{ident}'
-    parts = [f'<article class="release{" latest" if latest else ""}" id="{ident}" aria-labelledby="{ident}-h">',
+    parts = [f'<article class="release{" latest" if latest else ""}" id="{ident}" data-index="{index}" data-type="{kind_type}" aria-labelledby="{ident}-h">',
              '<header>',
              '<div>',
-             f'<h2><a id="{ident}-h" href="#{ident}">{html.escape(release["name"].removeprefix("Cirrus "))}</a>'
-             + (' <span class="badge">Latest</span>' if latest else "")
-             + f' <button class="copy-link" type="button" data-copy-url="{release_url}" aria-label="Copy link to {html.escape(release["name"])}" title="Copy link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-link"/></svg></button></h2>',
+             f'<h2><a id="{ident}-h" href="#{ident}">{html.escape(release["name"].removeprefix("Cirrus "))}</a>{badge_html}'
+             + f' <button class="copy-link" type="button" data-copy-url="{release_url}" aria-label="Copy link to {html.escape(release["name"])}" title="Copy link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-link"/></svg></button>'
+             + f' <button class="copy-md" type="button" data-copy-md="{ident}" aria-label="Copy Markdown notes for {html.escape(release["name"])}" title="Copy Markdown" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-md"/></svg></button></h2>',
              f'<p class="meta">{" · ".join(meta)}</p>',
              '</div>',
              f'<p class="links">{" ".join(links)}</p>',
              '</header>']
     if zip_asset and sha_asset:
         digest = fetch_checksum(sha_asset, allow_network)
+        checksum_cache[ident] = digest
         parts.append(verify_box(ident, zip_asset["name"], sha_asset, digest))
     parts.append(f'<div class="summary">\n{render(notes["summary"])}\n</div>')
     if tag in HIGHLIGHTS:
         parts.append(f'<ul class="highlights" role="list" aria-label="Highlights">{"".join(map(highlight, HIGHLIGHTS[tag]))}</ul>')
-    # Only the newest release starts with its new features showing, so that the older ones are quick to scan.
-    # A release with a single group of changes, such as a hotfix, shows it.
-    only_group = len(notes["changes"]) == 1
-    groups = []
-    for title, items in notes["changes"]:
-        kind = KINDS.get(title) or sys.exit(f"{tag}: unknown group {title!r}")
-        groups.append(disclosure(title, kind, items, only_group or (latest and kind == "new")))
-    if notes["try"]:
-        groups.append(disclosure("What to try", "try", notes["try"], not notes["changes"]))
     if groups:
         parts += ['<div class="groups">', *groups, '</div>']
     parts.append('</article>')
@@ -384,10 +448,21 @@ def asset_url(filename):
     return f"../assets/{filename}?v={digest}"
 
 
-def page(releases, allow_network=True):
+def page(releases, checksum_cache, allow_network=True):
     toc = toc_grouped(releases)
-    body = "\n".join(article(r, i == 0, allow_network) for i, r in enumerate(releases))
+    body = "\n".join(article(r, i == 0, i, checksum_cache, allow_network) for i, r in enumerate(releases))
     filters = "\n".join(f'<label><input type="radio" name="kind" value="{k}"{" checked" if k == "all" else ""}><span>{v}</span></label>' for k, v in FILTERS.items())
+    since_options = "\n".join(
+        f'<option value="{anchor(r["tag_name"])}">{html.escape(r["name"].removeprefix("Cirrus "))}</option>'
+        for r in releases[1:]
+    )
+    total_changes = sum(
+        count(items)
+        for r in releases
+        for _, items in parse(r)["changes"]
+    )
+    earliest = min(datetime.date.fromisoformat(r["published_at"][:10]) for r in releases)
+    stats_line = f'{len(releases)} releases · {total_changes} changes since {earliest:%b} {earliest.day}, {earliest.year}.'
     title = "What’s New in Cirrus"
     description = "Release notes for Cirrus, the native Bluesky client for Mac: what’s new, improved and fixed in every version."
     year = datetime.date.today().year
@@ -476,7 +551,8 @@ def page(releases, allow_network=True):
     <header class="intro">
       <h1>What’s New</h1>
       <p class="lede">Every Cirrus release, newest first.</p>
-      <p class="meta">Cirrus needs a Mac with Apple silicon and macOS 15 Sequoia or later. Builds aren’t notarized yet, so see <a href="../#install">how to install and verify a download</a>, and <a href="../#missing">what’s still missing</a>. Follow along with the <a href="feed.xml">Atom feed</a>.</p>
+      <p class="meta">Cirrus needs a Mac with Apple silicon and macOS 15 Sequoia or later. Builds aren’t notarized yet, so see <a href="../#install">how to install and verify a download</a>, and <a href="../#missing">what’s still missing</a>. Follow along with the <a href="feed.xml">Atom feed</a> or <a href="releases.json">JSON</a>.</p>
+      <p class="meta stats">{stats_line}</p>
     </header>
     <div class="rail">
       <search>
@@ -491,6 +567,19 @@ def page(releases, allow_network=True):
             <legend class="unseen">Kind of change</legend>
 {filters}
           </fieldset>
+          <div class="filter-extra">
+            <label class="since-select">
+              <span class="unseen">Show changes since version</span>
+              <select name="since">
+                <option value="">All versions</option>
+{since_options}
+              </select>
+            </label>
+            <label class="hotfix-toggle">
+              <input type="checkbox" name="hideHotfixes">
+              <span>Hide hotfixes</span>
+            </label>
+          </div>
         </form>
         <div class="rail-actions">
           <button class="button quiet small toggle-all" type="button" hidden>Expand all</button>
@@ -516,6 +605,9 @@ def page(releases, allow_network=True):
         </div>
       </div>
 {body}
+      <div class="show-older-wrap">
+        <button class="button quiet show-older" type="button" hidden>Show older releases</button>
+      </div>
     </main>
   </div>
 
@@ -533,6 +625,7 @@ def page(releases, allow_network=True):
       <symbol id="icon-fixed" viewBox="0 0 24 24">{ICONS["fixed"]}</symbol>
       <symbol id="icon-try" viewBox="0 0 24 24">{ICONS["try"]}</symbol>
       <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+      <symbol id="icon-md" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 15h8M8 11h2"/></symbol>
       <filter id="glass-lens" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
         <feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='x' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0%25' stop-color='rgb(220,128,128)'/%3E%3Cstop offset='22%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='78%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='100%25' stop-color='rgb(36,128,128)'/%3E%3C/linearGradient%3E%3ClinearGradient id='y' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='rgb(128,220,128)'/%3E%3Cstop offset='28%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='72%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='100%25' stop-color='rgb(128,36,128)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23x)'/%3E%3Crect width='100' height='100' fill='url(%23y)' opacity='0.5' style='mix-blend-mode:overlay'/%3E%3C/svg%3E" result="lens-map" x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none"/>
         <feDisplacementMap in="SourceGraphic" in2="lens-map" scale="10" xChannelSelector="R" yChannelSelector="G"/>
@@ -599,6 +692,45 @@ def feed(releases):
 '''
 
 
+def releases_json(releases, checksum_cache):
+    """Build structured JSON data for native in-app What's New cards and Markdown copying."""
+    payload = {"site": f"{SITE}whats-new/", "releases": []}
+    for r in releases:
+        notes = parse(r)
+        ident = anchor(r["tag_name"])
+        zip_asset = next((a for a in r.get("assets", []) if a["name"].endswith(".zip")), None)
+        counts = {KINDS[title]: count(items) for title, items in notes["changes"] if title in KINDS}
+        if notes["try"]:
+            counts["try"] = count(notes["try"])
+        payload["releases"].append({
+            "id": ident,
+            "tag": r["tag_name"],
+            "name": r["name"],
+            "version": r["name"].removeprefix("Cirrus "),
+            "build": notes["build"],
+            "date": r["published_at"][:10],
+            "publishedAt": r["published_at"],
+            "type": release_type(r, notes),
+            "url": f"{SITE}whats-new/#{ident}",
+            "githubUrl": r["html_url"],
+            "downloadUrl": zip_asset["browser_download_url"] if zip_asset else None,
+            "downloadSize": zip_asset["size"] if zip_asset else None,
+            "sha256": checksum_cache.get(ident),
+            "summary": " ".join(b[1] for b in notes["summary"] if b[0] == "p"),
+            "markdown": notes_markdown(r, notes),
+            "counts": counts,
+        })
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+
+
+def validate_anchors(html_text):
+    """Verify every internal #anchor link on the What's New page points to a real ID."""
+    ids = set(re.findall(r'\bid="([^"]+)"', html_text))
+    broken = sorted({href for href in re.findall(r'href="#([^"]+)"', html_text) if href not in ids})
+    if broken:
+        sys.exit(f"Broken internal anchor link(s) in whats-new/index.html: {', '.join(broken)}")
+
+
 def fetch_releases(url=API):
     """Fetch all pages of GitHub releases via Link: rel="next" headers."""
     items = []
@@ -623,7 +755,15 @@ def main():
     if not releases:
         sys.exit("No releases found; leaving the page as it is.")
     # Build everything before writing anything, so a failure changes nothing.
-    files = {OUT / "index.html": page(releases, allow_network=not from_file), OUT / "feed.xml": feed(releases), HOME: home_page(releases)}
+    checksum_cache = {}
+    html_out = page(releases, checksum_cache, allow_network=not from_file)
+    validate_anchors(html_out)
+    files = {
+        OUT / "index.html": html_out,
+        OUT / "feed.xml": feed(releases),
+        OUT / "releases.json": releases_json(releases, checksum_cache),
+        HOME: home_page(releases),
+    }
     for static_page in (ROOT / "help" / "index.html", ROOT / "privacy" / "index.html", ROOT / "404.html"):
         if static_page.exists():
             files[static_page] = stamp_asset_versions(static_page.read_text(encoding="utf-8"))

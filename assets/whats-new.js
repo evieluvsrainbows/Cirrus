@@ -288,9 +288,18 @@ let before;
 /** @type {string[]} Normalized words of the active search query (used for re-highlighting on toggle). */
 let activeWords = [];
 
+/** @type {HTMLButtonElement | null} Button to reveal older releases beyond the initial page size. */
+const showOlderBtn = document.querySelector(".show-older");
+
+/** Number of releases shown before folding older history behind "Show older releases". */
+const INITIAL_RELEASE_LIMIT = 8;
+
+/** Whether the user has expanded all older releases beyond `INITIAL_RELEASE_LIMIT`. */
+let showingAllHistory = releases.length <= INITIAL_RELEASE_LIMIT;
+
 /**
- * Mirrors the current search query and kind filter into the URL query string
- * via `history.replaceState` without creating extra browser history entries.
+ * Mirrors the current search query, kind filter, since-version, and hotfix toggle
+ * into the URL query string via `history.replaceState`.
  *
  * @param {string} query - Trimmed search query.
  * @param {string} kind - Selected radio value (`all`, `new`, `better`, `fixed`, `try`).
@@ -301,19 +310,29 @@ function syncUrl(query, kind) {
   else url.searchParams.delete("q");
   if (kind !== "all") url.searchParams.set("kind", kind);
   else url.searchParams.delete("kind");
+  const since = filter.elements.since?.value || "";
+  if (since) url.searchParams.set("since", since);
+  else url.searchParams.delete("since");
+  const hideHotfixes = Boolean(filter.elements.hideHotfixes?.checked);
+  if (hideHotfixes) url.searchParams.set("hotfix", "0");
+  else url.searchParams.delete("hotfix");
   if (url.href !== location.href) history.replaceState(null, "", url);
 }
 
 /**
- * Reads `?q=` and `?kind=` from `location.search` and writes them back into the
- * form controls, resetting controls to defaults when params are absent or invalid.
+ * Reads `?q=`, `?kind=`, `?since=`, and `?hotfix=0` from `location.search` and
+ * writes them back into the form controls.
  */
 function readUrl() {
   const params = new URLSearchParams(location.search);
   const q = params.get("q");
   const k = params.get("kind");
+  const s = params.get("since");
+  const h = params.get("hotfix");
   filter.elements.find.value = q ?? "";
   filter.elements.kind.value = k && validKinds.has(k) ? k : "all";
+  if (filter.elements.since) filter.elements.since.value = s && links.has(s) ? s : "";
+  if (filter.elements.hideHotfixes) filter.elements.hideHotfixes.checked = h === "0";
 }
 
 /**
@@ -381,6 +400,9 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
 
   const query = filter.elements.find.value.trim();
   const kind = filter.elements.kind.value;
+  const sinceId = filter.elements.since?.value || "";
+  const sinceIndex = sinceId ? releases.findIndex((r) => r.id === sinceId) : -1;
+  const hideHotfixes = Boolean(filter.elements.hideHotfixes?.checked);
   const { include, exclude, highlight } = parseQuery(query);
   const hasQuery = include.length > 0 || exclude.length > 0;
   activeWords = highlight;
@@ -389,7 +411,7 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
 
   const index = ensureIndex();
   const matches = (text) => include.every((term) => text.includes(term)) && exclude.every((term) => !text.includes(term));
-  const active = hasQuery || kind !== "all";
+  const active = hasQuery || kind !== "all" || sinceIndex >= 0 || hideHotfixes;
   const starting = active && !before;
   if (active) before ??= new Map(index.flatMap((r) => r.groups.map(({ group }) => [group, group.open])));
   document.documentElement.classList.toggle("filtering", active);
@@ -397,7 +419,10 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
   let foundChanges = 0, foundTry = 0;
   const kindCounts = { all: 0, new: 0, better: 0, fixed: 0, try: 0 };
 
-  for (const { release, meta, groups: inRelease } of index) {
+  for (let rIdx = 0; rIdx < index.length; rIdx++) {
+    const { release, meta, groups: inRelease } = index[rIdx];
+    const excludedBySince = sinceIndex >= 0 && rIdx >= sinceIndex;
+    const excludedByHotfix = hideHotfixes && release.dataset.type === "hotfix";
     const metaMatch = include.length > 0 && matches(meta);
     let any = false;
     for (const { group, count, total, topics } of inRelease) {
@@ -415,7 +440,7 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
         if (!topic.hidden) shown++;
         inGroup += inTopic;
       }
-      if (shown) {
+      if (!excludedBySince && !excludedByHotfix && shown) {
         kindCounts[groupKind] += inGroup || shown;
         kindCounts.all += inGroup || shown;
       }
@@ -427,16 +452,20 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
       }
       if (group.hidden) continue;
       any = true;
-      if (groupKind === "try") foundTry += inGroup;
-      else foundChanges += inGroup;
+      if (!excludedBySince && !excludedByHotfix) {
+        if (groupKind === "try") foundTry += inGroup;
+        else foundChanges += inGroup;
+      }
       // Open only on first activation or when a previously hidden group appears,
       // so manually collapsed groups stay closed while refining a search.
       if (starting || (active && wasHidden)) group.open = true;
     }
-    release.hidden = active && !any;
+    const folded = !active && !showingAllHistory && rIdx >= INITIAL_RELEASE_LIMIT;
+    release.hidden = excludedBySince || excludedByHotfix || folded || (active && !any);
     const tocLink = links.get(release.id);
     if (tocLink) tocLink.parentElement.hidden = release.hidden;
   }
+  if (showOlderBtn) showOlderBtn.hidden = active || showingAllHistory || releases.length <= INITIAL_RELEASE_LIMIT;
   if (!active && before) {
     for (const [group, open] of before) group.open = open;
     before = undefined;
@@ -466,6 +495,7 @@ function apply({ updateUrl = true, immediateStatus = true } = {}) {
   if (updateUrl) syncUrl(query, kind);
   paint(highlight);
   syncToggleAll();
+  syncReleaseToggles();
   queue();
 }
 
@@ -535,13 +565,120 @@ function paint(words) {
 }
 
 // Re-apply highlights when a collapsed group is reopened manually while filtering,
-// and keep the Expand all / Collapse all label synchronized.
+// and keep Expand/Collapse labels synchronized.
 // Capture phase is required because `<details>` `toggle` events do not bubble.
 document.getElementById("main")?.addEventListener("toggle", (event) => {
   if (!event.target.classList.contains("group")) return;
   if (activeWords.length && event.target.open) paint(activeWords);
   syncToggleAll();
+  syncReleaseToggles();
 }, true);
+
+// =============================================================================
+// 4b. Per-Release Expand / Collapse Controls
+// =============================================================================
+
+const releaseToggles = [...document.querySelectorAll(".release-toggle")];
+
+function syncReleaseToggles() {
+  for (const button of releaseToggles) {
+    const release = document.getElementById(button.dataset.release);
+    if (!release) continue;
+    const shown = [...release.querySelectorAll(".group:not([hidden])")];
+    button.hidden = shown.length <= 1;
+    if (button.hidden) continue;
+    const allOpen = shown.every((g) => g.open);
+    button.textContent = allOpen ? "Collapse all" : "Expand all";
+  }
+}
+
+for (const button of releaseToggles) {
+  button.addEventListener("click", () => {
+    const release = document.getElementById(button.dataset.release);
+    if (!release) return;
+    const shown = [...release.querySelectorAll(".group:not([hidden])")];
+    const shouldOpen = !shown.every((g) => g.open);
+    for (const g of shown) g.open = shouldOpen;
+    if (shouldOpen && activeWords.length) paint(activeWords);
+    syncToggleAll();
+    syncReleaseToggles();
+  });
+}
+syncReleaseToggles();
+
+// =============================================================================
+// 4c. Copy Release Notes as Markdown (via lazy-fetched releases.json)
+// =============================================================================
+
+let markdownCache;
+async function loadReleaseMarkdown(id) {
+  if (!markdownCache) {
+    const response = await fetch("releases.json");
+    if (!response.ok) throw new Error("Failed to load releases.json");
+    const data = await response.json();
+    markdownCache = new Map(data.releases.map((r) => [r.id, r.markdown]));
+  }
+  return markdownCache.get(id);
+}
+
+for (const button of document.querySelectorAll(".copy-md")) {
+  if (!navigator.clipboard) continue;
+  let reset;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    try {
+      const md = await loadReleaseMarkdown(button.dataset.copyMd);
+      if (!md) throw new Error("Missing markdown");
+      await navigator.clipboard.writeText(md);
+      button.classList.add("copied");
+      if (typeof announce === "function") announce("Release notes copied as Markdown");
+    } catch {
+      if (typeof announce === "function") announce("Couldn’t copy Markdown automatically.");
+    }
+    clearTimeout(reset);
+    reset = setTimeout(() => button.classList.remove("copied"), 1800);
+  });
+}
+
+// =============================================================================
+// 4d. Unseen / "New since your last visit" Badge (local-only via localStorage)
+// =============================================================================
+
+const LAST_SEEN_KEY = "cirrus.whatsNew.lastSeen";
+try {
+  const latestId = releases[0]?.id;
+  const previousId = localStorage.getItem(LAST_SEEN_KEY);
+  if (previousId && previousId !== latestId) {
+    const prevIdx = releases.findIndex((r) => r.id === previousId);
+    const unseenCount = prevIdx === -1 ? releases.length : prevIdx;
+    for (let i = 0; i < unseenCount; i++) {
+      const heading = releases[i].querySelector("h2");
+      if (!heading || heading.querySelector(".badge.unseen-badge")) continue;
+      const badge = document.createElement("span");
+      badge.className = "badge unseen-badge";
+      badge.textContent = "New";
+      heading.insertBefore(badge, heading.querySelector(".copy-link"));
+    }
+  }
+  if (latestId) localStorage.setItem(LAST_SEEN_KEY, latestId);
+} catch { /* localStorage disabled or unavailable */ }
+
+// =============================================================================
+// 4e. Show Older Releases Fold
+// =============================================================================
+
+if (showOlderBtn && releases.length > INITIAL_RELEASE_LIMIT) {
+  showOlderBtn.hidden = false;
+  showOlderBtn.addEventListener("click", () => {
+    showingAllHistory = true;
+    apply({ updateUrl: false, immediateStatus: true });
+  });
+  for (let i = INITIAL_RELEASE_LIMIT; i < releases.length; i++) {
+    releases[i].hidden = true;
+    const tocLink = links.get(releases[i].id);
+    if (tocLink) tocLink.parentElement.hidden = true;
+  }
+}
 
 // =============================================================================
 // 4. Group Expand / Collapse Controls
@@ -906,8 +1043,9 @@ let typeTimer;
 
 filter.addEventListener("input", (event) => {
   const isTyping = event.target === filter.elements.find;
+  const isKind = event.target.name === "kind";
   clearTimeout(typeTimer);
-  if (!isTyping) {
+  if (isKind) {
     haptic(8);
     // Start the thumb slide immediately before DOM filtering runs on the next frame.
     settle();
@@ -916,7 +1054,7 @@ filter.addEventListener("input", (event) => {
       applyFrame = 0;
       apply({ immediateStatus: true });
     });
-  } else if (!filter.elements.find.value.trim()) {
+  } else if (!isTyping || !filter.elements.find.value.trim()) {
     apply({ immediateStatus: true });
   } else {
     typeTimer = setTimeout(() => apply({ immediateStatus: false }), 80);
@@ -970,7 +1108,12 @@ addEventListener("hashchange", () => {
 
 // Restore shareable filter params on initial load and whenever returning via bfcache.
 readUrl();
-if (filter.elements.find.value || filter.elements.kind.value !== "all") apply({ updateUrl: false });
+if (
+  filter.elements.find.value ||
+  filter.elements.kind.value !== "all" ||
+  filter.elements.since?.value ||
+  filter.elements.hideHotfixes?.checked
+) apply({ updateUrl: false });
 addEventListener("pageshow", (event) => {
   if (!event.persisted) return;
   readUrl();
