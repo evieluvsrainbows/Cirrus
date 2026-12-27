@@ -336,15 +336,23 @@ def toc_item(release):
     return f'<li><a href="#{anchor(release["tag_name"])}">{name} <small><time datetime="{date}">{date:%b} {date.day}</time></small></a></li>'
 
 
+def stamp_asset_versions(text):
+    """Add or update ?v=<hash> query strings on style.css and site.js references."""
+    for filename in ("style.css", "site.js"):
+        digest = hashlib.sha256((ROOT / "assets" / filename).read_bytes()).hexdigest()[:8]
+        text = re.sub(rf'((?:assets/){re.escape(filename)})(?:\?v=[0-9a-f]+)?', rf'\1?v={digest}', text)
+    return text
+
+
 def home_page(releases):
-    """The main page, with the newest release's version number."""
+    """The main page, with the newest release's version number and fresh asset hashes."""
     version = html.escape(releases[0]["name"].removeprefix("Cirrus "))
     text = HOME.read_text(encoding="utf-8")
     for pattern in (r'(<p class="meta">Version )[^<·]+?( ·)', r'("softwareVersion": ")[^"]+(")'):
         text, found = re.subn(pattern, lambda m: m[1] + version + m[2], text)
         if found != 1:
             sys.exit(f"{HOME.name}: expected one version number matching {pattern!r}, found {found}")
-    return text
+    return stamp_asset_versions(text)
 
 
 def sky():
@@ -600,6 +608,9 @@ def main():
         sys.exit("No releases found; leaving the page as it is.")
     # Build everything before writing anything, so a failure changes nothing.
     files = {OUT / "index.html": page(releases, allow_network=not from_file), OUT / "feed.xml": feed(releases), HOME: home_page(releases)}
+    for static_page in (ROOT / "help" / "index.html", ROOT / "privacy" / "index.html", ROOT / "404.html"):
+        if static_page.exists():
+            files[static_page] = stamp_asset_versions(static_page.read_text(encoding="utf-8"))
     OUT.mkdir(exist_ok=True)
     for path, text in files.items():
         path.write_text(text, encoding="utf-8")

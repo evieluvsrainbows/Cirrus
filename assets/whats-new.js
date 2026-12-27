@@ -129,7 +129,10 @@ function setStatus(text, immediate = true) {
   }, 250);
 }
 
+let applyFrame = 0;
 function apply({ updateUrl = true, immediateStatus = true } = {}) {
+  cancelAnimationFrame(applyFrame);
+  applyFrame = 0;
   const query = filter.elements.find.value.trim();
   const kind = filter.elements.kind.value;
   const words = plain(query).split(/\s+/).filter(Boolean);
@@ -430,7 +433,6 @@ filter.addEventListener("submit", (event) => {
   event.preventDefault();
   filter.elements.find.blur();
 });
-let applyFrame = 0;
 filter.addEventListener("input", (event) => {
   const isTyping = event.target === filter.elements.find;
   if (!isTyping) {
