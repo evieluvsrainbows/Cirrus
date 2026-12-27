@@ -365,8 +365,8 @@ h4 { margin: 0; font-size: 1.05rem; line-height: 1.2; letter-spacing: -.01em; }
 }
 
 /* Disclosure lists: grouped into one unified glass panel matching What's New. */
-.faq { overflow: clip; display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--glass-rim), 0 4px 16px -8px light-dark(#0b183014, #00000059); }
-.faq > details { background: none; border: 0; border-radius: 0; box-shadow: none; }
+.faq { overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--glass-rim), 0 4px 16px -8px light-dark(#0b183014, #00000059); }
+.faq > details { min-width: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .faq > details + details { border-top: 1px solid var(--line); }
 .faq > details > summary { transition: background-color .22s ease; }
 .faq > details[open]:not(.is-closing) > summary { background: color-mix(in srgb, var(--accent) 4%, transparent); }
@@ -379,7 +379,7 @@ details:where(:not(.menu)[open]:not(.is-closing)) > summary::after { content: "â
 @media (hover: hover) { summary:not(.menu *):hover { background: color-mix(in srgb, var(--accent) 6%, transparent); border-radius: 19px; } .faq > details summary:hover { border-radius: 0; } }
 details ul { margin: 0; padding: 0 1.3rem 1.2rem 2.4rem; color: var(--muted); }
 
-.inside { padding: 0 1.3rem 1.3rem; }
+.inside { min-width: 0; padding: 0 1.3rem 1.3rem; }
 .inside p { color: var(--muted); }
 
 /* The gaps worth knowing about before downloading */
